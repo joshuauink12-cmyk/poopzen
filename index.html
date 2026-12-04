@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f2">
+<meta name="description" content="A private journal for your gut and your mood.">
+<title>PoopZen — Let that shit go.</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="layout">
+<aside class="sidebar">
+<a href="#dashboard" class="brand"><img src="icon.svg" alt="" width="42" height="42"><span>PoopZen<small>THE GUT JOURNAL</small></span></a>
+<nav aria-label="Main navigation">
+<a href="#dashboard" data-page="dashboard"><i data-icon="grid"></i>Overview</a>
+<a href="#journal" data-page="journal"><i data-icon="book"></i>Journal</a>
+<a href="#insights" data-page="insights"><i data-icon="chart"></i>Insights</a>
+<a href="#zen" data-page="zen"><i data-icon="zen"></i>Zen Corner</a>
+<a href="#settings" data-page="settings"><i data-icon="settings"></i>Settings</a>
+</nav>
+<div class="sidebar-footer"><span>PoopZen v1.1.0</span><small>The Second Drop</small></div>
+</aside>
+<main id="main" tabindex="-1">
+<header class="topbar"><span id="today"></span><label class="language-label"><span>Language</span><select id="language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select></label><button class="primary" data-action="add"><span aria-hidden="true">+</span> Manual log</button></header>
+<div id="page"></div>
+<footer>Made for human beings with digestive systems.</footer>
+</main>
+</div>
+<dialog id="entry-dialog" aria-labelledby="entry-title">
+<form id="entry-form" novalidate>
+<div class="dialog-header"><div><p class="eyebrow">YOUR JOURNAL</p><h2 id="entry-title">Log an entry</h2></div><button type="button" class="icon-button" data-action="close" aria-label="Close">×</button></div>
+<label for="entry-date">Date and time</label><input id="entry-date" name="date" type="datetime-local" required>
+<label class="poop-check"><input name="poop" type="checkbox" checked> Count as a bowel movement</label>
+<fieldset><legend>Mood before</legend><div id="before-options" class="mood-options"></div></fieldset>
+<fieldset><legend>Mood after</legend><div id="after-options" class="mood-options"></div></fieldset>
+<div id="bowel-fields">
+<fieldset id="bristol-field"><legend>Bristol stool type</legend>
+<p class="hint">The Bristol scale describes stool shape and texture. One entry cannot establish a diagnosis.</p>
+<div id="bristol-options" class="bristol-grid"></div></fieldset>
+<div class="field-pair" id="duration-fields">
+<div><label for="entry-minutes">Minutes</label><input id="entry-minutes" name="minutes" type="number" inputmode="numeric" min="0" step="1" placeholder="Optional"></div>
+<div><label for="entry-seconds">Seconds</label><input id="entry-seconds" name="seconds" type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="Optional"></div>
+</div>
+<label for="entry-relief">Relief</label><select id="entry-relief" name="relief"><option value="">Optional</option><option value="1">1 · Barely</option><option value="2">2 · A little</option><option value="3">3 · Moderate</option><option value="4">4 · Quite a bit</option><option value="5">5 · Transcendent</option></select>
+</div>
+<label for="entry-notes">Notes <span class="muted">Optional</span></label><textarea id="entry-notes" name="notes" rows="3" maxlength="1000" placeholder="Anything worth remembering?"></textarea>
+<p id="entry-error" role="alert"></p>
+<div class="dialog-actions"><button type="button" class="secondary" data-action="close">Cancel</button><button type="submit" class="primary">Save entry</button></div>
+</form>
+</dialog>
+<dialog id="start-dialog" aria-labelledby="start-title">
+<form id="start-form">
+<div class="dialog-header"><div><p class="eyebrow">THE BATHROOM BRIEFING</p><h2 id="start-title">Before you go</h2></div><button class="icon-button" type="button" data-action="close" aria-label="Close">×</button></div>
+<fieldset><legend>How are you feeling?</legend><div id="start-options" class="mood-options"></div></fieldset>
+<p id="start-error" role="alert"></p>
+<div class="dialog-actions"><button type="button" class="secondary" data-action="close">Cancel</button><button class="primary" type="submit">Start timer</button></div>
+</form>
+</dialog>
+<dialog id="recap-dialog" aria-labelledby="recap-title">
+<div class="dialog-header"><div><p class="eyebrow">POST-POOP DEBRIEF</p><h2 id="recap-title">Mission accomplished.</h2></div><button class="icon-button" type="button" data-action="close" aria-label="Close">×</button></div>
+<p id="recap-copy"></p><p class="medical-note">For persistent or concerning symptoms, contact a healthcare professional. For severe or sudden symptoms, seek urgent medical care.</p>
+<div class="dialog-actions"><button type="button" class="primary" data-action="close">Back to Earth</button></div>
+</dialog>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+<form id="confirm-form">
+<h2 id="confirm-title"></h2><p id="confirm-copy"></p><p id="confirm-error" role="alert"></p>
+<div class="dialog-actions"><button type="button" class="secondary" data-action="close">Cancel</button><button id="confirm-submit" class="danger" type="submit">Delete</button></div>
+</form>
+</dialog>
+<dialog id="import-dialog" aria-labelledby="import-title">
+<form id="import-form" novalidate>
+<div class="dialog-header"><h2 id="import-title">Import JSON backup</h2><button class="icon-button" type="button" data-action="close" aria-label="Close">×</button></div>
+<label for="backup-file">Backup file</label><input id="backup-file" name="backup" type="file" accept=".json,application/json">
+<label for="import-mode">Import mode</label><select id="import-mode" name="mode"><option value="merge">Merge with current journal</option><option value="replace">Replace current journal</option></select>
+<p id="import-error" role="alert"></p>
+<div class="dialog-actions"><button type="button" class="secondary" data-action="close">Cancel</button><button type="submit" class="primary">Import backup</button></div>
+</form>
+</dialog>
+<p id="status" role="status"></p>
+</body>
+</html>

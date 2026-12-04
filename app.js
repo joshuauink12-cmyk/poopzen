@@ -1,0 +1,555 @@
+import {t, language, setLanguage} from './i18n.js';
+import {isPoop, localDay, decodeDuration, validateEntries, readBackup, mergeEntries, csv} from './data.js';
+import {bristolOptions} from './bristol.js';
+import {dashboard, insights, journal, journalResults, settings, dateFormat, recommendation, durationText, moods, faces} from './views.js';
+import {zenView, zenAction, updateZen} from './zen.js';
+
+const key = 'poopzen.entries.v1';
+const sessionKey = 'poopzen.session.v1';
+const themeKey = 'poopzen.theme.v1';
+const languageKey = 'poopzen.language.v1';
+const pages = ['dashboard','journal','insights','zen','settings'];
+const icons = {
+  zen: '<path d="M12 20C3 20 3 12 3 10c4 0 7 2 9 6 2-4 5-6 9-6 0 2 0 10-9 10Zm-4-8c0-4 2-7 4-9 2 2 4 5 4 9"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  book: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6"/>',
+  chart: '<path d="M4 3v17h17M9 15v-3m5 3V8m5 7V5"/>',
+  settings: '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="17" r="2" fill="white"/>',
+  drop: '<path d="M12 3c-2 4-6 7-6 11a6 6 0 0 0 12 0c0-4-4-7-6-11Z"/>',
+  smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14c2 3 6 3 8 0M9 9h.01M15 9h.01"/>',
+  edit: '<path d="m4 20 4-.8L20 7l-4-4L4 15zM13 6l4 4"/>',
+  trash: '<path d="M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7"/>'
+};
+const $ = selector => document.querySelector(selector);
+const icon = name => `<i data-icon="${name}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg></i>`;
+const entryDialog = $('#entry-dialog');
+const confirmDialog = $('#confirm-dialog');
+const entryForm = $('#entry-form');
+let entries = [];
+let editingId = null;
+let finishingId = null;
+let session = null;
+let pendingDelete = null;
+let statusTimer;
+let storageError = false;
+
+let activeEdit = null;
+let editorRevision = 0;
+let range = 7;
+const defaultFilters = () => ({query:'',date:'',mood:'',type:''});
+let filters = defaultFilters();
+let pendingImport = null;
+
+function readEntries() {
+  return validateEntries(JSON.parse(localStorage.getItem(key) ?? '[]'))
+    .sort((a,b) => Date.parse(b.date) - Date.parse(a.date));
+}
+
+// Serialize journal and session writes across tabs where Web Locks are available.
+function withWrite(operation) {
+  return navigator.locks ? navigator.locks.request('poopzen-write', operation) : Promise.resolve().then(operation);
+}
+
+function reload() {
+  try {
+    entries = readEntries();
+    const active = readSession();
+    session = entries.some(entry => entry.id === active?.id) ? null : active;
+    storageError = false;
+  } catch {
+    storageError = true;
+  }
+}
+
+function readSession() {
+  const active = JSON.parse(localStorage.getItem(sessionKey) ?? 'null');
+  if (active && (typeof active.id !== 'string' || !Number.isFinite(active.startedAt) ||
+      ![0,1,2,3,4].includes(active.before) || (active.endedAt !== null &&
+      (!Number.isFinite(active.endedAt) || active.endedAt < active.startedAt)))) {
+    throw new Error('Invalid session');
+  }
+  return active;
+}
+
+function updateSession(change) {
+  const active = readSession();
+  const next = change(active && !readEntries().some(entry => entry.id === active.id) ? active : null);
+  if (next) localStorage.setItem(sessionKey, JSON.stringify(next));
+  else localStorage.removeItem(sessionKey);
+  session = next;
+}
+
+function persist(change) {
+  const next = change(readEntries()).sort((a,b) => new Date(b.date) - new Date(a.date));
+  localStorage.setItem(key, JSON.stringify(next));
+  entries = next;
+  storageError = false;
+}
+
+function notify(message) {
+  clearTimeout(statusTimer);
+  $('#status').textContent = message;
+  statusTimer = setTimeout(() => { $('#status').textContent = ''; }, 4500);
+}
+
+function localDateTime(date) {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0,16);
+}
+
+function elapsed(active) {
+  return Math.max(0, Math.floor(((active.endedAt ?? Date.now()) - active.startedAt) / 1000));
+}
+
+function updateClock() {
+  const clock = $('#session-clock');
+  if (!clock || !session) return;
+  const seconds = elapsed(session);
+  clock.textContent = [Math.floor(seconds / 60), seconds % 60].map(unit => String(unit).padStart(2,'0')).join(':');
+}
+
+function render() {
+  const hash = location.hash.slice(1);
+  const page = pages.includes(hash) ? hash : 'dashboard';
+  $('#today').textContent = dateFormat(new Date(),{weekday:'long',month:'long',day:'numeric'});
+  document.querySelectorAll('nav a').forEach(link => {
+    if (link.dataset.page === page) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+  const views = {
+    dashboard: () => dashboard(entries,session),
+    journal: () => journal(entries,filters,icon),
+    insights: () => insights(entries,range),
+    zen: zenView,
+    settings: () => settings(document.documentElement.dataset.theme === 'dark')
+  };
+  const error = storageError ? `<p class="card" role="alert">${t('PoopZen could not read your saved entries. Check whether browser storage is available.')}</p>` : '';
+  $('#page').innerHTML = error + views[page]();
+  updateClock();
+  updateZen(completeZen);
+}
+
+function completeZen(message) {
+  if ($('#zen-summary')) render();
+  notify(message);
+}
+
+function setBowelFields() {
+  const enabled = entryForm.elements.poop.checked;
+  $('#bowel-fields').hidden = !enabled;
+  $('#bowel-fields').querySelectorAll('input,select').forEach(field => { field.disabled = !enabled; });
+}
+
+function openEntry(entry, active) {
+  entryForm.reset();
+  editorRevision++;
+  editingId = entry?.id ?? null;
+  finishingId = active?.id ?? null;
+  activeEdit = entry ?? null;
+  const draft = active?.draft ?? {};
+  $('#entry-title').textContent = active ? `${t('The debrief')} · ${durationText(elapsed(active))}` : t(entry ? 'Edit entry' : 'Manual log');
+  $('#entry-error').textContent = '';
+  const fields = entryForm.elements;
+  fields.date.value = localDateTime(new Date(active?.startedAt ?? entry?.date ?? Date.now()));
+  fields.date.readOnly = Boolean(active);
+  fields.poop.checked = active || !entry ? true : isPoop(entry);
+  fields.poop.disabled = Boolean(active);
+  fields.type.value = String(draft.type ?? entry?.type ?? '');
+  fields.before.value = String(draft.before ?? active?.before ?? entry?.before ?? '');
+  fields.mood.value = String(draft.mood ?? entry?.mood ?? '');
+  const duration = active ? elapsed(active) : entry?.duration;
+  fields.minutes.value = draft.minutes ?? (duration == null ? '' : Math.floor(duration / 60));
+  fields.seconds.value = draft.seconds ?? (duration == null ? '' : duration % 60);
+  fields.relief.value = draft.relief ?? entry?.relief ?? '';
+  fields.notes.value = draft.notes ?? entry?.notes ?? '';
+  setBowelFields();
+  entryDialog.showModal();
+}
+
+entryForm.addEventListener('input', () => {
+  setBowelFields();
+  if (!finishingId || !entryDialog.open) return;
+  const id = finishingId;
+  const form = new FormData(entryForm);
+  const draft = Object.fromEntries(['type','before','mood','minutes','seconds','relief','notes']
+    .map(field => [field,form.get(field) ?? '']));
+  withWrite(() => updateSession(active => active?.id === id ? {...active,draft} : active))
+    .catch(() => notify(t('Could not save your session draft.')));
+});
+
+entryForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!entryDialog.open) return;
+  const form = new FormData(entryForm);
+  const error = $('#entry-error');
+  const before = form.get('before') ? Number(form.get('before')) : null;
+  const mood = form.get('mood') ? Number(form.get('mood')) : null;
+  const poop = Boolean(finishingId || form.has('poop'));
+  const type = poop && form.get('type') ? Number(form.get('type')) : null;
+  const relief = poop && form.get('relief') ? Number(form.get('relief')) : null;
+  let duration;
+  try {
+    if (poop && [entryForm.elements.minutes,entryForm.elements.seconds].some(field => field.validity.badInput)) throw new Error('duration');
+    duration = poop ? decodeDuration(form.get('minutes'),form.get('seconds')) : null;
+  } catch {
+    error.textContent = t('Enter whole minutes and 0–59 seconds.');
+    return;
+  }
+  const date = new Date(form.get('date'));
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(form.get('date')) ||
+      !Number.isFinite(date.getTime()) || localDateTime(date) !== form.get('date')) {
+    error.textContent = t('Choose a valid date and time.');
+    return;
+  }
+  if (finishingId && mood === null) {
+    error.textContent = t('Choose an after mood to finish the session.');
+    $('#after-options input[value="0"]').focus();
+    return;
+  }
+  if (poop && type === null && (!activeEdit || !isPoop(activeEdit) || activeEdit.type !== null)) {
+    error.textContent = t('Choose a Bristol type or Unable to identify.');
+    $('#bristol-options input').focus();
+    return;
+  }
+  if (!poop && before === null && mood === null) {
+    error.textContent = t('Choose a mood for this check-in.');
+    return;
+  }
+  const finish = finishingId;
+  const edit = editingId;
+  const id = finish ?? edit ?? crypto.randomUUID();
+  const revision = editorRevision;
+  const originalDate = activeEdit?.date;
+  const unchangedDate = originalDate && localDateTime(new Date(originalDate)) === form.get('date');
+  const submit = entryForm.querySelector('[type=submit]');
+  if (submit.disabled) return;
+  submit.disabled = true;
+  withWrite(() => {
+    if (!entryDialog.open || revision !== editorRevision) return;
+    const active = finish ? readSession() : null;
+    if (finish && active?.id !== finish) {
+      error.textContent = t('This session is no longer active.');
+      return;
+    }
+    const entry = {id,date:active ? new Date(active.startedAt).toISOString() : unchangedDate ? originalDate : date.toISOString(),
+      type,before,mood,relief,duration,poop,notes:form.get('notes')};
+    persist(saved => {
+      const previous = saved.find(item => item.id === id);
+      if ((edit && !previous) || (finish && previous)) throw new Error('Entry changed');
+      return [...saved.filter(item => item.id !== id), {...entry,timed:Boolean(active || previous?.timed)}];
+    });
+    if (active) {
+      session = null;
+      try { localStorage.removeItem(sessionKey); } catch { /* Saved ID prevents restoring a stale timer. */ }
+    }
+    entryDialog.close();
+    render();
+    if (poop && !edit) {
+      const [title,copy] = recommendation(entry);
+      $('#recap-title').textContent = title;
+      $('#recap-copy').textContent = copy;
+      $('#recap-dialog').showModal();
+    } else {
+      $('#main').focus();
+      notify(t(edit ? 'Entry updated.' : 'Entry saved.'));
+    }
+  }).catch(() => {
+    error.textContent = t('Could not save this entry. Check browser storage or reopen the journal.');
+  }).finally(() => { submit.disabled = false; });
+});
+
+$('#start-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const before = new FormData(event.currentTarget).get('before');
+  if (before === null) {
+    $('#start-error').textContent = t('Choose a before mood to start.');
+    $('#start-options input').focus();
+    return;
+  }
+  withWrite(() => {
+    if (!$('#start-dialog').open) return;
+    updateSession(active => active ?? {id:crypto.randomUUID(),startedAt:Date.now(),endedAt:null,before:Number(before)});
+    $('#start-dialog').close();
+    render();
+    $('#main').focus();
+  }).catch(() => { $('#start-error').textContent = t('Could not start the timer. Check browser storage.'); });
+});
+
+function finishSession() {
+  withWrite(() => {
+    updateSession(active => active ? {...active,endedAt:active.endedAt ?? Math.max(active.startedAt,Date.now())} : null);
+    render();
+    if (session && !entryDialog.open) openEntry(null,session);
+  }).catch(() => notify(t('Could not stop the timer. Check browser storage.')));
+}
+
+function applyTheme() {
+  try {
+    document.documentElement.dataset.theme = localStorage.getItem(themeKey) === 'dark' ? 'dark' : 'light';
+  } catch {
+    document.documentElement.dataset.theme = 'light';
+  }
+}
+
+function toggleTheme() {
+  try {
+    localStorage.setItem(themeKey, document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    applyTheme();
+    render();
+    $('[data-action="theme"]')?.focus();
+  } catch {
+    notify(t('Could not save your theme preference.'));
+  }
+}
+
+function openConfirmation(kind,id = null) {
+  pendingDelete = id;
+  $('#confirm-form').dataset.kind = kind;
+  const messages = {
+    discard:['Discard this session?','The timer and draft will be removed.'],
+    delete:['Delete this entry?','This entry will be permanently removed.'],
+    clear:['Delete all entries?','This permanently removes the journal and any active session from this browser.'],
+    replace:['Replace journal?','This replaces all saved entries with the selected backup.']
+  };
+  const [title,copy] = messages[kind];
+  $('#confirm-title').textContent = t(title);
+  $('#confirm-copy').textContent = t(copy);
+  $('#confirm-submit').textContent = t(kind === 'replace' ? 'Replace' : kind === 'discard' ? 'Discard' : 'Delete');
+  $('#confirm-error').textContent = '';
+  confirmDialog.showModal();
+  confirmDialog.querySelector('[data-action="close"]').focus();
+}
+
+function importBackup(incoming,replace) {
+  let added = 0;
+  persist(saved => {
+    const current = replace ? [] : saved;
+    const next = mergeEntries(current,incoming);
+    added = next.length-current.length;
+    return next;
+  });
+  reload();
+  return `${t('Entries imported')}: ${added}. ${t('Duplicates skipped')}: ${incoming.length-added}.`;
+}
+
+$('#confirm-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const kind = event.currentTarget.dataset.kind;
+  const id = pendingDelete;
+  withWrite(() => {
+    if (!confirmDialog.open) return;
+    let message;
+    if (kind === 'replace') {
+      message = importBackup(pendingImport,true);
+      pendingImport = null;
+    } else if (kind === 'discard') {
+      updateSession(active => active?.id === id ? null : active);
+      message = t('Session discarded.');
+    } else if (kind === 'clear') {
+      localStorage.removeItem(sessionKey);
+      localStorage.removeItem(key);
+      reload();
+      message = t('Journal cleared.');
+    } else {
+      persist(saved => saved.filter(entry => entry.id !== id));
+      message = t('Entry deleted.');
+    }
+    confirmDialog.close();
+    render();
+    $('#main').focus();
+    notify(message);
+  }).catch(() => {
+    $('#confirm-error').textContent = t(kind === 'replace' ? 'Could not import the backup. Check browser storage.' :
+      'Could not delete the entries. Check browser storage.');
+  });
+});
+
+$('#import-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const file = form.elements.backup.files[0];
+  const mode = form.elements.mode.value;
+  const error = $('#import-error');
+  const submit = form.querySelector('[type=submit]');
+  if (!file || file.size >= 10000000) {
+    error.textContent = t('Choose a supported PoopZen JSON backup under 10 MB.');
+    return;
+  }
+  submit.disabled = true;
+  try {
+    let incoming;
+    try {
+      incoming = readBackup(await file.text());
+    } catch {
+      error.textContent = t('This backup is invalid or unsupported. Your journal was not changed.');
+      return;
+    }
+    if (!$('#import-dialog').open) return;
+    if (mode === 'replace') {
+      $('#import-dialog').close();
+      pendingImport = incoming;
+      openConfirmation('replace');
+    } else {
+      const result = await withWrite(() => $('#import-dialog').open ? importBackup(incoming,false) : null);
+      if (result === null) return;
+      $('#import-dialog').close();
+      render();
+      $('#main').focus();
+      notify(result);
+    }
+  } catch {
+    error.textContent = t('Could not import the backup. Check browser storage.');
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+function exportEntries(format) {
+  try {
+    const saved = readEntries();
+    const headers = ['Date and time','Bowel movements','Bristol stool type','Duration (seconds)',
+      'Mood before (1–5)','Mood after (1–5)','Relief','Notes'].map(t);
+    const content = format === 'csv' ? '\uFEFF' + csv(saved,headers) : JSON.stringify({version:3,entries:saved},null,2);
+    const mime = format === 'csv' ? 'text/csv;charset=utf-8' : 'application/json';
+    const url = URL.createObjectURL(new Blob([content],{type:mime}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `poopzen-${localDay(new Date())}.${format}`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch {
+    notify(t('Could not export entries from browser storage.'));
+  }
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const entry = entries.find(item => item.id === button.dataset.id);
+  switch (button.dataset.action) {
+    case 'add': openEntry(); break;
+    case 'start':
+      $('#start-form').reset();
+      $('#start-error').textContent = '';
+      $('#start-dialog').showModal();
+      break;
+    case 'finish': finishSession(); break;
+    case 'discard': if (session) openConfirmation('discard',session.id); break;
+    case 'theme': toggleTheme(); break;
+    case 'edit': if (entry) openEntry(entry); break;
+    case 'delete': if (entry) openConfirmation('delete',entry.id); break;
+    case 'clear': openConfirmation('clear'); break;
+    case 'close': button.closest('dialog').close(); break;
+    case 'export': exportEntries('json'); break;
+    case 'csv': exportEntries('csv'); break;
+    case 'import':
+      $('#import-form').reset();
+      $('#import-error').textContent = '';
+      $('#import-dialog').showModal();
+      break;
+    case 'reset-filters':
+      filters = defaultFilters();
+      render();
+      $('#filter-query').focus();
+      break;
+    case 'zen-start':
+    case 'zen-toggle':
+    case 'zen-stop':
+      zenAction(button.dataset.action,Number(button.dataset.exercise));
+      render();
+      $('[data-action="zen-toggle"],[data-action="zen-start"]')?.focus();
+      break;
+  }
+});
+
+function moodOptions(name, optional) {
+  const choices = moods.map((mood,index) =>
+    `<label><input type="radio" name="${name}" value="${index}"><span aria-hidden="true">${faces[index]}</span>${t(mood)}</label>`).join('');
+  return (optional ? `<label><input type="radio" name="${name}" value="" checked>${t('Skip')}</label>` : '') + choices;
+}
+
+// Keep the existing document shell and localize its text, including native control labels.
+const staticText = [];
+const walker = document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+while (walker.nextNode()) {
+  const node = walker.currentNode;
+  if (node.textContent.trim() && !node.parentElement.closest('script, option[lang]')) staticText.push([node,node.textContent]);
+}
+const staticAttributes = [...document.querySelectorAll('[aria-label],[placeholder]')].flatMap(element =>
+  ['aria-label','placeholder'].filter(name => element.hasAttribute(name)).map(name => [element,name,element.getAttribute(name)]));
+
+function applyLanguage() {
+  try { setLanguage(localStorage.getItem(languageKey)); } catch { setLanguage('en'); }
+  document.documentElement.lang = language;
+  document.title = `PoopZen — ${t('Let that shit go.')}`;
+  $('meta[name="description"]').content = t('A private journal for your gut and your mood.');
+  $('#language').value = language;
+  for (const [node,original] of staticText) {
+    // Dialog titles and feedback are assigned when opened.
+    if (!node.parentElement || ['entry-title','recap-title'].includes(node.parentElement.id)) continue;
+    node.textContent = original.replace(original.trim(),t(original.trim()));
+  }
+  for (const [element,name,original] of staticAttributes) element.setAttribute(name,t(original));
+  $('#start-options').innerHTML = moodOptions('before',false);
+  $('#before-options').innerHTML = moodOptions('before',true);
+  $('#after-options').innerHTML = moodOptions('mood',true);
+  $('#bristol-options').innerHTML = bristolOptions();
+}
+
+$('#language').addEventListener('change', event => {
+  try {
+    localStorage.setItem(languageKey,event.target.value);
+    applyLanguage();
+    render();
+  } catch {
+    notify(t('Could not save your language preference.'));
+  }
+});
+
+function updateFilters(event) {
+  if (!event.target.id.startsWith('filter-')) return;
+  filters[event.target.name] = event.target.value;
+  $('#journal-results').innerHTML = journalResults(entries,filters,icon);
+}
+
+document.addEventListener('input', updateFilters);
+document.addEventListener('change', event => {
+  if (event.target.id === 'insight-range') {
+    range = Number(event.target.value);
+    render();
+    $('#insight-range').focus();
+  } else updateFilters(event);
+});
+
+document.querySelectorAll('i[data-icon]').forEach(element => { element.outerHTML = icon(element.dataset.icon); });
+$('#recap-dialog').addEventListener('close', () => $('#main').focus());
+confirmDialog.addEventListener('close', () => { pendingImport = null; });
+window.addEventListener('hashchange', () => {
+  render();
+  $('#main').focus();
+  window.scrollTo(0,0);
+});
+window.addEventListener('storage', event => {
+  if (![key,sessionKey,themeKey,languageKey,null].includes(event.key)) return;
+  if (event.key === languageKey || event.key === null) {
+    document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+    applyLanguage();
+  }
+  applyTheme();
+  reload();
+  render();
+});
+applyTheme();
+applyLanguage();
+reload();
+render();
+let renderedDay = localDay(new Date());
+setInterval(() => {
+  const day = localDay(new Date());
+  if (day !== renderedDay) {
+    renderedDay = day;
+    render();
+  }
+  updateClock();
+  updateZen(completeZen);
+},250);

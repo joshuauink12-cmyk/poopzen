@@ -1,0 +1,333 @@
+const {test,before,after} = require('node:test');
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+const {existsSync} = require('node:fs');
+const {readFile} = require('node:fs/promises');
+const {createServer} = require('node:http');
+const {resolve,dirname,extname} = require('node:path');
+const headers = require('../vercel.json').headers[0].headers;
+const key = 'poopzen.entries.v1';
+const activeKey = 'poopzen.session.v1';
+const root = resolve(__dirname,'../dist');
+let server, browser, base;
+
+before(async () => {
+  const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
+  server = createServer(async (req,res) => {
+    const name = req.url === '/' ? 'index.html' : req.url.slice(1);
+    const path = resolve(root,name);
+    try {
+      if (dirname(path) !== root || !types[extname(name)]) throw Error('unknown asset');
+      const body = await readFile(path);
+      for (const {key,value} of headers) res.setHeader(key,value);
+      res.setHeader('content-type',types[extname(name)]);
+      res.end(body);
+    } catch {
+      res.writeHead(404).end();
+    }
+  });
+  await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+  base = `http://127.0.0.1:${server.address().port}/`;
+  const executablePath = process.env.POOPZEN_CHROMIUM || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
+  browser = await chromium.launch({executablePath});
+});
+after(async () => {
+  await browser?.close();
+  if (server) await new Promise(resolve => server.close(resolve));
+});
+
+async function scenario(callback,options = {}) {
+  const context = await browser.newContext({timezoneId:'Europe/Amsterdam',...options});
+  try {
+    const page = await context.newPage();
+    page.setDefaultTimeout(4500);
+    const errors = [];
+    page.on('pageerror',error => errors.push(error.message));
+    page.on('console',message => {if (message.type() === 'error') errors.push(message.text());});
+    page.on('request',req => {if (!req.url().startsWith(base) && !req.url().startsWith('blob:')) errors.push(req.url());});
+    await page.goto(base);
+    const button = name => page.getByRole('button',{name,exact:true});
+    const nav = name => page.getByRole('navigation').getByRole('link',{name,exact:true});
+    const form = page.locator('#entry-form');
+    await callback({page,context,button,nav,form});
+    assert.deepEqual(errors,[]);
+  } finally { await context.close(); }
+}
+
+function radio(form,group,name) {
+  return form.getByRole('group',{name:group,exact:true}).getByRole('radio',{name,exact:true});
+}
+
+function synthetic(date,id,fields = {}) {
+  return {id,date:date.toISOString(),notes:'',before:null,mood:null,type:4,poop:true,duration:null,relief:null,...fields};
+}
+
+test('timer, touch and keyboard mood regression, recoverable draft, required Bristol, exact edit, and duplicate save', async () => {
+  await scenario(async ({page,button,nav,form}) => {
+    await page.clock.setFixedTime(new Date());
+    await button('Start a poop').tap();
+    const start = page.locator('#start-form');
+    await start.getByRole('radio',{name:'Rough',exact:true}).tap();
+    await button('Start timer').tap();
+    await page.getByRole('timer').waitFor();
+    const started = await page.evaluate(key => JSON.parse(localStorage.getItem(key)),activeKey);
+    await page.reload();
+    await button('Finish poop').waitFor();
+    assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).startedAt,activeKey),started.startedAt);
+    await page.evaluate(key => {
+      const session = JSON.parse(localStorage.getItem(key));
+      session.startedAt = Date.now()-50000;
+      localStorage.setItem(key,JSON.stringify(session));
+    },activeKey);
+    await button('Finish poop').tap();
+    const before = radio(form,'Mood before','Rough');
+    assert.ok(await before.isChecked());
+    await radio(form,'Mood before','Good').tap();
+    const after = radio(form,'Mood after','Okay');
+    await after.focus();
+    await page.keyboard.press('ArrowRight');
+    assert.ok(await radio(form,'Mood after','Good').isChecked());
+    await radio(form,'Mood after','Great').click();
+    await form.getByLabel('Notes').fill('<b>literal note</b>');
+    await button('Save entry').tap();
+    await page.getByText('Choose a Bristol type or Unable to identify.').waitFor();
+    await form.getByRole('radio',{name:'Unable to identify',exact:true}).tap();
+    await page.waitForFunction(key => JSON.parse(localStorage.getItem(key))?.draft?.type === '0',activeKey);
+    await page.reload();
+    await button('Save check-in').tap();
+    assert.ok(await radio(form,'Mood before','Good').isChecked());
+    assert.ok(await radio(form,'Mood after','Great').isChecked());
+    assert.equal(await form.getByLabel('Notes').inputValue(),'<b>literal note</b>');
+    assert.equal(await form.getByLabel('Seconds',{exact:true}).inputValue(),'50');
+    await form.evaluate(element => {element.requestSubmit();element.requestSubmit();});
+    await page.getByRole('heading',{name:'The throne has spoken.'}).waitFor();
+    await button('Back to Earth').tap();
+    await nav('Journal').tap();
+    await page.getByText('<b>literal note</b>',{exact:true}).waitFor();
+    await button('Edit entry').tap();
+    assert.equal(await form.getByLabel('Minutes',{exact:true}).inputValue(),'0');
+    await form.getByLabel('Notes').fill('Revised');
+    await button('Save entry').tap();
+    await page.getByText('Revised',{exact:true}).waitFor();
+    const [entry] = await page.evaluate(key => JSON.parse(localStorage.getItem(key)),key);
+    assert.deepEqual([entry.before,entry.mood,entry.duration,entry.type],[3,4,50,0]);
+    assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).length,key),1);
+  },{viewport:{width:400,height:800},hasTouch:true,isMobile:true});
+});
+
+test('manual logs, mood-only entries, validation, discard and confirmed deletion', async () => {
+  await scenario(async ({page,button,nav,form}) => {
+    const manual = () => page.locator('header').getByRole('button',{name:'Manual log',exact:true}).click();
+    await manual();
+    await button('Save entry').click();
+    await page.getByText('Choose a Bristol type or Unable to identify.').waitFor();
+    await form.getByRole('radio',{name:/The Zen Master/}).check();
+    await form.getByLabel('Seconds',{exact:true}).fill('60');
+    await button('Save entry').click();
+    await page.getByText('Enter whole minutes and 0–59 seconds.').waitFor();
+    await form.getByLabel('Seconds',{exact:true}).fill('0');
+    await button('Save entry').click();
+    await button('Back to Earth').click();
+    await manual();
+    await form.getByLabel('Count as a bowel movement').uncheck();
+    assert.equal(await form.getByRole('group',{name:'Bristol stool type'}).isVisible(),false);
+    await radio(form,'Mood before','Okay').check();
+    await button('Save entry').click();
+    await page.getByRole('status').getByText('Entry saved.').waitFor();
+    await button('Start a poop').click();
+    await page.locator('#start-form').getByRole('radio',{name:'Good',exact:true}).check();
+    await button('Start timer').click();
+    await button('Discard session').click();
+    await button('Cancel').click();
+    await page.getByRole('timer').waitFor();
+    await button('Discard session').click();
+    await button('Discard').click();
+    await button('Start a poop').waitFor();
+    assert.equal(await page.locator('.session-stats .stat-value').first().textContent(),'1');
+    await nav('Journal').click();
+    await page.getByRole('heading',{name:'Mood check-in'}).waitFor();
+    await page.getByRole('listitem').filter({hasText:'Mood check-in'}).getByRole('button',{name:'Delete entry'}).click();
+    await page.getByRole('heading',{name:'Delete this entry?'}).waitFor();
+    await button('Delete').click();
+    await page.getByRole('status').getByText('Entry deleted.').waitFor();
+    assert.equal(await button('Delete entry').count(),1);
+  });
+});
+
+test('overview, insight ranges and denominators, plus journal filters', async () => {
+  await scenario(async ({page,nav}) => {
+    const now = new Date();
+    const prior = days => new Date(now.getTime()-days*86400000);
+    const entries = [
+      synthetic(now,'a',{duration:0,before:0,mood:2,relief:5,notes:'Té y descanso'}),
+      synthetic(now,'b',{duration:60,before:3,mood:2,type:null}),
+      synthetic(now,'c',{mood:4,type:0}),
+      synthetic(prior(20),'d',{duration:120,before:2,mood:2}),
+      synthetic(prior(60),'e',{duration:120}),
+      synthetic(prior(120),'f'),
+      synthetic(now,'g',{poop:false,type:null,before:1,mood:4})
+    ];
+    await page.evaluate(([key,entries]) => localStorage.setItem(key,JSON.stringify(entries)),[key,entries]);
+    await page.reload();
+    assert.deepEqual(await page.locator('.session-stats .stat-value').allTextContents(),['3','30 s','1 min 0 s','+0.5']);
+    await nav('Insights').click();
+    await page.getByRole('heading',{name:'Bristol distribution'}).waitFor();
+    let values = await page.locator('.session-stats .stat-value').allTextContents();
+    assert.deepEqual(values,['3','1 min 0 s','30 s','50%','+0.5']);
+    assert.equal(await page.locator('.breakdown li').filter({hasText:'Unclassified (older entry)'}).locator('strong').textContent(),'1');
+    for (const [range,count] of [['30','4'],['90','5'],['0','6']]) {
+      await page.getByLabel('Time range').selectOption(range);
+      assert.equal(await page.locator('.session-stats .stat-value').first().textContent(),count);
+    }
+    await nav('Journal').click();
+    await page.getByLabel('Search notes').fill('Té');
+    assert.equal(await page.getByRole('button',{name:'Edit entry'}).count(),1);
+    await page.getByLabel('Filter by mood').selectOption('4');
+    await page.getByText('No entries match these filters.').waitFor();
+    await page.getByRole('button',{name:'Clear filters'}).click();
+    await page.getByLabel('Filter by Bristol type').selectOption('legacy');
+    assert.equal(await page.getByRole('button',{name:'Edit entry'}).count(),1);
+    await page.getByLabel('Filter by date').fill('2000-01-01');
+    await page.getByText('No entries match these filters.').waitFor();
+  });
+});
+
+test('v2 import, duplicates, malformed backups, export safety and confirmation for replace and clear', async () => {
+  await scenario(async ({page,button,nav}) => {
+    const old = synthetic(new Date(),'old',{notes:'=SUM(1,2)',type:null,duration:50});
+    await nav('Settings').click();
+    const importText = async (text,mode='merge') => {
+      await button('Import JSON backup').click();
+      await page.getByLabel('Backup file').setInputFiles({name:'sample.json',mimeType:'application/json',buffer:Buffer.from(text)});
+      await page.getByLabel('Import mode').selectOption(mode);
+      await button('Import backup').click();
+    };
+    await importText('{"version":2,"entries":[{}]}');
+    await page.getByText('This backup is invalid or unsupported. Your journal was not changed.').waitFor();
+    assert.equal(await page.evaluate(key => localStorage.getItem(key),key),null);
+    await button('Cancel').click();
+    await importText(JSON.stringify({version:2,entries:[old,old]}));
+    await page.getByText('Entries imported: 1. Duplicates skipped: 1.').waitFor();
+    for (const format of ['JSON','CSV']) {
+      const [download] = await Promise.all([page.waitForEvent('download'),button('Export '+format).click()]);
+      const data = await readFile(await download.path(),'utf8');
+      if (format === 'JSON') {
+        assert.equal(JSON.parse(data).entries[0].duration,50);
+        assert.equal(JSON.parse(data).entries[0].type,null);
+      } else assert.ok(data.includes('"\'=SUM(1,2)"'));
+    }
+    const safeText = '<img src=x onerror=alert(1)>';
+    const next = synthetic(new Date(),'new',{notes:safeText});
+    const file = JSON.stringify({version:3,entries:[next]});
+    await importText(file,'replace');
+    await page.getByRole('heading',{name:'Replace journal?'}).waitFor();
+    await button('Cancel').click();
+    assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key))[0].id,key),'old');
+    await importText(file,'replace');
+    await button('Replace').click();
+    await nav('Journal').click();
+    await page.getByText(safeText,{exact:true}).waitFor();
+    assert.equal(await page.locator('#journal-results img').count(),0);
+    await nav('Settings').click();
+    await button('Delete all entries').click();
+    await button('Delete').click();
+    await page.getByText('Journal cleared.',{exact:true}).waitFor();
+    assert.equal(await page.evaluate(key => localStorage.getItem(key),key),null);
+  });
+});
+
+test('all views fit nine widths, both themes and languages, with mascot clearance and visible keyboard focus', async () => {
+  await scenario(async ({page,button}) => {
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator(':focus').textContent(),'Skip to content');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator(':focus').getAttribute('id'),'main');
+    const names = {
+      en:['Let that shit go.','Journal','Insights','Zen Corner','Settings'],
+      es:['Suelta esa mierda.','Diario','Estadísticas','Rincón Zen','Ajustes']
+    };
+    const routes = ['dashboard','journal','insights','zen','settings'];
+    for (const lang of ['en','es']) {
+      await page.locator('#language').selectOption(lang);
+      await page.reload();
+      assert.equal(await page.locator('html').getAttribute('lang'),lang);
+      for (const theme of ['light','dark']) {
+        await page.goto(base+'#settings');
+        const themeButton = button(lang === 'en' ? 'Dark mode' : 'Modo oscuro');
+        if ((await themeButton.getAttribute('aria-pressed')) !== String(theme === 'dark')) await themeButton.click();
+        await page.reload();
+        assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
+        for (const width of [320,360,375,390,400,430,768,1024,1440]) {
+          await page.setViewportSize({width,height:800});
+          for (let index=0;index<routes.length;index++) {
+            await page.goto(base+'#'+routes[index]);
+            await page.getByRole('heading',{name:names[lang][index],exact:true,level:1}).waitFor();
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),`${lang}/${theme}/${width}/${routes[index]}`);
+            if (index === 0) {
+              const art = await page.locator('.hero-art').boundingBox();
+              const copy = await page.locator('.hero-copy').boundingBox();
+              assert.ok(art.x >= copy.x+copy.width-1 || art.y >= copy.y+copy.height-1,`mascot overlaps at ${width}`);
+            }
+          }
+        }
+      }
+    }
+    await page.setViewportSize({width:320,height:560});
+    await page.locator('header').getByRole('button',{name:'Registro manual',exact:true}).click();
+    await page.getByRole('dialog',{name:'Registro manual'}).waitFor();
+    await page.getByRole('group',{name:'Tipo de heces de Bristol'}).waitFor();
+    await button('Guardar registro').click();
+    await page.getByText('Elige un tipo de Bristol o No puedo identificarlo.').waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.getByRole('dialog').count(),0);
+  });
+});
+
+test('Zen Corner supports start, pause, resume, stop and reduced motion', async () => {
+  await scenario(async ({page,button,nav}) => {
+    await nav('Zen Corner').click();
+    await button('Start · Guided breathing').click();
+    await page.getByText('Breathe in gently.').waitFor();
+    await button('Pause').click();
+    const clock = await page.getByRole('timer').textContent();
+    await page.waitForTimeout(1100);
+    assert.equal(await page.getByRole('timer').textContent(),clock);
+    await button('Resume').click();
+    await button('Stop').click();
+    await button('Start · Relaxation').click();
+    await page.getByText('Let your shoulders settle.').waitFor();
+    await button('Stop').click();
+    await button('Start · Mindfulness').click();
+    await page.getByText('Notice what you can hear.').waitFor();
+    assert.equal(await page.locator('.zen-orb').evaluate(el => getComputedStyle(el).transitionDuration),'0s');
+  },{reducedMotion:'reduce'});
+});
+
+test('two tabs starting and finishing together keep one session and one journal entry', async () => {
+  await scenario(async ({page,context}) => {
+    const other = await context.newPage();
+    await other.goto(base);
+    const tabs = [page,other];
+    const click = (tab,name) => tab.getByRole('button',{name,exact:true}).click();
+    for (const tab of tabs) {
+      await click(tab,'Start a poop');
+      await tab.locator('#start-form').getByRole('radio',{name:'Good',exact:true}).check();
+    }
+    await Promise.all(tabs.map(tab => tab.locator('#start-form').evaluate(form => form.requestSubmit())));
+    await Promise.all(tabs.map(tab => tab.getByRole('timer').waitFor()));
+    const first = await page.evaluate(key => JSON.parse(localStorage.getItem(key)),activeKey);
+    await other.reload();
+    assert.equal(await other.evaluate(key => JSON.parse(localStorage.getItem(key)).id,activeKey),first.id);
+    for (const tab of tabs) {
+      const finish = tab.getByRole('button',{name:/^(Finish poop|Save check-in)$/});
+      await finish.click();
+      const form = tab.locator('#entry-form');
+      await radio(form,'Mood after','Good').check();
+      await form.getByRole('radio',{name:'Unable to identify',exact:true}).check();
+    }
+    await Promise.all(tabs.map(tab => tab.locator('#entry-form').evaluate(form => form.requestSubmit())));
+    await page.waitForFunction(key => JSON.parse(localStorage.getItem(key) ?? '[]').length === 1,key);
+    await other.waitForFunction(key => JSON.parse(localStorage.getItem(key) ?? '[]').length === 1,key);
+    assert.deepEqual(await other.evaluate(key => JSON.parse(localStorage.getItem(key)).map(entry => entry.id),key),[first.id]);
+  });
+});
