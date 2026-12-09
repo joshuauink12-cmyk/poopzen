@@ -2,6 +2,8 @@
 
 ## 1.2.0 — The Enlightened Drop
 
+- Gives each quick practice a recommended default soundtrack and lets a meditation retry failed audio on Resume. Restart keeps the original background playback state.
+
 - Adds standalone English and Spanish privacy information, instructions for exporting and deleting data, and an accessible About page with complete audio attributions.
 
 - Keeps export links available and adds copy-and-paste backup recovery for download-restricted views. CSV now includes meditation history, alongside journal and mood records.

@@ -6,9 +6,9 @@ import {localized, practices, moods, recommendations, meditationRecords,
   mergeMeditations, updateMeditationMood} from './meditation.js';
 
 const quick = [
-  {id:'quick-breathing',label:'Guided breathing',seconds:60,cues:['Breathe in gently.','Breathe out gently.'],breathing:true},
-  {id:'quick-relaxation',label:'Relaxation',seconds:120,cues:['Let your shoulders settle.','Soften your jaw and rest your hands.']},
-  {id:'quick-mindfulness',label:'Mindfulness',seconds:180,cues:['Notice what you can hear.','Notice the points where your body is supported.','Let your attention return to a natural breath.']}
+  {id:'quick-breathing',track:'sacred-river',label:'Guided breathing',seconds:60,cues:['Breathe in gently.','Breathe out gently.'],breathing:true},
+  {id:'quick-relaxation',track:'sacred-rain',label:'Relaxation',seconds:120,cues:['Let your shoulders settle.','Soften your jaw and rest your hands.']},
+  {id:'quick-mindfulness',track:'natural-release',label:'Mindfulness',seconds:180,cues:['Notice what you can hear.','Notice the points where your body is supported.','Let your attention return to a natural breath.']}
 ];
 const title = practice => practice.title ? localized(practice.title) : t(practice.label);
 const options = Object.entries(moods).map(([id,label]) => ({id,label}));
@@ -37,7 +37,7 @@ function sessionView() {
     <div class="zen-actions"><button class="primary" data-action="zen-toggle">${t(exercise.started == null ? 'Resume' : 'Pause')}</button>
       ${practice.title ? `<button class="secondary" data-action="zen-restart">${t('Restart')}</button>` : ''}
       <button class="secondary" data-action="zen-stop">${t('Stop')}</button></div>
-    ${practice.title ? sessionAudioView() : ''}
+    ${sessionAudioView()}
     </section>`;
 }
 
@@ -102,13 +102,12 @@ export function zenView() {
 
 function launch(practice,track,initialMood) {
   cancelZenCues();
-  if (exercise) finishMeditationAudio();
   result = null;
   error = '';
   after = '';
   exercise = {practice,track,initialMood,started:performance.now(),elapsed:0,lastCue:0};
   selected = null;
-  startMeditationAudio(track);
+  startMeditationAudio(track,!practice.title);
   playCue('start');
 }
 
@@ -132,7 +131,7 @@ export function zenAction(action,id) {
   }
   if (action === 'zen-start') {
     const practice = quick.find(item => item.id === id);
-    if (practice) launch(practice,null,null);
+    if (practice) launch(practice,practice.track,null);
     return '#zen-session-heading';
   }
   if (action === 'zen-toggle' && exercise) {
@@ -218,7 +217,7 @@ export function updateZen(onComplete) {
 
 document.addEventListener('change',event => {
   const {id,value} = event.target;
-  if (exercise?.practice.title && ['track','sessionTrack'].includes(event.target.dataset.audio)) exercise.track = value;
+  if (exercise && ['track','sessionTrack'].includes(event.target.dataset.audio)) exercise.track = value;
   if (id === 'zen-before') before = value;
   if (id === 'zen-session-track') setupTrack = value;
   if (id === 'zen-after') {
