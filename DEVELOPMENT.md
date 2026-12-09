@@ -13,7 +13,7 @@ The development branch contains the PoopZen 1.2.0 source and static build config
 ## 1.2.0 — The Enlightened Drop
 
 - A single Web Audio transport owns the ambient source. Track changes schedule the old source to fade out before the next fades in. A meditation handoff snapshots ownership, playback state, track, and offset. Stale asynchronous loads cannot start a second source.
-- The app starts silent, and guided soundtracks start on the explicit Begin gesture by default. The older automatic-playback preference still applies to quick practices. Audio preferences persist by browser profile. Returning users press Play to resume their preference. No autoplay, account, analytics, or external streaming is used.
+- The app starts silent, and guided soundtracks start on the explicit Begin gesture by default. Quick practices also start their recommended soundtracks on the explicit Start gesture. A dedicated quick-practice preference defaults on; the former default-off value was also written by unrelated settings changes and could not reliably indicate a deliberate opt-out. Guided opt-outs are preserved. Audio preferences persist by browser profile. Returning users press Play to resume their preference. No autoplay, account, analytics, or external streaming is used.
 - Five guided practices share the existing Zen timer. Phase 1 quick practices remain in Zen Corner. Completed guided practice records use a separate local storage key and are included in version 3 JSON backups. Older backups can be imported without replacing meditation history.
 - The [audio credits](audio/LICENSE.txt) list downloadable sources and modifications. Raw source recordings stay out of Git. The app builds from compressed local masters.
 

@@ -8,7 +8,7 @@ const collections = {
 const tracks = Object.assign({},...Object.values(collections));
 const storageKey = 'poopzen.audio.v1';
 const defaults = {track:'inner-peace',globalTrack:'inner-peace',globalVolume:15,musicVolume:25,effectVolume:45,
-  effects:false,startEffect:true,completeEffect:true,breathingEffect:true,saveEffect:true,fart:false,muted:false,autoMeditation:false,guidedSoundtrack:true};
+  effects:false,startEffect:true,completeEffect:true,breathingEffect:true,saveEffect:true,fart:false,muted:false,quickSoundtrack:true,guidedSoundtrack:true};
 const fadeSeconds = .28;
 const buffers = new Map();
 let audio;
@@ -25,6 +25,7 @@ let request = 0;
 let state = 'stopped';
 let offset = 0;
 let error = '';
+let musicFailed = false;
 let activation;
 let cueGeneration = 0;
 const zenSources = new Map();
@@ -94,7 +95,10 @@ function context() {
   musicBus.connect(audio.destination);
   effectBus.connect(audio.destination);
   audio.addEventListener('statechange', () => {
-    if (audio.state === 'interrupted' && (state === 'playing' || state === 'loading')) pauseMusic();
+    if (audio.state === 'interrupted' && (state === 'playing' || state === 'loading')) {
+      if (owner === 'meditation') resumeMeditationMusic = true;
+      pauseMusic();
+    }
   });
   return audio;
 }
@@ -150,6 +154,7 @@ async function playMusic(track = playingTrack) {
   const id = ++request;
   playingTrack = track;
   error = '';
+  musicFailed = false;
   state = 'loading';
   syncControls();
   try {
@@ -178,6 +183,7 @@ async function playMusic(track = playingTrack) {
   } catch {
     if (id !== request) return;
     state = 'stopped';
+    musicFailed = true;
     offset = 0;
     retireSource();
     if (preview) endPreview();
@@ -201,6 +207,7 @@ function pauseMusic() {
 
 export function stopAmbient() {
   ++request;
+  musicFailed = false;
   retireSource();
   state = 'stopped';
   offset = 0;
@@ -282,30 +289,33 @@ export function endPreview(restorePrevious = true) {
 let resumeMeditationMusic = false;
 let meditationPaused = false;
 let meditationSilent = false;
-export function startMeditationAudio(track) {
+let meditationQuick = false;
+const soundtrackEnabled = () => meditationQuick ? preferences.quickSoundtrack : preferences.guidedSoundtrack;
+export function startMeditationAudio(track,quick = false) {
   endPreview();
   if (!background) background = snapshot();
   stopAmbient();
   owner = 'meditation';
+  meditationQuick = quick;
   meditationSilent = track === 'silent';
   playingTrack = track && track !== 'silent' ? track : preferences.track;
   resumeMeditationMusic = false;
   meditationPaused = false;
-  // A guided soundtrack starts within the Begin/Restart gesture. Quick practices retain their own preference.
-  if ((track ? preferences.guidedSoundtrack : preferences.autoMeditation) && track !== 'silent') playMusic();
+  if (soundtrackEnabled() && !meditationSilent && !preferences.muted) playMusic();
   else syncControls();
 }
 
 export function pauseMeditationAudio() {
   endPreview();
   meditationPaused = true;
-  resumeMeditationMusic = owner === 'meditation' && ['playing','loading'].includes(state);
+  resumeMeditationMusic = owner === 'meditation' && !meditationSilent &&
+    (['playing','loading'].includes(state) || (soundtrackEnabled() && (resumeMeditationMusic || musicFailed)));
   if (resumeMeditationMusic) pauseMusic();
 }
 
 export function resumeMeditationAudio() {
   meditationPaused = false;
-  if (owner === 'meditation' && state === 'paused' && resumeMeditationMusic) playMusic();
+  if (owner === 'meditation' && resumeMeditationMusic) playMusic();
   resumeMeditationMusic = false;
 }
 
@@ -374,7 +384,7 @@ export function audioView() {
       ${slider('musicVolume','zen-music-volume','Ambient volume')}
       ${slider('effectVolume','zen-effect-volume','Sound effects volume')}
       ${toggle('guidedSoundtrack','Play soundtrack when meditation starts')}
-      ${toggle('autoMeditation','Play soundtrack for quick practices')}
+      ${toggle('quickSoundtrack','Play soundtrack for quick practices')}
       ${toggle('effects','Meditation and journal sounds')}
       <div class="cue-options">${toggle('startEffect','Start bell')}${toggle('breathingEffect','Breathing cues')}
         ${toggle('completeEffect','Completion chime')}${toggle('saveEffect','Journal save sound')}</div>
@@ -411,7 +421,7 @@ export function selectMeditationTrack(track) {
   if (menu) menu.value = track;
   save();
   if (owner === 'meditation') {
-    const leavingSilence = meditationSilent && preferences.guidedSoundtrack;
+    const leavingSilence = meditationSilent && soundtrackEnabled();
     meditationSilent = false;
     offset = 0;
     if (['playing','loading'].includes(state) || (leavingSilence && !meditationPaused)) playMusic(track);

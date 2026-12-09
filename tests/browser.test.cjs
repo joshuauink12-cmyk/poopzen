@@ -351,6 +351,8 @@ test('ambient audio starts silent, loops independently, switches among all twelv
     });
     await page.reload();
     await nav('Zen Corner').click();
+    await page.locator('.zen-audio-settings summary').click();
+    await page.getByRole('checkbox',{name:'Play soundtrack for quick practices',exact:true}).uncheck();
     const status = page.locator('#zen-audio-status');
     await status.getByText('Audio stopped').waitFor();
     await page.locator('#zen-quick summary').click();
@@ -433,6 +435,7 @@ test('audio preferences persist separately, while muted playback and reload stay
     await page.locator('#zen-quick summary').click();
     await button('Start · Guided breathing').click();
     assert.deepEqual(media,[]);
+    await button('Stop').click();
     await page.locator('#language').selectOption('es');
     await page.getByRole('heading',{name:'Audio zen',exact:true}).waitFor();
     assert.equal(await page.getByRole('button',{name:'Silenciar audio'}).getAttribute('aria-pressed'),'true');
@@ -498,6 +501,8 @@ test('enabled effects play on meditation transitions and journal saves, with com
 test('decode failure is recoverable and a stopped load cannot restart playback', async () => {
   await scenario(async ({page,button,nav}) => {
     await nav('Zen Corner').click();
+    await page.locator('.zen-audio-settings summary').click();
+    await page.getByRole('checkbox',{name:'Play soundtrack for quick practices',exact:true}).uncheck();
     await page.getByLabel('Soundscape',{exact:true}).selectOption('sacred-rain');
     const url = '**/audio/sacred-rain.mp3';
     await page.route(url, route => route.fulfill({status:200,contentType:'audio/mpeg',body:'invalid media'}));
@@ -683,7 +688,7 @@ async function installMusicMeter(page) {
   await page.reload();
 }
 
-test('all five guided meditations render actual soundtrack samples while global audio is paused', async () => {
+test('all guided and quick meditations render actual soundtrack samples while global audio is paused', async () => {
   await scenario(async ({page,button,nav}) => {
     await installMusicMeter(page);
     assert.equal(await page.evaluate(() => typeof window.musicMeter),'undefined');
@@ -699,15 +704,22 @@ test('all five guided meditations render actual soundtrack samples while global 
       ['The Emotional Flush','let-it-flow'],
       ['Return to Earth','natural-release'],
       ['Inner Poop Peace','inner-peace'],
-      ['The Sacred Release','sacred-river']
+      ['The Sacred Release','sacred-river'],
+      ['Guided breathing','sacred-river',true],['Relaxation','sacred-rain',true],['Mindfulness','natural-release',true]
     ];
-    for (const [title,track] of practices) {
+    for (const [title,track,quick] of practices) {
+      if (quick) {
+        await page.locator('#zen-quick summary').click();
+        await button('Start · '+title).click();
+      } else {
       await button('Choose meditation · '+title).click();
       assert.equal(await page.getByLabel('Meditation soundtrack',{exact:true}).inputValue(),track);
       const response = page.waitForResponse(item => item.url().endsWith('/audio/'+track+'.mp3'));
       await button('Begin meditation').click();
       assert.equal((await response).ok(),true);
+      }
       await page.waitForFunction(() => window.musicMeter() > .0005);
+      assert.equal(await page.getByLabel('Meditation soundtrack',{exact:true}).inputValue(),track);
       assert.equal(await page.getByRole('slider',{name:'Meditation volume'}).inputValue(),'25');
       if (title === 'The Sacred Release') {
         // Silence the post-gain output by turning the real volume control down.
@@ -725,6 +737,10 @@ test('all five guided meditations render actual soundtrack samples while global 
         await page.waitForFunction(() => window.musicMeter() < .00001);
         await soundtrack.selectOption('cozy-fire');
         await page.waitForFunction(() => window.musicMeter() > .0005);
+        const volume = page.getByRole('slider',{name:'Meditation volume'});
+        await volume.focus();
+        await page.keyboard.press('Home');
+        for (let step=0;step<25;step++) await page.keyboard.press('ArrowRight');
       }
       await button('Pause').click();
       await page.waitForFunction(() => window.musicMeter() < .00001);
@@ -926,5 +942,87 @@ test('release information is linked from the app footer, Settings, and Zen Corne
     const [about] = await Promise.all([page.waitForEvent('popup'),credits.click()]);
     await about.locator('#audio-credits').getByRole('heading',{name:/Créditos de audio/}).waitFor();
     assert.ok(page.url().endsWith('#zen'));
+  });
+});
+
+test('all guided and quick soundtracks produce audio with global music playing, across restart and natural completion', async () => {
+  await scenario(async ({page,button,nav}) => {
+    await installMusicMeter(page);
+    await page.clock.install();
+    await page.locator('#global-audio summary').click();
+    await page.getByLabel('Background soundtrack').selectOption('deep-zen');
+    await button('Play background').click();
+    const audible = () => page.waitForFunction(() => window.musicMeter() > .0005);
+    const silent = () => page.waitForFunction(() => window.musicMeter() < .00001);
+    await audible();
+    await nav('Zen Corner').click();
+    const sessions = [
+      ['Let That Shit Go','sacred-rain',60],['The Emotional Flush','let-it-flow',180],
+      ['Return to Earth','natural-release',180],['Inner Poop Peace','inner-peace',300],
+      ['The Sacred Release','sacred-river',120],['Guided breathing','sacred-river',60,true],
+      ['Relaxation','sacred-rain',120,true],['Mindfulness','natural-release',180,true]
+    ];
+    for (const [title,track,seconds,quick] of sessions) {
+      if (quick) {
+        const panel = page.locator('#zen-quick');
+        if ((await panel.getAttribute('open')) === null) await panel.locator('summary').click();
+        await button('Start · '+title).click();
+      } else {
+        await button('Choose meditation · '+title).click();
+        await button('Begin meditation').click();
+      }
+      const status = page.locator('#zen-audio-status');
+      await status.getByText('Ambient audio playing',{exact:true}).waitFor();
+      assert.equal(await page.getByLabel('Meditation soundtrack',{exact:true}).inputValue(),track);
+      await button('Pause').click();
+      await silent();
+      await button('Resume').click();
+      await audible();
+      if (title === 'Let That Shit Go') {
+        await button('Restart').click();
+        await status.getByText('Ambient audio playing',{exact:true}).waitFor();
+        await audible();
+      }
+      await page.clock.fastForward((seconds+1)*1000);
+      await page.getByRole('timer').waitFor({state:'hidden'});
+      await page.locator('#global-audio').getByText('Ambient audio playing',{exact:true}).waitFor();
+      await audible();
+    }
+  });
+});
+
+test('switching practices during a pending load discards stale audio and Resume retries a failed soundtrack', async () => {
+  await scenario(async ({page,button,nav}) => {
+    await installMusicMeter(page);
+    await nav('Zen Corner').click();
+    let release;
+    let requested;
+    const pending = new Promise(resolve => { requested = resolve; });
+    const hold = new Promise(resolve => { release = resolve; });
+    const river = '**/audio/sacred-river.mp3';
+    await page.route(river,async route => {
+      requested();
+      await hold;
+      await route.continue();
+    });
+    try {
+      await button('Choose meditation · The Sacred Release').click();
+      await button('Begin meditation').click();
+      await pending;
+      await page.locator('#zen-quick summary').click();
+      await button('Start · Relaxation').click();
+      await page.waitForFunction(() => window.musicMeter() > .0005);
+    } finally { release(); }
+    assert.equal(await page.getByLabel('Meditation soundtrack',{exact:true}).inputValue(),'sacred-rain');
+    await button('Stop').click();
+    await page.unroute(river);
+    await page.route('**/audio/let-it-flow.mp3',route => route.fulfill({status:200,body:'invalid audio'}));
+    await button('Choose meditation · The Emotional Flush').click();
+    await button('Begin meditation').click();
+    await page.locator('#zen-audio-error').getByText(/Audio could not play/).waitFor();
+    await page.unroute('**/audio/let-it-flow.mp3');
+    await button('Pause').click();
+    await button('Resume').click();
+    await page.waitForFunction(() => window.musicMeter() > .0005);
   });
 });
