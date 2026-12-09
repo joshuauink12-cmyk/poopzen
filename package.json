@@ -16,5 +16,10 @@
     "@capacitor/cli": "8.6.3",
     "@capacitor/core": "8.6.3",
     "playwright": "1.62.1"
+  },
+  "overrides": {
+    "@capacitor/cli": {
+      "tar": "8.0.2"
+    }
   }
 }
