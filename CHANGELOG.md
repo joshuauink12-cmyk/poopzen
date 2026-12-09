@@ -2,6 +2,8 @@
 
 ## 1.2.0 — The Enlightened Drop
 
+- Fixes guided soundtracks starting silent by default. The Begin gesture now starts the recommended track at a default 25% volume, with in-session track, silence, and volume controls.
+
 - Adds one app-wide audio transport, 12 recorded soundscapes, a category-based player, and individual cue controls.
 - Adds five bilingual guided meditations, mood-based suggestions, optional reflection, and separate meditation history in JSON backups.
 

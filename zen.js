@@ -1,7 +1,7 @@
 import {t} from './i18n.js';
 import {dateFormat, durationText} from './views.js';
 import {audioView, cancelZenCues, playCue, startMeditationAudio, pauseMeditationAudio,
-  resumeMeditationAudio, finishMeditationAudio, soundscapeOptions} from './zen-audio.js';
+  resumeMeditationAudio, finishMeditationAudio, sessionAudioView, soundscapeOptions} from './zen-audio.js';
 import {localized, practices, moods, recommendations, meditationRecords,
   mergeMeditations, updateMeditationMood} from './meditation.js';
 
@@ -37,6 +37,7 @@ function sessionView() {
     <div class="zen-actions"><button class="primary" data-action="zen-toggle">${t(exercise.started == null ? 'Resume' : 'Pause')}</button>
       ${practice.title ? `<button class="secondary" data-action="zen-restart">${t('Restart')}</button>` : ''}
       <button class="secondary" data-action="zen-stop">${t('Stop')}</button></div>
+    ${practice.title ? sessionAudioView() : ''}
     </section>`;
 }
 
@@ -211,6 +212,7 @@ export function updateZen(onComplete) {
 
 document.addEventListener('change',event => {
   const {id,value} = event.target;
+  if (exercise?.practice.title && ['track','sessionTrack'].includes(event.target.dataset.audio)) exercise.track = value;
   if (id === 'zen-before') before = value;
   if (id === 'zen-session-track') setupTrack = value;
   if (id === 'zen-after') {

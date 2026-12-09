@@ -1,4 +1,6 @@
 const es = {
+  "Meditation volume":"Volumen de meditación",
+  "Play soundtrack for quick practices":"Reproducir el ambiente en las prácticas rápidas",
   "This replaces saved journal entries and meditation history with the selected backup.":"Esto sustituye los registros del diario y el historial de meditación por la copia seleccionada.",
   "Rain Collection":"Colección de lluvia",
   "Nature Collection":"Colección de naturaleza",

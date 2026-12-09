@@ -8,7 +8,7 @@ const collections = {
 const tracks = Object.assign({},...Object.values(collections));
 const storageKey = 'poopzen.audio.v1';
 const defaults = {track:'inner-peace',globalTrack:'inner-peace',globalVolume:15,musicVolume:25,effectVolume:45,
-  effects:false,startEffect:true,completeEffect:true,breathingEffect:true,saveEffect:true,fart:false,muted:false,autoMeditation:false};
+  effects:false,startEffect:true,completeEffect:true,breathingEffect:true,saveEffect:true,fart:false,muted:false,autoMeditation:false,guidedSoundtrack:true};
 const fadeSeconds = .28;
 const buffers = new Map();
 let audio;
@@ -281,15 +281,18 @@ export function endPreview(restorePrevious = true) {
 
 let resumeMeditationMusic = false;
 let meditationPaused = false;
+let meditationSilent = false;
 export function startMeditationAudio(track) {
   endPreview();
   if (!background) background = snapshot();
   stopAmbient();
   owner = 'meditation';
+  meditationSilent = track === 'silent';
   playingTrack = track && track !== 'silent' ? track : preferences.track;
   resumeMeditationMusic = false;
   meditationPaused = false;
-  if (preferences.autoMeditation && track !== 'silent') playMusic();
+  // A guided soundtrack starts within the Begin/Restart gesture. Quick practices retain their own preference.
+  if ((track ? preferences.guidedSoundtrack : preferences.autoMeditation) && track !== 'silent') playMusic();
   else syncControls();
 }
 
@@ -332,6 +335,14 @@ const slider = (field,id,label) =>
 const toggle = (field,label) =>
   `<label class="poop-check"><input type="checkbox" data-audio="${field}" ${preferences[field] ? 'checked' : ''}>${t(label)}</label>`;
 
+export function sessionAudioView() {
+  return `<div class="session-audio-controls">
+    <label for="active-meditation-track">${t('Meditation soundtrack')}</label>
+    <select id="active-meditation-track" data-audio="sessionTrack"><option value="silent">${t('Silence')}</option>${options(playingTrack,true)}</select>
+    ${slider('musicVolume','active-meditation-volume','Meditation volume')}
+  </div>`;
+}
+
 export function globalAudioView() {
   return `<summary>${t('Background music')}</summary><div data-audio-scope="global" class="global-audio-controls">
     <label for="global-track">${t('Background soundtrack')}</label>
@@ -362,7 +373,8 @@ export function audioView() {
     <details class="zen-audio-settings"><summary>${t('Advanced audio settings')}</summary>
       ${slider('musicVolume','zen-music-volume','Ambient volume')}
       ${slider('effectVolume','zen-effect-volume','Sound effects volume')}
-      ${toggle('autoMeditation','Play soundtrack when meditation starts')}
+      ${toggle('guidedSoundtrack','Play soundtrack when meditation starts')}
+      ${toggle('autoMeditation','Play soundtrack for quick practices')}
       ${toggle('effects','Meditation and journal sounds')}
       <div class="cue-options">${toggle('startEffect','Start bell')}${toggle('breathingEffect','Breathing cues')}
         ${toggle('completeEffect','Completion chime')}${toggle('saveEffect','Journal save sound')}</div>
@@ -373,6 +385,8 @@ export function audioView() {
 }
 
 export function syncControls() {
+  const activeTrack = document.getElementById('active-meditation-track');
+  if (activeTrack && owner === 'meditation') activeTrack.value = meditationSilent ? 'silent' : playingTrack;
   for (const panel of document.querySelectorAll('[data-audio-scope]')) {
     const global = panel.dataset.audioScope === 'global';
     const active = ['playing','loading'].includes(state);
@@ -397,9 +411,18 @@ export function selectMeditationTrack(track) {
   if (menu) menu.value = track;
   save();
   if (owner === 'meditation') {
+    const leavingSilence = meditationSilent && preferences.guidedSoundtrack;
+    meditationSilent = false;
     offset = 0;
-    if (['playing','loading'].includes(state)) playMusic(track);
-    else playingTrack = track;
+    if (['playing','loading'].includes(state) || (leavingSilence && !meditationPaused)) playMusic(track);
+    else {
+      playingTrack = track;
+      if (leavingSilence && meditationPaused) {
+        resumeMeditationMusic = true;
+        state = 'paused';
+      }
+    }
+    syncControls();
   }
 }
 
@@ -428,6 +451,7 @@ document.addEventListener('click', event => {
   const global = button.closest('[data-audio-scope]').dataset.audioScope === 'global';
   if (action === 'play') {
     endPreview();
+    if (owner === 'meditation') meditationSilent = false;
     if (owner !== 'meditation') {
       const next = global ? 'global' : 'zen';
       const track = preferences[global ? 'globalTrack' : 'track'];
@@ -466,12 +490,24 @@ document.addEventListener('input', event => {
   const {audio:field} = event.target.dataset;
   if (['musicVolume','globalVolume','effectVolume'].includes(field)) {
     preferences[field] = Number(event.target.value);
+    for (const slider of document.querySelectorAll(`input[data-audio="${field}"]`)) {
+      if (slider !== event.target) slider.value = event.target.value;
+    }
     levels();
   }
 });
 
 document.addEventListener('change', event => {
   const {audio:field} = event.target.dataset;
+  if (field === 'sessionTrack') {
+    endPreview();
+    if (event.target.value === 'silent') {
+      meditationSilent = true;
+      resumeMeditationMusic = false;
+      stopAmbient();
+    } else changeTrack('track',event.target.value);
+    return;
+  }
   if (!Object.hasOwn(preferences,field)) return;
   if (field === 'track' || field === 'globalTrack') {
     changeTrack(field,event.target.value);
