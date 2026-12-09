@@ -35,7 +35,7 @@ npx playwright install chromium
 npm test
 ```
 
-Use `POOPZEN_CHROMIUM=/path/to/chromium npm test` to select an installed Chromium. The browser suite uses system Chromium when available and otherwise Playwright's installed Chromium. `npm run test:unit` runs the dependency-free calculation and validation tests. Test records are synthetic. The test HTTP server applies the production security headers and the suite checks browser errors and unexpected external requests.
+Use `POOPZEN_CHROMIUM=/path/to/chromium npm test` to select an installed Chromium. To include the desktop and mobile WebKit backup check, install WebKit with `npx playwright install webkit` and run `POOPZEN_TEST_WEBKIT=1 npm test`. The browser suite uses system Chromium when available and otherwise Playwright's installed Chromium. `npm run test:unit` runs the dependency-free calculation and validation tests. Test records are synthetic. The test HTTP server applies the production security headers and the suite checks browser errors and unexpected external requests.
 
 Manual verification:
 
@@ -50,9 +50,15 @@ Use **Background music** in the header to choose a soundtrack and play it across
 
 In **Zen Corner**, choose a category to preview a soundscape. The player can also play independently of a meditation. Zen volume starts at 25% on new profiles. **Advanced audio settings** includes automatic meditation playback, individual cue controls, and the separate fart opt-in. The master effects switch silences every cue while ambient playback continues. Guided meditations play their recommended track when you press Begin. Select a different track, choose Silence, or turn off guided soundtrack playback in Advanced audio settings. Track and volume controls are also available while the meditation is running. The player restores the previous background state and position after a meditation.
 
-The five guided sessions include bilingual timed scripts, optional before-and-after moods, a countdown, progress, and reduced-motion support. Completed sessions appear in **Meditation history**, which shows the 30 most recent sessions and totals for the full history. The history can be deleted separately. JSON backups include all meditation records. CSV remains a journal export.
+The five guided sessions include bilingual timed scripts, optional before-and-after moods, a countdown, progress, and reduced-motion support. Completed sessions appear in **Meditation history**, which shows the 30 most recent sessions and totals for the full history. The history can be deleted separately. JSON backups include all meditation records. CSV includes bowel movement, mood-only, and meditation records. Use JSON for restoring data.
 
 The 12 bundled soundscapes are made from licensed recordings and mixes. The six cues use original synthesis. See [audio/LICENSE.txt](audio/LICENSE.txt) for exact sources, licenses, and mastering changes. Audio files load from the same origin only when played or previewed. Runtime and build use the bundled assets. Regenerating the masters from legally obtained source recordings requires NumPy and FFmpeg with libmp3lame. Run `python3 scripts/prepare-recordings.py /path/to/recordings` with the source names listed in the credits.
+
+## Back up and restore your data
+
+In **Settings → Your data**, choose **Export JSON** for a restorable backup or **Export CSV** for a spreadsheet. Each export leaves a download link and a copyable text version on the page. If an embedded preview blocks downloads, open the same preview URL in a browser tab, or copy the backup text and save it as a file.
+
+To restore a backup, choose **Import JSON backup** and select the file or paste its text. Merge adds records with new IDs and keeps the existing version of matching records. Replace overwrites the included collections after confirmation. A legacy backup without meditation history leaves that history intact.
 
 ## Privacy and limitations
 

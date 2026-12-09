@@ -75,6 +75,7 @@
 <form id="import-form" novalidate>
 <div class="dialog-header"><h2 id="import-title">Import JSON backup</h2><button class="icon-button" type="button" data-action="close" aria-label="Close">×</button></div>
 <label for="backup-file">Backup file</label><input id="backup-file" name="backup" type="file" accept=".json,application/json">
+<label for="backup-text">Or paste JSON backup text</label><textarea id="backup-text" name="backupText" rows="4" spellcheck="false" autocomplete="off"></textarea>
 <label for="import-mode">Import mode</label><select id="import-mode" name="mode"><option value="merge">Merge with current journal</option><option value="replace">Replace current journal</option></select>
 <p id="import-error" role="alert"></p>
 <div class="dialog-actions"><button type="button" class="secondary" data-action="close">Cancel</button><button type="submit" class="primary">Import backup</button></div>

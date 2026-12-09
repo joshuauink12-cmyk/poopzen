@@ -133,3 +133,8 @@ dialog{border:1px solid var(--line);border-radius:22px;width:min(510px,calc(100%
 .session-audio-controls{margin-top:16px;max-width:28rem}
 .session-audio-controls label{font-size:14px;font-weight:650}
 .session-audio-controls input[type=range]{margin:0;min-height:44px;background:transparent;border:0;accent-color:var(--green)}
+#export-result{margin-top:16px}
+#export-result .hint{margin-bottom:8px}
+#export-text-details summary{cursor:pointer;min-height:44px;padding:10px 0}
+#export-text{font-family:monospace}
+#status{pointer-events:none}

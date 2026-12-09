@@ -1,6 +1,6 @@
 const {test,before,after} = require('node:test');
 const assert = require('node:assert/strict');
-const {chromium} = require('playwright');
+const {chromium,webkit} = require('playwright');
 const {existsSync} = require('node:fs');
 const {readFile} = require('node:fs/promises');
 const {createServer} = require('node:http');
@@ -767,3 +767,118 @@ test('legacy saved defaults enable guided audio, while explicit Silence and a sa
     assert.deepEqual(requests,[]);
   });
 });
+
+const meditationKey = 'poopzen.meditations.v1';
+function completeBackup() {
+  const date = '2026-12-08T10:00:00.000Z';
+  return {version:3,entries:[
+    synthetic(new Date(date),'bowel',{before:1,mood:3,relief:5,notes:'<b>journal note</b>'}),
+    synthetic(new Date(date),'mood-only',{poop:false,type:null,before:2,mood:4,notes:'Mood only'})
+  ],meditations:[{id:'completed',practice:'let-go',seconds:60,date,before:'tired',after:'happy'}]};
+}
+
+async function verifyBackupRoundTrip(page) {
+  const sample = completeBackup();
+  await page.goto(base+'#settings');
+  await page.evaluate(({key,meditationKey,sample}) => {
+    localStorage.setItem(key,JSON.stringify(sample.entries));
+    localStorage.setItem(meditationKey,JSON.stringify(sample.meditations));
+  },{key,meditationKey,sample});
+
+  const button = name => page.getByRole('button',{name,exact:true});
+  async function download(format) {
+    const [file] = await Promise.all([page.waitForEvent('download'),button('Export '+format).click()]);
+    assert.match(file.suggestedFilename(),new RegExp(`^poopzen-\\d{4}-\\d{2}-\\d{2}\\.${format.toLowerCase()}$`));
+    assert.equal(await file.failure(),null);
+    return readFile(await file.path(),'utf8');
+  }
+  const json = await download('JSON');
+  const data = JSON.parse(json);
+  assert.equal(data.version,3);
+  assert.deepEqual(data.meditations,sample.meditations);
+  assert.deepEqual(data.entries.map(({id,poop,before,mood}) => [id,poop,before,mood]),
+    [['bowel',true,1,3],['mood-only',false,2,4]]);
+  const csv = await download('CSV');
+  assert.match(csv,/^\uFEFF/);
+  assert.match(csv,/"bowel_movement"/);
+  assert.match(csv,/"Mood only","mood"/);
+  assert.match(csv,/"meditation","let-go","tired","happy"/);
+
+  await page.evaluate(({key,meditationKey}) => {
+    localStorage.removeItem(key);
+    localStorage.removeItem(meditationKey);
+  },{key,meditationKey});
+  for (const [added,skipped] of [[2,0],[0,2]]) {
+    await button('Import JSON backup').click();
+    await page.getByLabel('Backup file').setInputFiles({name:'poopzen.json',mimeType:'application/json',buffer:Buffer.from(json)});
+    await button('Import backup').click();
+    await page.getByRole('status').getByText(`Entries imported: ${added}. Duplicates skipped: ${skipped}.`).waitFor();
+    await page.getByRole('status').getByText(`Meditations imported: ${added ? 1 : 0}. Duplicate meditations skipped: ${skipped ? 1 : 0}.`).waitFor();
+    assert.deepEqual(await page.evaluate(({key,meditationKey}) => ({
+      entries:JSON.parse(localStorage.getItem(key)),meditations:JSON.parse(localStorage.getItem(meditationKey))
+    }),{key,meditationKey}),{entries:data.entries,meditations:data.meditations});
+  }
+}
+
+for (const [device,options] of [
+  ['desktop',{}],
+  ['mobile',{viewport:{width:390,height:844},hasTouch:true,isMobile:true}]
+]) {
+  test(`complete JSON and CSV downloads and deduplicated JSON restore on Chromium ${device}`, async () => {
+    await scenario(({page}) => verifyBackupRoundTrip(page),options);
+  });
+}
+
+test('sandboxed preview provides a text backup and restores it without a download', async () => {
+  await scenario(async ({page}) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator,'clipboard',{value:{writeText:async () => { throw new Error('Denied'); }}});
+    });
+    await page.route(base+'embed', route => route.fulfill({contentType:'text/html',
+      body:'<iframe width="390" height="760" sandbox="allow-scripts allow-same-origin allow-forms" src="/embedded-settings#settings"></iframe>'}));
+    await page.route(base+'embedded-settings', route => route.fulfill({contentType:'text/html',
+      path:resolve(root,'index.html')}));
+    const downloads = [];
+    page.on('download',download => downloads.push(download));
+    await page.goto(base+'embed');
+    const frame = page.frames().find(frame => frame.url().includes('embedded-settings')) ??
+      await page.waitForEvent('framenavigated',{predicate:frame => frame.url().includes('embedded-settings')});
+    const sample = completeBackup();
+    await frame.evaluate(({key,meditationKey,sample}) => {
+      localStorage.setItem(key,JSON.stringify(sample.entries));
+      localStorage.setItem(meditationKey,JSON.stringify(sample.meditations));
+    },{key,meditationKey,sample});
+    const button = name => frame.getByRole('button',{name,exact:true});
+    await button('Export JSON').click();
+    await frame.getByRole('link',{name:'Download file'}).waitFor();
+    await frame.getByText('Copy export text',{exact:true}).click();
+    const text = frame.getByLabel('Export contents');
+    const json = await text.inputValue();
+    assert.deepEqual(JSON.parse(json).meditations,sample.meditations);
+    await button('Copy text').click();
+    assert.deepEqual(await text.evaluate(el => [el.selectionStart,el.selectionEnd]),[0,json.length]);
+    assert.deepEqual(downloads,[]);
+    await frame.evaluate(({key,meditationKey}) => {
+      localStorage.removeItem(key);
+      localStorage.removeItem(meditationKey);
+    },{key,meditationKey});
+    await button('Import JSON backup').click();
+    await frame.getByLabel('Or paste JSON backup text').fill(json);
+    await button('Import backup').click();
+    await frame.getByText('Entries imported: 2. Duplicates skipped: 0.').waitFor();
+    assert.deepEqual(await frame.evaluate(key => JSON.parse(localStorage.getItem(key)),meditationKey),sample.meditations);
+  });
+});
+
+if (process.env.POOPZEN_TEST_WEBKIT === '1') {
+  test('complete backup downloads and restore on WebKit desktop and mobile', async () => {
+    const engine = await webkit.launch();
+    try {
+      for (const options of [{},{viewport:{width:390,height:844},hasTouch:true,isMobile:true}]) {
+        const page = await engine.newPage(options);
+        try { await verifyBackupRoundTrip(page); }
+        finally { await page.context().close(); }
+      }
+    } finally { await engine.close(); }
+  });
+}

@@ -191,7 +191,16 @@ export function settings(dark) {
   <section class="card settings-card"><div class="section-header"><div><h2>${t('Appearance')}</h2><p>${t('Dim the lights. The toilet has seen enough.')}</p></div></div><button class="secondary" data-action="theme" aria-pressed="${dark}">${t('Dark mode')}</button></section>
   <section class="card settings-card"><div class="section-header"><h2>${t('Your data')}</h2></div><div class="settings-actions">
     <button class="secondary" data-action="export">${t('Export JSON')}</button><button class="secondary" data-action="csv">${t('Export CSV')}</button>
-    <button class="secondary" data-action="import">${t('Import JSON backup')}</button></div></section>
+    <button class="secondary" data-action="import">${t('Import JSON backup')}</button></div>
+    <div id="export-result" hidden>
+      <p class="hint" role="status">${t('Your export is ready. If the download was blocked, use the link or copy the text below.')}</p>
+      <a class="secondary" id="export-download">${t('Download file')}</a>
+      <details id="export-text-details"><summary>${t('Copy export text')}</summary>
+        <label for="export-text">${t('Export contents')}</label>
+        <textarea id="export-text" rows="5" readonly spellcheck="false"></textarea>
+        <button class="secondary" type="button" data-action="copy-export">${t('Copy text')}</button>
+      </details>
+    </div></section>
   <section class="card settings-card"><div class="section-header"><h2>${t('Privacy and wellness')}</h2></div>${privacy.map(text => `<p>${t(text)}</p>`).join('')}</section>
   <section class="card settings-card"><div class="section-header"><h2>${t('Clear journal')}</h2></div><button class="danger" data-action="clear">${t('Delete all entries')}</button></section>`;
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {csv, dayStart, decodeDuration, localDay, mergeEntries, metrics, readBackup} from '../data.js';
+import {csv, csvColumns, dayStart, decodeDuration, localDay, mergeEntries, metrics, readBackup} from '../data.js';
 
 test('duration fields preserve exact seconds, distinguish missing from zero and reject invalid values', () => {
   assert.equal(decodeDuration('0','50'),50);
@@ -60,7 +60,7 @@ test('imports v2 exports, rejects malformed or unsupported records and keeps exi
 
 test('CSV preserves quoting and neutralizes spreadsheet formulas', () => {
   const samples = ['=SUM(1,2)',' +cmd','-x','@x','\t=1','＝1','text "quoted"'];
-  const output = csv(samples.map(notes => ({...base,notes})),['Date','Poop','Bristol','Duration','Before','After','Relief','Notes']);
+  const output = csv(samples.map(notes => ({...base,notes})),csvColumns);
   for (const dangerous of samples.slice(0,-1)) assert.ok(output.includes(`"'${dangerous}"`));
   assert.ok(output.includes('"text ""quoted"""'));
 });

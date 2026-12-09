@@ -1,5 +1,5 @@
 import {t, language, setLanguage} from './i18n.js';
-import {isPoop, localDay, decodeDuration, validateEntries, readBackup, mergeEntries, csv} from './data.js';
+import {isPoop, localDay, decodeDuration, validateEntries, readBackup, mergeEntries, csv, csvColumns} from './data.js';
 import {bristolOptions} from './bristol.js';
 import {dashboard, insights, journal, journalResults, settings, dateFormat, recommendation, durationText, moods, faces} from './views.js';
 import {zenView, zenAction, updateZen} from './zen.js';
@@ -26,6 +26,8 @@ const $ = selector => document.querySelector(selector);
 const icon = name => `<i data-icon="${name}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg></i>`;
 const entryDialog = $('#entry-dialog');
 const confirmDialog = $('#confirm-dialog');
+let preparedExport;
+let importRevision = 0;
 const entryForm = $('#entry-form');
 let entries = [];
 let editingId = null;
@@ -84,6 +86,7 @@ function updateSession(change) {
 function persist(change) {
   const next = change(readEntries()).sort((a,b) => new Date(b.date) - new Date(a.date));
   localStorage.setItem(key, JSON.stringify(next));
+  clearExport();
   entries = next;
   storageError = false;
 }
@@ -131,6 +134,8 @@ function render() {
     $('#global-audio').innerHTML = globalAudioView();
     $('#global-audio').dataset.lang = document.documentElement.lang;
   }
+  if (page === 'settings') showExport();
+  else clearExport();
   syncControls();
   updateClock();
   updateZen(completeZen);
@@ -341,8 +346,9 @@ function importBackup({journal:incoming,meditations},replace) {
     added = next.length-current.length;
     return next;
   });
+  let addedMeditations = 0;
   if (meditations) {
-    try { mergeMeditations(meditations,replace); }
+    try { addedMeditations = mergeMeditations(meditations,replace); }
     catch (error) {
       if (previous === null) localStorage.removeItem(key);
       else localStorage.setItem(key,previous);
@@ -351,7 +357,10 @@ function importBackup({journal:incoming,meditations},replace) {
     }
   }
   reload();
-  return `${t('Entries imported')}: ${added}. ${t('Duplicates skipped')}: ${incoming.length-added}.`;
+  const journalMessage = `${t('Entries imported')}: ${added}. ${t('Duplicates skipped')}: ${incoming.length-added}.`;
+  return meditations?.length
+    ? `${journalMessage} ${t('Meditations imported')}: ${addedMeditations}. ${t('Duplicate meditations skipped')}: ${meditations.length-addedMeditations}.`
+    : journalMessage;
 }
 
 $('#confirm-form').addEventListener('submit', event => {
@@ -373,6 +382,7 @@ $('#confirm-form').addEventListener('submit', event => {
     } else if (kind === 'clear') {
       localStorage.removeItem(sessionKey);
       localStorage.removeItem(key);
+      clearExport();
       reload();
       message = t('Journal cleared.');
     } else {
@@ -392,11 +402,18 @@ $('#confirm-form').addEventListener('submit', event => {
 $('#import-form').addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.currentTarget;
+  const revision = importRevision;
+  const isCurrent = () => revision === importRevision && $('#import-dialog').open;
   const file = form.elements.backup.files[0];
+  const pasted = form.elements.backupText.value.trim();
   const mode = form.elements.mode.value;
   const error = $('#import-error');
   const submit = form.querySelector('[type=submit]');
-  if (!file || file.size >= 10000000) {
+  if (file && pasted) {
+    error.textContent = t('Choose a file or paste backup text, using one method at a time.');
+    return;
+  }
+  if ((!file && !pasted) || (file?.size ?? new Blob([pasted]).size) >= 10000000) {
     error.textContent = t('Choose a supported PoopZen JSON backup under 10 MB.');
     return;
   }
@@ -404,49 +421,78 @@ $('#import-form').addEventListener('submit', async event => {
   try {
     let incoming;
     try {
-      const text = await file.text();
+      const text = file ? await file.text() : pasted;
+      if (!isCurrent()) return;
       const journal = readBackup(text);
       const backup = JSON.parse(text);
       incoming = {journal,meditations:Object.hasOwn(backup,'meditations') ? validateMeditations(backup.meditations) : null};
     } catch {
-      error.textContent = t('This backup is invalid or unsupported. Your journal was not changed.');
+      if (isCurrent()) error.textContent = t('This backup is invalid or unsupported. Your journal was not changed.');
       return;
     }
-    if (!$('#import-dialog').open) return;
+    if (!isCurrent()) return;
     if (mode === 'replace') {
       $('#import-dialog').close();
       pendingImport = incoming;
       openConfirmation('replace');
     } else {
-      const result = await withWrite(() => $('#import-dialog').open ? importBackup(incoming,false) : null);
-      if (result === null) return;
+      const result = await withWrite(() => isCurrent() ? importBackup(incoming,false) : null);
+      if (result === null || !isCurrent()) return;
       $('#import-dialog').close();
       render();
       $('#main').focus();
       notify(result);
     }
   } catch {
-    error.textContent = t('Could not import the backup. Check browser storage.');
+    if (isCurrent()) error.textContent = t('Could not import the backup. Check browser storage.');
   } finally {
-    submit.disabled = false;
+    if (revision === importRevision) submit.disabled = false;
   }
 });
+
+function clearExport() {
+  if (preparedExport) URL.revokeObjectURL(preparedExport.url);
+  preparedExport = undefined;
+}
+
+function showExport() {
+  if (!preparedExport) return;
+  const {url,filename,content} = preparedExport;
+  const link = $('#export-download');
+  link.href = url;
+  link.download = filename;
+  $('#export-text').value = content;
+  $('#export-result').hidden = false;
+}
 
 function exportEntries(format) {
   try {
     const saved = readEntries();
-    const headers = ['Date and time','Bowel movements','Bristol stool type','Duration (seconds)',
-      'Mood before (1–5)','Mood after (1–5)','Relief','Notes'].map(t);
-    const content = format === 'csv' ? '\uFEFF' + csv(saved,headers) : JSON.stringify({version:3,entries:saved,meditations:meditationRecords()},null,2);
+    const meditations = meditationRecords();
+    const content = format === 'csv' ? csv(saved,csvColumns.map(t),meditations) :
+      JSON.stringify({version:3,entries:saved,meditations},null,2);
     const mime = format === 'csv' ? 'text/csv;charset=utf-8' : 'application/json';
-    const url = URL.createObjectURL(new Blob([content],{type:mime}));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `poopzen-${localDay(new Date())}.${format}`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const url = URL.createObjectURL(new Blob([format === 'csv' ? '\uFEFF' : '',content],{type:mime}));
+    clearExport();
+    preparedExport = {url,content,filename:`poopzen-${localDay(new Date())}.${format}`};
+    showExport();
+    // Use the attached link and keep its blob available for browsers and previews that
+    // ignore scripted downloads or need more time before opening the file.
+    $('#export-download').click();
   } catch {
     notify(t('Could not export entries from browser storage.'));
+  }
+}
+
+async function copyExport() {
+  const field = $('#export-text');
+  try {
+    await navigator.clipboard.writeText(field.value);
+    notify(t('Export text copied.'));
+  } catch {
+    field.focus();
+    field.select();
+    notify(t('Copy the selected text using your browser controls.'));
   }
 }
 
@@ -471,8 +517,11 @@ document.addEventListener('click', event => {
     case 'close': button.closest('dialog').close(); break;
     case 'export': exportEntries('json'); break;
     case 'csv': exportEntries('csv'); break;
+    case 'copy-export': copyExport(); break;
     case 'import':
+      importRevision++;
       $('#import-form').reset();
+      $('#import-form button[type="submit"]').disabled = false;
       $('#import-error').textContent = '';
       $('#import-dialog').showModal();
       break;

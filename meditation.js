@@ -77,8 +77,10 @@ function store(records) {
 
 export function mergeMeditations(incoming,replace = false) {
   const records = new Map((replace ? [] : meditationRecords()).map(item => [item.id,item]));
+  const previousCount = records.size;
   for (const item of incoming) if (!records.has(item.id)) records.set(item.id,item);
   store([...records.values()]);
+  return records.size - previousCount;
 }
 
 export function updateMeditationMood(id,after) {

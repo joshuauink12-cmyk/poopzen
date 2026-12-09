@@ -81,10 +81,18 @@ function csvCell(value) {
   return '"' + safe.replaceAll('"','""') + '"';
 }
 
-export function csv(items, headers) {
-  return [headers,...items.map(entry => [
+export const csvColumns = ['Date and time','Bowel movements','Bristol stool type','Duration (seconds)',
+  'Mood before (1–5)','Mood after (1–5)','Relief','Notes','Record type','Meditation',
+  'Meditation mood before','Meditation mood after'];
+
+export function csv(items, headers, meditations = []) {
+  const rows = items.map(entry => [
     entry.date,isPoop(entry),entry.type,entry.duration,
     entry.before == null ? null : entry.before+1,entry.mood == null ? null : entry.mood+1,
-    entry.relief,entry.notes
-  ])].map(row => row.map(csvCell).join(',')).join('\r\n');
+    entry.relief,entry.notes,isPoop(entry) ? 'bowel_movement' : 'mood','','',''
+  ]);
+  const sessions = meditations.map(entry => [
+    entry.date,'','',entry.seconds,'','','','','meditation',entry.practice,entry.before,entry.after
+  ]);
+  return [headers,...rows,...sessions].map(row => row.map(csvCell).join(',')).join('\r\n');
 }
