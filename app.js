@@ -2,8 +2,8 @@ import {t, language, setLanguage} from './i18n.js';
 import {isPoop, localDay, decodeDuration, validateEntries, readBackup, mergeEntries, csv, csvColumns} from './data.js';
 import {bristolOptions} from './bristol.js';
 import {dashboard, insights, journal, journalResults, settings, dateFormat, recommendation, durationText, moods, faces} from './views.js';
-import {zenView, zenAction, updateZen} from './zen.js';
-import {endPreview, globalAudioView, playCue, prepareAudio, syncControls} from './zen-audio.js';
+import {zenView, zenAction, updateZen, pauseZenForBackground} from './zen.js';
+import {endPreview, globalAudioView, pauseAmbientForBackground, playCue, prepareAudio, syncControls} from './zen-audio.js';
 import {meditationRecords, mergeMeditations, validateMeditations} from './meditation.js';
 
 const key = 'poopzen.entries.v1';
@@ -27,6 +27,10 @@ const icon = name => `<i data-icon="${name}" aria-hidden="true"><svg viewBox="0 
 const entryDialog = $('#entry-dialog');
 const confirmDialog = $('#confirm-dialog');
 let preparedExport;
+let savingAndroidExport = false;
+const native = window.Capacitor;
+const isAndroid = native?.getPlatform?.() === 'android' && typeof native.nativePromise === 'function';
+if (isAndroid) document.documentElement.classList.add('native-android');
 let importRevision = 0;
 const entryForm = $('#entry-form');
 let entries = [];
@@ -303,6 +307,11 @@ function applyTheme() {
   } catch {
     document.documentElement.dataset.theme = 'light';
   }
+  if (isAndroid) {
+    native.nativePromise('SystemBars','setStyle',{
+      style:document.documentElement.dataset.theme === 'dark' ? 'DARK' : 'LIGHT'
+    }).catch(() => {});
+  }
 }
 
 function toggleTheme() {
@@ -472,16 +481,55 @@ function exportEntries(format) {
     const content = format === 'csv' ? csv(saved,csvColumns.map(t),meditations) :
       JSON.stringify({version:3,entries:saved,meditations},null,2);
     const mime = format === 'csv' ? 'text/csv;charset=utf-8' : 'application/json';
-    const url = URL.createObjectURL(new Blob([format === 'csv' ? '\uFEFF' : '',content],{type:mime}));
+    const fileContent = (format === 'csv' ? '\uFEFF' : '') + content;
+    const url = URL.createObjectURL(new Blob([fileContent],{type:mime}));
     clearExport();
-    preparedExport = {url,content,filename:`poopzen-${localDay(new Date())}.${format}`};
+    preparedExport = {url,content,fileContent,filename:`poopzen-${localDay(new Date())}.${format}`};
     showExport();
     // Use the attached link and keep its blob available for browsers and previews that
     // ignore scripted downloads or need more time before opening the file.
-    $('#export-download').click();
+    if (isAndroid) saveAndroidExport();
+    else $('#export-download').click();
   } catch {
     notify(t('Could not export entries from browser storage.'));
   }
+}
+
+async function saveAndroidExport() {
+  if (!preparedExport || savingAndroidExport) return;
+  savingAndroidExport = true;
+  const {filename,fileContent} = preparedExport;
+  try {
+    const {saved} = await native.nativePromise('BackupFiles','save',{filename,content:fileContent});
+    if (saved) notify(t('Backup file saved.'));
+  } catch {
+    notify(t('Could not save the file. You can try again or copy the backup text.'));
+  } finally {
+    savingAndroidExport = false;
+  }
+}
+
+if (isAndroid) {
+  document.addEventListener('click',event => {
+    if (!event.target.closest('#export-download')) return;
+    event.preventDefault();
+    saveAndroidExport();
+  });
+  window.addEventListener('poopzen-native-back',event => {
+    const dialog = $('dialog[open]');
+    if (!dialog) return;
+    dialog.close();
+    event.preventDefault();
+  });
+  const pauseAudio = () => {
+    const changed = pauseZenForBackground();
+    pauseAmbientForBackground();
+    if (changed) render();
+  };
+  window.addEventListener('poopzen-native-pause',pauseAudio);
+  document.addEventListener('visibilitychange',() => {
+    if (document.hidden) pauseAudio();
+  });
 }
 
 async function copyExport() {

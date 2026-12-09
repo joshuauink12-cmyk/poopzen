@@ -928,3 +928,48 @@ test('release information is linked from the app footer, Settings, and Zen Corne
     assert.ok(page.url().endsWith('#zen'));
   });
 });
+
+test('Android bridge saves full backups, retries with the native picker and handles Back and backgrounding', async () => {
+  await scenario(async ({page,button,nav}) => {
+    await page.addInitScript(() => {
+      window.androidCalls = [];
+      window.Capacitor = {
+        getPlatform: () => 'android',
+        nativePromise: async (plugin,method,data) => {
+          window.androidCalls.push({plugin,method,data});
+          return {saved:true};
+        }
+      };
+    });
+    await page.reload();
+    await nav('Settings').click();
+    const sample = completeBackup();
+    await page.evaluate(({key,meditationKey,sample}) => {
+      localStorage.setItem(key,JSON.stringify(sample.entries));
+      localStorage.setItem(meditationKey,JSON.stringify(sample.meditations));
+    },{key,meditationKey,sample});
+    await button('Export JSON').click();
+    await page.getByText('Backup file saved.',{exact:true}).waitFor();
+    const first = await page.evaluate(() => window.androidCalls.filter(call => call.plugin === 'BackupFiles'));
+    assert.equal(first.length,1);
+    assert.match(first[0].data.filename,/\.json$/);
+    assert.deepEqual(JSON.parse(first[0].data.content).meditations,sample.meditations);
+    await page.getByRole('link',{name:'Download file',exact:true}).click();
+    await button('Export CSV').click();
+    await page.waitForFunction(() => window.androidCalls.some(call => call.data?.filename?.endsWith('.csv')));
+    const csv = await page.evaluate(() => window.androidCalls.find(call => call.data?.filename?.endsWith('.csv')).data.content);
+    assert.match(csv,/^\uFEFF/);
+    assert.match(csv,/"meditation","let-go","tired","happy"/);
+
+    await button('Import JSON backup').click();
+    assert.equal(await page.evaluate(() => window.dispatchEvent(new Event('poopzen-native-back',{cancelable:true}))),false);
+    assert.equal(await page.getByRole('dialog').count(),0);
+    await nav('Zen Corner').click();
+    await button('Choose meditation · Let That Shit Go').click();
+    await page.getByLabel('Meditation soundtrack',{exact:true}).selectOption('silent');
+    await button('Begin meditation').click();
+    await page.evaluate(() => window.dispatchEvent(new Event('poopzen-native-pause')));
+    await button('Resume').waitFor();
+    assert.ok(await page.locator('html').evaluate(element => element.classList.contains('native-android')));
+  },{viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+});

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PoopZen</string>
+    <string name="title_activity_main">PoopZen</string>
+    <string name="package_name">com.poopzen.app</string>
+    <string name="custom_url_scheme">com.poopzen.app</string>
+</resources>

@@ -1,0 +1,7 @@
+{
+  "appId": "com.poopzen.app",
+  "appName": "PoopZen",
+  "webDir": "dist",
+  "server": {"hostname": "localhost", "androidScheme": "https"},
+  "android": {"allowMixedContent": false}
+}

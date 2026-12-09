@@ -166,6 +166,12 @@ export function zenAction(action,id) {
   return 'h1';
 }
 
+export function pauseZenForBackground() {
+  if (exercise?.started == null) return false;
+  zenAction('zen-toggle');
+  return true;
+}
+
 export function updateZen(onComplete) {
   const suggestion = document.getElementById('zen-recommendation');
   if (suggestion && recommendation && !suggestion.textContent) {

@@ -1,4 +1,6 @@
 const es = {
+  "Backup file saved.":"Archivo de respaldo guardado.",
+  "Could not save the file. You can try again or copy the backup text.":"No se pudo guardar el archivo. Puedes volver a intentarlo o copiar el texto de la copia.",
   "Privacy policy":"Política de privacidad","About & audio credits":"Acerca de PoopZen y créditos de audio",
   "Meditations imported":"Meditaciones importadas","Duplicate meditations skipped":"Meditaciones duplicadas omitidas",
   "Record type":"Tipo de registro","Meditation":"Meditación","Meditation mood before":"Ánimo antes de meditar",

@@ -154,3 +154,25 @@ dialog{border:1px solid var(--line);border-radius:22px;width:min(510px,calc(100%
 .public-doc .card{overflow-wrap:anywhere}
 .credits-list dt{font-weight:750;margin-top:16px}
 .credits-list dd{margin-inline-start:0}
+
+.native-android{
+  --android-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));
+  --android-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));
+  --android-left:var(--safe-area-inset-left,env(safe-area-inset-left,0px));
+  --android-right:var(--safe-area-inset-right,env(safe-area-inset-right,0px));
+}
+.native-android body{padding:var(--android-top) var(--android-right) 0 var(--android-left)}
+.native-android dialog{
+  inset:var(--android-top) var(--android-right) var(--android-bottom) var(--android-left);
+  max-height:calc(100% - var(--android-top) - var(--android-bottom) - 24px);
+}
+@media(min-width:651px){
+  .native-android main{padding-bottom:var(--android-bottom)}
+  .native-android .sidebar{top:var(--android-top);height:calc(100dvh - var(--android-top) - var(--android-bottom))}
+}
+@media(max-width:650px){
+  .native-android .sidebar nav{padding-bottom:var(--android-bottom);padding-inline:max(4px,var(--android-left)) max(4px,var(--android-right))}
+  .native-android main{padding-bottom:calc(60px + var(--android-bottom))}
+  .native-android #status:not(:empty){bottom:calc(64px + var(--android-bottom))}
+  .native-android:has(:is(textarea,input[type=search],input[type=number]):focus) .sidebar nav{display:none}
+}

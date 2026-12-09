@@ -14,6 +14,10 @@
 - Switch between English and Spanish and light and dark themes. Mobile navigation sits at the bottom of the screen.
 - Export JSON or CSV, merge or replace the journal from a JSON backup, or clear the journal.
 
+## Android
+
+See [Android setup and testing](ANDROID.md) for the Capacitor project, Windows instructions, and offline verification.
+
 ## Run locally
 
 The app uses HTML, CSS, vanilla JavaScript modules, and SVG. It has no production dependencies or backend. Serve it over localhost or HTTPS.

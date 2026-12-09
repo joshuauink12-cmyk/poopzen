@@ -199,6 +199,12 @@ function pauseMusic() {
   syncControls();
 }
 
+export function pauseAmbientForBackground() {
+  endPreview();
+  if (state === 'playing' || state === 'loading') pauseMusic();
+  cancelZenCues();
+}
+
 export function stopAmbient() {
   ++request;
   retireSource();
