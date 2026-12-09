@@ -187,7 +187,7 @@ export function settings(dark) {
     'PoopZen is for personal tracking and general wellbeing. It cannot diagnose medical conditions.',
     'For persistent or concerning symptoms, contact a healthcare professional. For severe or sudden symptoms, seek urgent medical care.'
   ];
-  return `<div class="page-heading"><h1>${t('Settings')}</h1><p>PoopZen 1.1.0 — ${t('The Second Drop')}</p></div>
+  return `<div class="page-heading"><h1>${t('Settings')}</h1><p>PoopZen 1.2.0 — ${t('The Enlightened Drop')}</p></div>
   <section class="card settings-card"><div class="section-header"><div><h2>${t('Appearance')}</h2><p>${t('Dim the lights. The toilet has seen enough.')}</p></div></div><button class="secondary" data-action="theme" aria-pressed="${dark}">${t('Dark mode')}</button></section>
   <section class="card settings-card"><div class="section-header"><h2>${t('Your data')}</h2></div><div class="settings-actions">
     <button class="secondary" data-action="export">${t('Export JSON')}</button><button class="secondary" data-action="csv">${t('Export CSV')}</button>

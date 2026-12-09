@@ -1,0 +1,22 @@
+PoopZen 1.2.0 audio assets
+
+These original assets are made available under CC0 1.0 Universal to the extent
+any copyright or related rights apply. You may copy, modify, and redistribute
+them, including commercially. Attribution is appreciated but is optional.
+Legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+All eleven files were synthesized from scratch with scripts/generate-audio.py.
+There are no samples, recordings, external services, or third-party audio
+sources. The three nature soundscapes are procedural simulations.
+
+sacred-rain.mp3       Gentle rain · 36-second stereo loop
+natural-release.mp3   Forest breeze and synthesized birdcalls · 44-second stereo loop
+let-it-flow.mp3       Rolling ocean surf · 42-second stereo loop
+throne-symphony.mp3   Original felt-piano-style progression · 48-second stereo loop
+inner-peace.mp3       Synthesized singing bowls · 48-second stereo loop
+start.mp3             Meditation start chime
+complete.mp3          Meditation completion chime
+inhale.mp3            Inhale transition cue
+exhale.mp3            Exhale transition cue
+save.mp3              Journal save cue
+fart.mp3              Optional comic cue for a new bowel movement entry

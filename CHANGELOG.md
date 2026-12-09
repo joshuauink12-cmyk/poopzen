@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — The Enlightened Drop (Phase 1)
+
+- Adds five original local ambient soundscapes, playback controls, independent volumes, and a persistent mute preference.
+- Adds opt-in meditation and journal cues, plus a separate opt-in comic sound for newly logged bowel movements.
+- Documents the audio assets under CC0 and adds audio regression tests. Existing meditation flows and journal storage are preserved.
+
 ## 1.1.0 — The Second Drop
 
 ### Added

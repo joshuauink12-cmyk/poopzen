@@ -94,3 +94,15 @@ dialog{border:1px solid var(--line);border-radius:22px;width:min(510px,calc(100%
 [data-theme=dark] #import-error{color:#ffa9a2}
 [data-theme=dark] .hero .secondary{background:transparent}
 [data-theme=dark] .hero .secondary:hover{background:#315c48}
+
+.zen-audio{margin-top:20px}
+.zen-audio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.zen-audio label{font-size:14px;font-weight:650}
+.zen-audio button:disabled{opacity:.55;cursor:default}
+.zen-audio button[aria-pressed=true]{background:var(--light);border-color:var(--green)}
+.zen-audio-settings input[type=range]{margin:0 0 8px;padding:0;min-height:44px;background:transparent;border:0;accent-color:var(--green)}
+.zen-audio-settings input[type=checkbox]{width:20px;height:20px;flex:none}
+.zen-audio .zen-actions+.hint{margin-top:10px}
+#zen-audio-error:not(:empty){margin-top:5px;color:#9d312d;font-size:14px}
+[data-theme=dark] #zen-audio-error{color:#ffa9a2}
+@media(max-width:850px){.zen-audio-grid{grid-template-columns:1fr}}

@@ -2,7 +2,7 @@
 
 **Let that shit go.** A bilingual bowel movement and mood tracker with a meditating poop mascot.
 
-**Version 1.1.0 — The Second Drop**
+**Version 1.2.0 — The Enlightened Drop (Phase 1)**
 
 ## Features
 
@@ -10,6 +10,7 @@
 - Classify a bowel movement with the illustrated Bristol stool scale or choose **Unable to identify**. Relief, duration for manual logs, and notes are optional.
 - Review a daily overview, filter the journal, or explore frequency, Bristol types, mood, and relief for 7, 30, or 90 days or all time.
 - Get a local, rule-based wellbeing suggestion and try guided breathing, relaxation, or mindfulness in Zen Corner after leaving the toilet.
+- Play five optional ambient soundscapes in Zen Corner with or without a meditation. Ambient volume, effect volume, mute, and the optional fart cue are independently configurable.
 - Switch between English and Spanish and light and dark themes. Mobile navigation sits at the bottom of the screen.
 - Export JSON or CSV, merge or replace the journal from a JSON backup, or clear the journal.
 
@@ -43,6 +44,12 @@ Manual verification:
 3. Switch the language and theme, refresh, and visit all navigation tabs. In Zen Corner, start a practice, pause it, resume it, and stop it.
 4. In a separate browser profile with synthetic entries, export JSON and CSV. Import the JSON twice with merge, confirm the second import adds zero entries, and try a corrupted file. Verify that dismissing replace or delete confirmation preserves the journal.
 
+## Audio
+
+Open **Zen Corner → Zen audio**, choose a soundscape, and press **Play audio**. Pause preserves position, Stop returns to the beginning, and Mute silences both audio channels. Leaving Zen Corner stops the ambient loop. Ambient audio never starts on page load. Meditation and journal cues and the new-entry fart cue are off by default. Preferences are stored on this browser. Cue sounds are heard only after opting in and interacting with the page.
+
+All tracks are synthesized and bundled with the app. Each track downloads only when selected for playback. See [audio/LICENSE.txt](audio/LICENSE.txt) for the asset list and CC0 terms. To regenerate the tracks, use `python3 scripts/generate-audio.py` with NumPy and FFmpeg with libmp3lame installed. Runtime and build use the bundled files and require neither tool.
+
 ## Privacy and limitations
 
 Journal entries, session drafts, and preferences are stored in the browser's local storage for the current origin and profile. There are no accounts, trackers, external services, or server-side journal storage. A hosting provider can receive ordinary requests for static files. Recommendation rules and Zen exercises run locally.
@@ -59,6 +66,7 @@ After the repository changes are approved and pushed, import the repository in V
 
 ## Version history
 
+- **1.2.0 — The Enlightened Drop (Phase 1)** adds optional ambient audio and sound effects.
 - **1.1.0 — The Second Drop** adds bilingual UI, a visual Bristol scale, draft recovery, expanded insights, Zen Corner, and backup import.
 - **1.0.0 — The First Drop** introduces the journal, timers, moods, relief, and duration tracking.
 

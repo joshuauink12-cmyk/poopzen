@@ -1,6 +1,6 @@
 # PoopZen development handoff
 
-The development branch contains the PoopZen 1.1.0 source and static build configuration. The production deployment is pending approval.
+The development branch contains the PoopZen 1.2.0 Phase 1 source and static build configuration. The production deployment is pending approval.
 
 ## Completed features
 
@@ -9,6 +9,10 @@ The development branch contains the PoopZen 1.1.0 source and static build config
 - Daily overview, time-range Insights, journal search and filters, local wellbeing suggestions, and guided breathing, relaxation, and mindfulness.
 - JSON and CSV exports, version 1–3 JSON import with merge and confirmed replacement, duplicate ID detection, and confirmed deletion.
 - Local browser storage, privacy information, and a static Vercel build with no production dependencies.
+
+## 1.2.0 Phase 1
+
+Zen Corner now offers five original synthesized soundscapes and optional cues. See [the audio credits](audio/LICENSE.txt). Phase 2 will address interactive meditation design. Physical-device audio interruptions, mobile Safari playback, VoiceOver, and TalkBack remain manual checks.
 
 ## Fixed bugs
 
