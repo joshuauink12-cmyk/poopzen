@@ -380,7 +380,7 @@ export function audioView() {
         ${toggle('completeEffect','Completion chime')}${toggle('saveEffect','Journal save sound')}</div>
       ${toggle('fart','Fart sound for new bowel movement entries')}
     </details>
-    <a class="text-link audio-credits" href="audio/LICENSE.txt" target="_blank" rel="noopener">${t('Audio credits')}</a>
+    <a class="text-link audio-credits" href="about.html#audio-credits" target="_blank" rel="noopener">${t('Audio credits')}</a>
   </section>`;
 }
 

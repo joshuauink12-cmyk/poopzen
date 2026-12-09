@@ -138,3 +138,19 @@ dialog{border:1px solid var(--line);border-radius:22px;width:min(510px,calc(100%
 #export-text-details summary{cursor:pointer;min-height:44px;padding:10px 0}
 #export-text{font-family:monospace}
 #status{pointer-events:none}
+
+.footer-links{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;justify-content:center}
+.footer-links a,.public-doc a:not(.brand){color:var(--green);text-decoration:underline;text-underline-offset:.2em}
+.footer-links a,.doc-nav a{display:inline-flex;align-items:center;min-height:44px}
+.settings-card .footer-links{justify-content:flex-start}
+.public-doc main{max-width:820px}
+.doc-nav{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;margin-bottom:18px}
+.doc-nav .brand{margin-inline-end:auto;padding-inline:0}
+.public-doc .card + .card{margin-top:16px}
+.public-doc .card h1{font-size:clamp(2rem,6vw,3rem)}
+.public-doc .card h2,.public-doc .card h3{margin-top:22px}
+.public-doc .card p{margin:8px 0}
+.public-doc .card li+li{margin-top:8px}
+.public-doc .card{overflow-wrap:anywhere}
+.credits-list dt{font-weight:750;margin-top:16px}
+.credits-list dd{margin-inline-start:0}

@@ -62,6 +62,9 @@ To restore a backup, choose **Import JSON backup** and select the file or paste 
 
 ## Privacy and limitations
 
+The release build includes a [bilingual privacy policy](privacy.html) and an [About and audio credits page](about.html#audio-credits). Both have direct static URLs and are readable without JavaScript or an app account. The host can still require separate authentication for a private preview.
+
+
 Journal entries, meditation history, session drafts, and preferences are stored in the browser's local storage for the current origin and profile. There are no accounts, trackers, external services, or server-side journal storage. A hosting provider can receive ordinary requests for static files. Recommendation rules and Zen exercises run locally.
 
 Clearing site data or changing browser profiles or origins can make entries inaccessible. Backups may contain sensitive notes. JSON exports contain saved journal entries and completed meditations. Active drafts and preferences stay in the browser. Import accepts backup formats 1–3. Duplicate IDs are skipped, with existing IDs taking precedence in merge mode. Replacement requires confirmation. CSV prefixes formula-like cells to reduce the risk of spreadsheet evaluation. Open exports only in a location appropriate for their contents.

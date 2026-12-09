@@ -182,7 +182,7 @@ export function journal(entries,filters,icon) {
 
 export function settings(dark) {
   const privacy = [
-    'Journal entries, session drafts and preferences stay in this browser profile. PoopZen sends no journal data to a server and uses no accounts or trackers. Your hosting provider can receive ordinary page requests.',
+    'Journal entries, meditation history, session drafts, and preferences stay in this browser profile. PoopZen sends no journal data to a server and uses no accounts or trackers. Your hosting provider can receive ordinary page requests.',
     'Clearing browser data or switching browsers can make entries inaccessible. Export a backup or delete your journal here. Exported files may contain sensitive personal information.',
     'PoopZen is for personal tracking and general wellbeing. It cannot diagnose medical conditions.',
     'For persistent or concerning symptoms, contact a healthcare professional. For severe or sudden symptoms, seek urgent medical care.'
@@ -201,6 +201,7 @@ export function settings(dark) {
         <button class="secondary" type="button" data-action="copy-export">${t('Copy text')}</button>
       </details>
     </div></section>
-  <section class="card settings-card"><div class="section-header"><h2>${t('Privacy and wellness')}</h2></div>${privacy.map(text => `<p>${t(text)}</p>`).join('')}</section>
+  <section class="card settings-card"><div class="section-header"><h2>${t('Privacy and wellness')}</h2></div>${privacy.map(text => `<p>${t(text)}</p>`).join('')}
+    <div class="footer-links"><a href="privacy.html">${t('Privacy policy')}</a><a href="about.html">${t('About & audio credits')}</a></div></section>
   <section class="card settings-card"><div class="section-header"><h2>${t('Clear journal')}</h2></div><button class="danger" data-action="clear">${t('Delete all entries')}</button></section>`;
 }

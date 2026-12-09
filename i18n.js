@@ -1,4 +1,5 @@
 const es = {
+  "Privacy policy":"Política de privacidad","About & audio credits":"Acerca de PoopZen y créditos de audio",
   "Meditations imported":"Meditaciones importadas","Duplicate meditations skipped":"Meditaciones duplicadas omitidas",
   "Record type":"Tipo de registro","Meditation":"Meditación","Meditation mood before":"Ánimo antes de meditar",
   "Meditation mood after":"Ánimo después de meditar",
@@ -156,7 +157,7 @@ const es = {
   "This backup is invalid or unsupported. Your journal was not changed.":"La copia es inválida o incompatible. Tu diario no se ha modificado.",
   "Could not import the backup. Check browser storage.":"No se pudo importar la copia. Comprueba el almacenamiento del navegador.",
   "Clear journal":"Borrar el diario","Delete all entries":"Eliminar todos los registros","Privacy and wellness":"Privacidad y bienestar",
-  "Journal entries, session drafts and preferences stay in this browser profile. PoopZen sends no journal data to a server and uses no accounts or trackers. Your hosting provider can receive ordinary page requests.":"Los registros, borradores y preferencias se guardan en este perfil del navegador. PoopZen no envía datos del diario a ningún servidor ni usa cuentas o rastreadores. Tu proveedor de alojamiento puede recibir las solicitudes normales de la página.",
+  "Journal entries, meditation history, session drafts, and preferences stay in this browser profile. PoopZen sends no journal data to a server and uses no accounts or trackers. Your hosting provider can receive ordinary page requests.":"Los registros, el historial de meditación, los borradores y las preferencias se guardan en este perfil del navegador. PoopZen no envía datos del diario a ningún servidor ni usa cuentas o rastreadores. Tu proveedor de alojamiento puede recibir las solicitudes normales de la página.",
   "Clearing browser data or switching browsers can make entries inaccessible. Export a backup or delete your journal here. Exported files may contain sensitive personal information.":"Si borras los datos del navegador o cambias de navegador, puedes perder el acceso a tus registros. Aquí puedes exportar una copia o borrar el diario. Los archivos exportados pueden contener información personal sensible.",
   "PoopZen is for personal tracking and general wellbeing. It cannot diagnose medical conditions.":"PoopZen sirve para el seguimiento personal y el bienestar general. No puede diagnosticar enfermedades.",
   "For persistent or concerning symptoms, contact a healthcare professional. For severe or sudden symptoms, seek urgent medical care.":"Si tienes síntomas persistentes o preocupantes, consulta con un profesional sanitario. Si los síntomas son graves o repentinos, busca atención médica urgente.",

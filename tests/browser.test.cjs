@@ -882,3 +882,49 @@ if (process.env.POOPZEN_TEST_WEBKIT === '1') {
     } finally { await engine.close(); }
   });
 }
+
+test('privacy and About pages are directly readable without scripts, storage, or a sign-in', async () => {
+  await scenario(async ({page}) => {
+    await page.setViewportSize({width:320,height:780});
+    await page.goto(base+'privacy.html#privacy-es');
+    await page.getByRole('heading',{name:'Política de privacidad',exact:true}).waitFor();
+    assert.equal(await page.locator('#privacy-es').getAttribute('lang'),'es');
+    assert.equal(await page.locator('#privacy-en').getAttribute('lang'),'en');
+    for (const [section,headings] of [
+      ['privacy-en',['Export your data','Delete your data','Medical disclaimer']],
+      ['privacy-es',['Exportar tus datos','Eliminar tus datos','Aviso médico']]
+    ]) {
+      for (const name of headings) await page.locator('#'+section).getByRole('heading',{name,exact:true}).waitFor();
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.goto(base+'about.html#audio-credits');
+    const credits = page.locator('#audio-credits');
+    await credits.getByRole('heading',{name:/Audio credits/}).waitFor();
+    assert.equal(await credits.locator('.credits-list dt').count(),12);
+    const attributions = await credits.textContent();
+    for (const name of ['Gravity Sound','cori','stephan','DivyaCM','Luftrum','jackthemurray',
+      'Glaneur de sons','Valera N. Trubin','MusicLFiles','Kevin MacLeod','Antti Luode']) {
+      assert.ok(attributions.includes(name),name);
+    }
+    const manifest = await readFile(resolve(root,'audio/LICENSE.txt'),'utf8');
+    const creditsLinks = await credits.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href')));
+    for (const source of new Set(manifest.match(/https:\/\/[^\s]+/g))) assert.ok(creditsLinks.includes(source),source);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.equal(await page.locator('script').count(),0);
+  },{javaScriptEnabled:false});
+});
+
+test('release information is linked from the app footer, Settings, and Zen Corner', async () => {
+  await scenario(async ({page,nav}) => {
+    const footer = page.locator('footer');
+    assert.equal(await footer.getByRole('link',{name:'Privacy policy',exact:true}).getAttribute('href'),'privacy.html');
+    await nav('Settings').click();
+    await page.locator('#language').selectOption('es');
+    assert.equal(await page.locator('#page').getByRole('link',{name:'Política de privacidad',exact:true}).getAttribute('href'),'privacy.html');
+    await page.getByRole('navigation').getByRole('link',{name:'Rincón Zen',exact:true}).click();
+    const credits = page.getByRole('link',{name:'Créditos de audio',exact:true});
+    const [about] = await Promise.all([page.waitForEvent('popup'),credits.click()]);
+    await about.locator('#audio-credits').getByRole('heading',{name:/Créditos de audio/}).waitFor();
+    assert.ok(page.url().endsWith('#zen'));
+  });
+});
