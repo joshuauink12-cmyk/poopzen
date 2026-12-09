@@ -1,20 +1,26 @@
 import {t} from './i18n.js';
 
-const tracks = {
-  'sacred-rain':'Sacred Rain',
-  'natural-release':'Natural Release',
-  'let-it-flow':'Let It Flow',
-  'throne-symphony':'Throne Symphony',
-  'inner-peace':'Inner Peace'
+const collections = {
+  'Rain Collection': {'sacred-rain':'Gentle Rain','rainy-window':'Rainy Window','forest-rain':'Forest Rain','midnight-storm':'Midnight Storm'},
+  'Nature Collection': {'natural-release':'Natural Release','let-it-flow':'Let It Flow','sacred-river':'Sacred River','cozy-fire':'Cozy Fire'},
+  'Zen Collection': {'inner-peace':'Inner Peace','throne-symphony':'Throne Symphony','bamboo-spirit':'Bamboo Spirit','deep-zen':'Deep Zen'}
 };
+const tracks = Object.assign({},...Object.values(collections));
 const storageKey = 'poopzen.audio.v1';
-const defaults = {track:'sacred-rain',musicVolume:55,effectVolume:45,effects:false,fart:false,muted:false};
+const defaults = {track:'inner-peace',globalTrack:'inner-peace',globalVolume:15,musicVolume:25,effectVolume:45,
+  effects:false,startEffect:true,completeEffect:true,breathingEffect:true,saveEffect:true,fart:false,muted:false,autoMeditation:false};
 const fadeSeconds = .28;
 const buffers = new Map();
 let audio;
 let musicBus;
 let effectBus;
 let source;
+let silentAt = 0;
+let owner = 'global';
+let playingTrack;
+let background;
+let preview;
+const statusText = {stopped:'Audio stopped',paused:'Audio paused',playing:'Ambient audio playing',loading:'Loading audio…'};
 let request = 0;
 let state = 'stopped';
 let offset = 0;
@@ -30,7 +36,7 @@ function readPreferences() {
   for (const [field,initial] of Object.entries(defaults)) {
     const value = saved?.[field];
     if (typeof value !== typeof initial) continue;
-    if (field === 'track' && !Object.hasOwn(tracks,value)) continue;
+    if (['track','globalTrack'].includes(field) && !Object.hasOwn(tracks,value)) continue;
     if (typeof value === 'number' && (!Number.isFinite(value) || value < 0 || value > 100)) continue;
     result[field] = value;
   }
@@ -38,6 +44,11 @@ function readPreferences() {
 }
 
 const preferences = readPreferences();
+playingTrack = preferences.globalTrack;
+const volume = () => preferences[owner === 'global' ? 'globalVolume' : 'musicVolume'] / 100;
+const soundEnabled = name => preferences.effects && preferences[{
+  start:'startEffect',complete:'completeEffect',inhale:'breathingEffect',exhale:'breathingEffect',save:'saveEffect'
+}[name]];
 
 function ramp(param, target, time, duration = fadeSeconds) {
   if (typeof param.cancelAndHoldAtTime === 'function') param.cancelAndHoldAtTime(time);
@@ -52,7 +63,7 @@ function ramp(param, target, time, duration = fadeSeconds) {
 function levels() {
   if (!audio) return;
   const now = audio.currentTime;
-  ramp(musicBus.gain,preferences.muted ? 0 : preferences.musicVolume/100,now,.08);
+  ramp(musicBus.gain,preferences.muted ? 0 : volume(),now,.08);
   ramp(effectBus.gain,preferences.muted ? 0 : preferences.effectVolume/100,now,.08);
 }
 
@@ -78,7 +89,7 @@ function context() {
   audio = new Audio();
   musicBus = audio.createGain();
   effectBus = audio.createGain();
-  musicBus.gain.value = preferences.muted ? 0 : preferences.musicVolume/100;
+  musicBus.gain.value = preferences.muted ? 0 : volume();
   effectBus.gain.value = preferences.muted ? 0 : preferences.effectVolume/100;
   musicBus.connect(audio.destination);
   effectBus.connect(audio.destination);
@@ -90,13 +101,21 @@ function context() {
 
 async function wake() {
   const ctx = context();
-  if (ctx.state !== 'running') await ctx.resume();
+  if (ctx.state !== 'running') {
+    let timeout;
+    try {
+      await Promise.race([ctx.resume(),new Promise((_,reject) => {
+        timeout = setTimeout(() => reject(new Error('Audio activation timed out')),3500);
+      })]);
+    } finally { clearTimeout(timeout); }
+  }
   return ctx;
 }
 
 export function prepareAudio(kind) {
-  if (preferences.muted || !preferences.effectVolume ||
-      (!preferences.effects && !(kind === 'save' && preferences.fart))) return;
+  const enabled = kind === 'save' ? preferences.saveEffect || preferences.fart :
+    preferences.startEffect || preferences.breathingEffect || preferences.completeEffect;
+  if (!preferences.effects || preferences.muted || !preferences.effectVolume || !enabled) return;
   // Call from the user gesture, before journal writes or timers schedule their effects.
   activation = wake().catch(() => {
     reportError();
@@ -110,7 +129,7 @@ function getBuffer(name,ctx) {
       if (!response.ok) throw new Error('Audio asset unavailable');
       return response.arrayBuffer();
     }).then(data => ctx.decodeAudioData(data)).catch(reason => {
-      buffers.delete(name);
+      if (buffers.get(name) === download) buffers.delete(name);
       throw reason;
     });
     buffers.set(name,download);
@@ -122,13 +141,14 @@ function retireSource() {
   if (!source) return;
   const now = audio.currentTime;
   ramp(source.gain.gain,0,now);
-  source.node.stop(now+fadeSeconds);
+  silentAt = now+fadeSeconds;
+  source.node.stop(silentAt);
   source = null;
 }
 
-async function playMusic() {
+async function playMusic(track = playingTrack) {
   const id = ++request;
-  const track = preferences.track;
+  playingTrack = track;
   error = '';
   state = 'loading';
   syncControls();
@@ -138,11 +158,13 @@ async function playMusic() {
     const buffer = await getBuffer(track,ctx);
     if (id !== request) return;
     for (const name of Object.keys(tracks)) {
-      if (name !== track) buffers.delete(name);
+      if (name !== track && name !== background?.track && name !== preview?.saved.track) buffers.delete(name);
     }
     const node = ctx.createBufferSource();
     const gain = ctx.createGain();
-    const now = ctx.currentTime;
+    retireSource();
+    const now = Math.max(ctx.currentTime,silentAt);
+    levels();
     node.buffer = buffer;
     node.loop = true;
     node.connect(gain).connect(musicBus);
@@ -151,24 +173,27 @@ async function playMusic() {
     gain.gain.linearRampToValueAtTime(1,now+fadeSeconds);
     const startOffset = offset % buffer.duration;
     node.start(now,startOffset);
-    retireSource();
-    source = {node,gain,track,started:now-startOffset};
+    source = {node,gain,track,startAt:now,startOffset};
     state = 'playing';
   } catch {
     if (id !== request) return;
     state = 'stopped';
     offset = 0;
     retireSource();
-    error = 'Audio could not play. Try again or continue in silence.';
+    if (preview) endPreview();
+    reportError();
   }
   syncControls();
 }
 
+function currentOffset() {
+  if (!source || source.track !== playingTrack) return offset;
+  return (source.startOffset + Math.max(0,audio.currentTime-source.startAt)) % source.node.buffer.duration;
+}
+
 function pauseMusic() {
   ++request;
-  if (source?.track === preferences.track) {
-    offset = (audio.currentTime-source.started) % source.node.buffer.duration;
-  }
+  offset = currentOffset();
   retireSource();
   state = 'paused';
   syncControls();
@@ -199,8 +224,8 @@ export function cancelZenCues() {
 }
 
 export async function playCue(name,withFart = false) {
-  if (preferences.muted || !preferences.effectVolume || !audio) return;
-  const hints = preferences.effects ? [name] : [];
+  if (!preferences.effects || preferences.muted || !preferences.effectVolume || !audio) return;
+  const hints = soundEnabled(name) ? [name] : [];
   if (withFart && preferences.fart) hints.push('fart');
   if (!hints.length) return;
   const zenCue = name !== 'save';
@@ -210,10 +235,10 @@ export async function playCue(name,withFart = false) {
     if (audio.state !== 'running') await activation;
     if (audio.state !== 'running' || !current()) return;
     const decoded = await Promise.all(hints.map(effect => getBuffer(effect,audio)));
-    if (preferences.muted || !current()) return;
+    if (!preferences.effects || preferences.muted || !current()) return;
     let start = audio.currentTime;
     decoded.forEach((buffer,index) => {
-      const enabled = hints[index] === 'fart' ? preferences.fart : preferences.effects;
+      const enabled = hints[index] === 'fart' ? preferences.fart : soundEnabled(name);
       if (!enabled) return;
       const node = audio.createBufferSource();
       const gain = audio.createGain();
@@ -229,51 +254,191 @@ export async function playCue(name,withFart = false) {
   }
 }
 
-const statusText = {stopped:'Audio stopped',paused:'Audio paused',playing:'Ambient audio playing',loading:'Loading audio…'};
+function snapshot() {
+  return {owner,track:playingTrack,offset:currentOffset(),state};
+}
+
+function restore(saved) {
+  stopAmbient();
+  if (!saved) return;
+  owner = saved.owner;
+  playingTrack = saved.track;
+  offset = saved.offset;
+  if (saved.state === 'playing' || saved.state === 'loading') playMusic();
+  else {
+    state = saved.state;
+    syncControls();
+  }
+}
+
+export function endPreview(restorePrevious = true) {
+  if (!preview) return;
+  const previous = preview;
+  preview = null;
+  clearTimeout(previous.timer);
+  if (restorePrevious) restore(previous.saved);
+}
+
+let resumeMeditationMusic = false;
+let meditationPaused = false;
+export function startMeditationAudio(track) {
+  endPreview();
+  if (!background) background = snapshot();
+  stopAmbient();
+  owner = 'meditation';
+  playingTrack = track && track !== 'silent' ? track : preferences.track;
+  resumeMeditationMusic = false;
+  meditationPaused = false;
+  if (preferences.autoMeditation && track !== 'silent') playMusic();
+  else syncControls();
+}
+
+export function pauseMeditationAudio() {
+  endPreview();
+  meditationPaused = true;
+  resumeMeditationMusic = owner === 'meditation' && ['playing','loading'].includes(state);
+  if (resumeMeditationMusic) pauseMusic();
+}
+
+export function resumeMeditationAudio() {
+  meditationPaused = false;
+  if (owner === 'meditation' && state === 'paused' && resumeMeditationMusic) playMusic();
+  resumeMeditationMusic = false;
+}
+
+export function finishMeditationAudio() {
+  endPreview();
+  meditationPaused = false;
+  if (!background) return;
+  const saved = background;
+  background = null;
+  restore(saved);
+}
+
+const options = (selected,grouped = false) => Object.entries(collections).map(([group,members]) => {
+  const choices = Object.entries(members).map(([id,label]) =>
+    `<option value="${id}" ${selected === id ? 'selected' : ''}>${t(label)}</option>`).join('');
+  return grouped ? `<optgroup label="${t(group)}">${choices}</optgroup>` : choices;
+}).join('');
+
+export const soundscapeOptions = selected => options(selected,true);
+
+const transport = (action,label,primary = false) =>
+  `<button type="button" class="${primary ? 'primary' : 'secondary'}" data-audio="${action}">${t(label)}</button>`;
+
+const slider = (field,id,label) =>
+  `<label for="${id}">${t(label)}</label><input id="${id}" data-audio="${field}" type="range" min="0" max="100" value="${preferences[field]}">`;
+
+const toggle = (field,label) =>
+  `<label class="poop-check"><input type="checkbox" data-audio="${field}" ${preferences[field] ? 'checked' : ''}>${t(label)}</label>`;
+
+export function globalAudioView() {
+  return `<summary>${t('Background music')}</summary><div data-audio-scope="global" class="global-audio-controls">
+    <label for="global-track">${t('Background soundtrack')}</label>
+    <select id="global-track" data-audio="globalTrack">${options(preferences.globalTrack,true)}</select>
+    <div class="zen-actions">${transport('play','Play background',true)}${transport('pause','Pause background')}
+      ${transport('mute','Mute audio')}</div>
+    ${slider('globalVolume','global-volume','Background volume')}
+    <p class="hint" data-audio-status role="status"></p><p class="audio-error" data-audio-error role="status"></p>
+  </div>`;
+}
+
 export function audioView() {
-  return `<section class="card zen-audio" aria-labelledby="zen-audio-title">
+  return `<section class="card zen-audio" data-audio-scope="zen" aria-labelledby="zen-audio-title">
     <div class="section-header"><div><h2 id="zen-audio-title">${t('Zen audio')}</h2>
       <p>${t('Optional soundscapes and cues. Play a soundscape with or without a meditation.')}</p></div></div>
-    <div class="zen-audio-grid">
-      <div><label for="zen-audio-track">${t('Soundscape')}</label>
-        <select id="zen-audio-track" data-audio="track">${Object.entries(tracks).map(([id,label]) =>
-          `<option value="${id}" ${preferences.track === id ? 'selected' : ''}>${t(label)}</option>`).join('')}</select>
-        <div class="zen-actions">
-          <button type="button" class="primary" data-audio="play">${t('Play audio')}</button>
-          <button type="button" class="secondary" data-audio="pause">${t('Pause audio')}</button>
-          <button type="button" class="secondary" data-audio="stop">${t('Stop audio')}</button>
-          <button type="button" class="secondary" data-audio="mute" aria-pressed="${preferences.muted}">${t('Mute audio')}</button>
-        </div><p class="hint" id="zen-audio-status" role="status"></p>
-        <p id="zen-audio-error" role="status"></p></div>
-      <div class="zen-audio-settings">
-        <label for="zen-music-volume">${t('Ambient volume')}</label>
-        <input id="zen-music-volume" data-audio="musicVolume" type="range" min="0" max="100" value="${preferences.musicVolume}">
-        <label for="zen-effect-volume">${t('Sound effects volume')}</label>
-        <input id="zen-effect-volume" data-audio="effectVolume" type="range" min="0" max="100" value="${preferences.effectVolume}">
-        <label class="poop-check"><input type="checkbox" data-audio="effects" ${preferences.effects ? 'checked' : ''}>${t('Meditation and journal sounds')}</label>
-        <label class="poop-check"><input type="checkbox" data-audio="fart" ${preferences.fart ? 'checked' : ''}>${t('Fart sound for new bowel movement entries')}</label>
-      </div>
+    <label for="zen-audio-track">${t('Soundscape')}</label>
+    <select id="zen-audio-track" data-audio="track">${options(preferences.track,true)}</select>
+    <div class="zen-actions">
+      ${transport('previous','Previous soundscape')}${transport('play','Play audio',true)}
+      ${transport('pause','Pause audio')}${transport('stop','Stop audio')}${transport('next','Next soundscape')}
+      ${transport('mute','Mute audio')}
     </div>
+    <p class="hint" id="zen-audio-status" data-audio-status role="status"></p>
+    <p id="zen-audio-error" data-audio-error class="audio-error" role="status"></p>
+    <div class="audio-library">${Object.entries(collections).map(([group,members]) =>
+      `<details><summary>${t(group)}</summary><ul>${Object.entries(members).map(([id,label]) =>
+        `<li><span>${t(label)}</span><button type="button" class="secondary" data-audio="preview" data-track="${id}" aria-label="${t('Preview soundscape')} · ${t(label)}">${t('Preview')}</button></li>`).join('')}</ul></details>`).join('')}</div>
+    <details class="zen-audio-settings"><summary>${t('Advanced audio settings')}</summary>
+      ${slider('musicVolume','zen-music-volume','Ambient volume')}
+      ${slider('effectVolume','zen-effect-volume','Sound effects volume')}
+      ${toggle('autoMeditation','Play soundtrack when meditation starts')}
+      ${toggle('effects','Meditation and journal sounds')}
+      <div class="cue-options">${toggle('startEffect','Start bell')}${toggle('breathingEffect','Breathing cues')}
+        ${toggle('completeEffect','Completion chime')}${toggle('saveEffect','Journal save sound')}</div>
+      ${toggle('fart','Fart sound for new bowel movement entries')}
+    </details>
+    <a class="text-link audio-credits" href="audio/LICENSE.txt" target="_blank" rel="noopener">${t('Audio credits')}</a>
   </section>`;
 }
 
 export function syncControls() {
-  const panel = document.querySelector('.zen-audio');
-  if (!panel) return;
-  const actions = name => panel.querySelector(`[data-audio="${name}"]`);
-  actions('play').disabled = state === 'playing' || state === 'loading';
-  actions('pause').disabled = state !== 'playing' && state !== 'loading';
-  actions('stop').disabled = state === 'stopped';
-  actions('mute').setAttribute('aria-pressed',String(preferences.muted));
-  panel.querySelector('#zen-audio-status').textContent = t(statusText[state]);
-  panel.querySelector('#zen-audio-error').textContent = t(error);
+  for (const panel of document.querySelectorAll('[data-audio-scope]')) {
+    const global = panel.dataset.audioScope === 'global';
+    const active = ['playing','loading'].includes(state);
+    const actions = name => panel.querySelector(`[data-audio="${name}"]`);
+    actions('play').disabled = global && Boolean(background) || owner === 'meditation' && meditationPaused || active && !preview && (global ? owner === 'global' : owner !== 'global');
+    actions('pause').disabled = !active || global && Boolean(background);
+    if (actions('stop')) actions('stop').disabled = state === 'stopped' && !preview;
+    actions('mute').setAttribute('aria-pressed',String(preferences.muted));
+    const status = panel.querySelector('[data-audio-status]');
+    const message = t(global && background ? 'Background controls return when the meditation ends.' : statusText[state]);
+    if (status.textContent !== message) status.textContent = message;
+    const errorNode = panel.querySelector('[data-audio-error]');
+    if (errorNode.textContent !== t(error)) errorNode.textContent = t(error);
+    if (!global) panel.querySelector('#zen-audio-track').value = owner === 'meditation' ? playingTrack : preferences.track;
+  }
+}
+
+export function selectMeditationTrack(track) {
+  if (!Object.hasOwn(tracks,track)) return;
+  preferences.track = track;
+  const menu = document.getElementById('zen-audio-track');
+  if (menu) menu.value = track;
+  save();
+  if (owner === 'meditation') {
+    offset = 0;
+    if (['playing','loading'].includes(state)) playMusic(track);
+    else playingTrack = track;
+  }
+}
+
+function changeTrack(field,track) {
+  endPreview();
+  if (field === 'track') selectMeditationTrack(track);
+  else {
+    preferences.globalTrack = track;
+    save();
+    if (background?.owner === 'global') {
+      background.track = track;
+      background.offset = 0;
+    }
+  }
+  if ((field === 'globalTrack' && owner === 'global') || (field === 'track' && owner === 'zen')) {
+    offset = 0;
+    if (['playing','loading'].includes(state)) playMusic(track);
+    else playingTrack = track;
+  }
 }
 
 document.addEventListener('click', event => {
-  const action = event.target.closest('button[data-audio]')?.dataset.audio;
-  if (action === 'play') playMusic();
-  if (action === 'pause') pauseMusic();
-  if (action === 'stop') stopAmbient();
+  const button = event.target.closest('button[data-audio]');
+  if (!button) return;
+  const action = button.dataset.audio;
+  const global = button.closest('[data-audio-scope]').dataset.audioScope === 'global';
+  if (action === 'play') {
+    endPreview();
+    if (owner !== 'meditation') {
+      const next = global ? 'global' : 'zen';
+      const track = preferences[global ? 'globalTrack' : 'track'];
+      if (next !== owner || track !== playingTrack) offset = 0;
+      owner = next;
+      playingTrack = track;
+    }
+    playMusic();
+  }
+  if (action === 'pause') { if (preview) endPreview(); else pauseMusic(); }
+  if (action === 'stop') { if (preview) endPreview(); else stopAmbient(); }
   if (action === 'mute') {
     preferences.muted = !preferences.muted;
     error = '';
@@ -282,11 +447,24 @@ document.addEventListener('click', event => {
     syncControls();
     if (!preferences.muted) prepareAudio('save');
   }
+  if (action === 'previous' || action === 'next') {
+    const list = Object.keys(tracks);
+    const index = list.indexOf(preferences.track);
+    changeTrack('track',list[(index + (action === 'next' ? 1 : list.length-1)) % list.length]);
+  }
+  if (action === 'preview') {
+    const saved = preview?.saved ?? snapshot();
+    endPreview(false);
+    owner = 'preview';
+    offset = 0;
+    preview = {saved,timer:setTimeout(endPreview,12000)};
+    playMusic(button.dataset.track);
+  }
 });
 
 document.addEventListener('input', event => {
   const {audio:field} = event.target.dataset;
-  if (field === 'musicVolume' || field === 'effectVolume') {
+  if (['musicVolume','globalVolume','effectVolume'].includes(field)) {
     preferences[field] = Number(event.target.value);
     levels();
   }
@@ -295,16 +473,16 @@ document.addEventListener('input', event => {
 document.addEventListener('change', event => {
   const {audio:field} = event.target.dataset;
   if (!Object.hasOwn(preferences,field)) return;
-  if (field === 'track') {
-    preferences.track = event.target.value;
-    offset = 0;
-    if (state === 'playing' || state === 'loading') playMusic();
+  if (field === 'track' || field === 'globalTrack') {
+    changeTrack(field,event.target.value);
+    return;
   }
-  if (field === 'effects' || field === 'fart') {
+  if (event.target.type === 'checkbox') {
     preferences[field] = event.target.checked;
     if (event.target.checked) prepareAudio('save');
   }
   save();
 });
 
-window.addEventListener('pagehide',() => { stopAmbient(); cancelZenCues(); });
+// Transport state stays in memory. A fresh page requires an explicit Play gesture.
+window.addEventListener('pagehide',() => { endPreview(false); stopAmbient(); cancelZenCues(); });

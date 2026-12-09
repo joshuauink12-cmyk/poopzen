@@ -286,6 +286,7 @@ test('all views fit nine widths, both themes and languages, with mascot clearanc
 test('Zen Corner supports start, pause, resume, stop and reduced motion', async () => {
   await scenario(async ({page,button,nav}) => {
     await nav('Zen Corner').click();
+    await page.locator('#zen-quick summary').click();
     await button('Start · Guided breathing').click();
     await page.getByText('Breathe in gently.').waitFor();
     await button('Pause').click();
@@ -294,9 +295,11 @@ test('Zen Corner supports start, pause, resume, stop and reduced motion', async 
     assert.equal(await page.getByRole('timer').textContent(),clock);
     await button('Resume').click();
     await button('Stop').click();
+    if (!await page.locator('#zen-quick').getAttribute('open').then(value => value !== null)) await page.locator('#zen-quick summary').click();
     await button('Start · Relaxation').click();
     await page.getByText('Let your shoulders settle.').waitFor();
     await button('Stop').click();
+    await page.locator('#zen-quick summary').click();
     await button('Start · Mindfulness').click();
     await page.getByText('Notice what you can hear.').waitFor();
     assert.equal(await page.locator('.zen-orb').evaluate(el => getComputedStyle(el).transitionDuration),'0s');
@@ -332,7 +335,7 @@ test('two tabs starting and finishing together keep one session and one journal 
   });
 });
 
-test('ambient audio starts silent, loops independently, switches among all five tracks, and supports transport', async () => {
+test('ambient audio starts silent, loops independently, switches among all twelve tracks, and supports transport', async () => {
   await scenario(async ({page,button,nav}) => {
     const media = [];
     page.on('request',req => {
@@ -350,47 +353,56 @@ test('ambient audio starts silent, loops independently, switches among all five 
     await nav('Zen Corner').click();
     const status = page.locator('#zen-audio-status');
     await status.getByText('Audio stopped').waitFor();
+    await page.locator('#zen-quick summary').click();
     await button('Start · Guided breathing').click();
     await page.getByRole('timer').waitFor();
     await button('Stop').click();
     assert.deepEqual(media,[]);
     assert.deepEqual(await page.evaluate(() => window.audioStarts),[]);
-    const track = page.getByLabel('Soundscape');
-    assert.deepEqual(await track.locator('option').allTextContents(),
-      ['Sacred Rain','Natural Release','Let It Flow','Throne Symphony','Inner Peace']);
+    const track = page.getByLabel('Soundscape',{exact:true});
+    assert.equal(await track.locator('option').count(),12);
+    await track.selectOption('sacred-rain');
     await button('Play audio').click();
     await status.getByText('Ambient audio playing').waitFor();
     assert.equal(await page.getByRole('timer').count(),0);
     const getStarts = () => page.evaluate(() => window.audioStarts);
     const [first] = await getStarts();
-    assert.deepEqual(first,{loop:true,offset:0,duration:36});
+    assert.equal(first.loop,true);
+    assert.equal(first.offset,0);
+    assert.ok(first.duration >= 60);
     await button('Pause audio').click();
     await status.getByText('Audio paused').waitFor();
     await button('Play audio').click();
     await status.getByText('Ambient audio playing').waitFor();
     assert.ok((await getStarts()).at(-1).offset > 0);
-    for (const [file,duration] of [['natural-release',44],['let-it-flow',42],['throne-symphony',48],['inner-peace',48]]) {
+    for (const file of ['rainy-window','forest-rain','midnight-storm','natural-release','let-it-flow','sacred-river','cozy-fire','inner-peace','throne-symphony','bamboo-spirit','deep-zen']) {
       const loaded = page.waitForResponse(response => response.url().endsWith(file+'.mp3'));
       await track.selectOption(file);
       assert.equal((await loaded).ok(),true);
       await status.getByText('Ambient audio playing').waitFor();
-      assert.deepEqual((await getStarts()).at(-1),{loop:true,offset:0,duration});
+      const playing = (await getStarts()).at(-1);
+      assert.equal(playing.loop,true);
+      assert.equal(playing.offset,0);
+      assert.ok(playing.duration >= 40,file);
     }
     await button('Stop audio').click();
     await status.getByText('Audio stopped').waitFor();
     await button('Play audio').click();
     await status.getByText('Ambient audio playing').waitFor();
     assert.equal((await getStarts()).at(-1).offset,0);
+    const count = (await getStarts()).length;
     await nav('Overview').click();
     await nav('Zen Corner').click();
-    await status.getByText('Audio stopped').waitFor();
-    assert.equal(new Set(media).size,5);
+    await status.getByText('Ambient audio playing').waitFor();
+    assert.equal((await getStarts()).length,count);
+    assert.equal(new Set(media).size,12);
   });
 });
 
 test('audio preferences persist separately, while muted playback and reload stay silent', async () => {
   await scenario(async ({page,button,nav}) => {
     await nav('Zen Corner').click();
+    await page.locator('.zen-audio-settings summary').click();
     const music = page.getByRole('slider',{name:'Ambient volume'});
     const effects = page.getByRole('slider',{name:'Sound effects volume'});
     const effectToggle = page.getByRole('checkbox',{name:'Meditation and journal sounds'});
@@ -406,23 +418,25 @@ test('audio preferences persist separately, while muted playback and reload stay
     assert.equal(await music.inputValue(),'1');
     await effectToggle.check();
     await fart.check();
-    await page.getByLabel('Soundscape').selectOption('inner-peace');
+    await page.getByLabel('Soundscape',{exact:true}).selectOption('inner-peace');
     await button('Mute audio').click();
     const media = [];
     page.on('request',req => { if (req.url().includes('/audio/')) media.push(req.url()); });
     await page.reload();
+    await page.locator('.zen-audio-settings summary').click();
     assert.equal(await button('Mute audio').getAttribute('aria-pressed'),'true');
-    assert.equal(await page.getByLabel('Soundscape').inputValue(),'inner-peace');
+    assert.equal(await page.getByLabel('Soundscape',{exact:true}).inputValue(),'inner-peace');
     assert.equal(await music.inputValue(),'1');
     assert.equal(await effects.inputValue(),'100');
     assert.ok(await effectToggle.isChecked());
     assert.ok(await fart.isChecked());
+    await page.locator('#zen-quick summary').click();
     await button('Start · Guided breathing').click();
     assert.deepEqual(media,[]);
     await page.locator('#language').selectOption('es');
     await page.getByRole('heading',{name:'Audio zen',exact:true}).waitFor();
     assert.equal(await page.getByRole('button',{name:'Silenciar audio'}).getAttribute('aria-pressed'),'true');
-    assert.equal(await page.getByLabel('Ambiente sonoro').inputValue(),'inner-peace');
+    assert.equal(await page.getByLabel('Ambiente sonoro',{exact:true}).inputValue(),'inner-peace');
   },{viewport:{width:360,height:800},hasTouch:true,isMobile:true});
 });
 
@@ -443,9 +457,11 @@ test('enabled effects play on meditation transitions and journal saves, with com
       if (req.url().includes('/audio/')) media.push(req.url().split('/').pop());
     });
     await nav('Zen Corner').click();
+    await page.locator('.zen-audio-settings summary').click();
     await page.getByRole('checkbox',{name:'Meditation and journal sounds'}).check();
     const cue = file => page.waitForResponse(response => response.url().endsWith('/audio/'+file+'.mp3'));
     let sound = cue('start');
+    await page.locator('#zen-quick summary').click();
     await button('Start · Guided breathing').click();
     assert.equal((await sound).ok(),true);
     sound = cue('exhale');
@@ -467,6 +483,7 @@ test('enabled effects play on meditation transitions and journal saves, with com
     await entry();
     assert.equal((await sound).ok(),true);
     assert.ok(!media.includes('fart.mp3'));
+    await page.locator('.zen-audio-settings summary').click();
     await page.getByRole('checkbox',{name:/Fart sound/}).check();
     sound = cue('fart');
     await entry();
@@ -481,10 +498,12 @@ test('enabled effects play on meditation transitions and journal saves, with com
 test('decode failure is recoverable and a stopped load cannot restart playback', async () => {
   await scenario(async ({page,button,nav}) => {
     await nav('Zen Corner').click();
+    await page.getByLabel('Soundscape',{exact:true}).selectOption('sacred-rain');
     const url = '**/audio/sacred-rain.mp3';
     await page.route(url, route => route.fulfill({status:200,contentType:'audio/mpeg',body:'invalid media'}));
     await button('Play audio').click();
-    await page.getByText('Audio could not play. Try again or continue in silence.').waitFor();
+    await page.locator('#zen-audio-error').getByText('Audio could not play. Try again or continue in silence.').waitFor();
+    if (!await page.locator('#zen-quick').getAttribute('open').then(value => value !== null)) await page.locator('#zen-quick summary').click();
     await button('Start · Relaxation').click();
     await page.getByRole('timer').waitFor();
     await page.unroute(url);
@@ -506,5 +525,137 @@ test('decode failure is recoverable and a stopped load cannot restart playback',
     await page.locator('#zen-audio-status').getByText('Audio stopped').waitFor();
     await button('Play audio').click();
     await page.locator('#zen-audio-status').getByText('Ambient audio playing').waitFor();
+  });
+});
+
+test('global audio keeps one transport across routes and restores position after a guided meditation', async () => {
+  await scenario(async ({page,button,nav}) => {
+    await page.addInitScript(() => {
+      window.loops = [];
+      const start = AudioBufferSourceNode.prototype.start;
+      const stop = AudioBufferSourceNode.prototype.stop;
+      const entries = new WeakMap();
+      AudioBufferSourceNode.prototype.start = function (at,offset) {
+        if (this.loop) {
+          const record = {at,offset,duration:this.buffer.duration};
+          window.loops.push(record);
+          entries.set(this,record);
+        }
+        return start.apply(this,arguments);
+      };
+      AudioBufferSourceNode.prototype.stop = function (at) {
+        if (entries.has(this)) entries.get(this).stop = at;
+        return stop.apply(this,arguments);
+      };
+    });
+    await page.reload();
+    await page.locator('#global-audio summary').click();
+    assert.equal(await page.getByLabel('Background soundtrack').inputValue(),'inner-peace');
+    assert.equal(await page.getByLabel('Background volume').inputValue(),'15');
+    assert.deepEqual(await page.evaluate(() => window.loops),[]);
+    await button('Play background').click();
+    const global = page.locator('#global-audio');
+    await global.getByText('Ambient audio playing').waitFor();
+    for (const route of ['Journal','Insights','Settings','Zen Corner']) await nav(route).click();
+    assert.equal(await page.evaluate(() => window.loops.length),1);
+    await page.locator('.zen-audio-settings summary').click();
+    assert.equal(await page.getByLabel('Ambient volume').inputValue(),'25');
+    await page.getByRole('checkbox',{name:'Play soundtrack when meditation starts'}).check();
+    await button('Choose meditation · Let That Shit Go').click();
+    await button('Begin meditation').click();
+    const status = page.locator('#zen-audio-status');
+    await status.getByText('Ambient audio playing').waitFor();
+    assert.equal(await page.evaluate(() => window.loops.length),2);
+    await button('Pause').click();
+    await status.getByText('Audio paused').waitFor();
+    await button('Resume').click();
+    await status.getByText('Ambient audio playing').waitFor();
+    await page.getByLabel('Soundscape',{exact:true}).selectOption('cozy-fire');
+    await status.getByText('Ambient audio playing').waitFor();
+    await button('Stop').click();
+    await global.getByText('Ambient audio playing').waitFor();
+    const loops = await page.evaluate(() => window.loops);
+    assert.equal(loops.length,5);
+    assert.equal(loops.at(-1).duration,loops[0].duration);
+    assert.ok(loops.at(-1).offset > 0);
+    for (let index=1;index<loops.length;index++) assert.ok(loops[index].at >= loops[index-1].stop);
+    await page.reload();
+    await page.locator('#global-audio summary').click();
+    await global.getByText('Audio stopped').waitFor();
+    assert.deepEqual(await page.evaluate(() => window.loops),[]);
+  });
+});
+
+test('guided meditation supports localized timed scripts, restart, mood recommendation, history, and JSON backup', async () => {
+  await scenario(async ({page,button,nav}) => {
+    await page.clock.install();
+    await nav('Zen Corner').click();
+    await page.locator('#zen-recommend').selectOption('anxious');
+    await page.locator('#zen-recommendation').getByText('The Sacred Release').waitFor();
+    await button('Choose suggested meditation').click();
+    assert.equal(await page.locator('#zen-before').inputValue(),'anxious');
+    await page.locator('#zen-session-track').selectOption('silent');
+    await button('Begin meditation').click();
+    await page.locator('.zen-cue').getByText('Find a position that lets you breathe easily.',{exact:false}).waitFor();
+    await page.clock.fastForward(18_000);
+    await page.locator('.zen-cue').getByText('Notice where you can feel one breath',{exact:false}).waitFor();
+    assert.ok(await page.locator('#zen-progress').evaluate(element => element.value) >= 18);
+    await button('Restart').click();
+    await page.locator('.zen-cue').getByText('Find a position that lets you breathe easily.',{exact:false}).waitFor();
+    await page.clock.fastForward(121_000);
+    await page.locator('#zen-after').selectOption('happy');
+    await button('Done').click();
+    await page.locator('.zen-history').first().locator('summary').click();
+    const history = page.locator('.zen-history').first();
+    await history.getByText('The Sacred Release').waitFor();
+    assert.deepEqual(await history.locator('dd').allTextContents(),['1','2','1']);
+    await nav('Settings').click();
+    const [download] = await Promise.all([page.waitForEvent('download'),button('Export JSON').click()]);
+    const data = JSON.parse(await readFile(await download.path(),'utf8'));
+    assert.equal(data.entries.length,0);
+    assert.equal(data.meditations.length,1);
+    assert.equal(data.meditations[0].before,'anxious');
+    assert.equal(data.meditations[0].after,'happy');
+    await button('Import JSON backup').click();
+    await page.getByLabel('Backup file').setInputFiles(await download.path());
+    await button('Import backup').click();
+    await page.getByText(/Entries imported/).waitFor();
+    await nav('Zen Corner').click();
+    await page.locator('#language').selectOption('es');
+    await page.getByRole('heading',{name:'La descarga emocional',exact:true}).waitFor();
+    await page.locator('.zen-history').first().locator('summary').click();
+    assert.deepEqual(await page.locator('.zen-history').first().locator('dd').allTextContents(),['1','2','1']);
+    await page.getByRole('button',{name:'Eliminar historial de meditación',exact:true}).click();
+    await page.getByRole('button',{name:'Eliminar',exact:true}).click();
+    await page.getByRole('status').getByText('Historial de meditación eliminado.').waitFor();
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('poopzen.meditations.v1'))),[]);
+    await page.getByRole('navigation').getByRole('link',{name:'Ajustes',exact:true}).click();
+    await page.getByRole('button',{name:'Importar copia JSON',exact:true}).click();
+    await page.getByLabel('Archivo de respaldo').setInputFiles(await download.path());
+    await page.getByRole('button',{name:'Importar copia',exact:true}).click();
+    await page.getByRole('status').getByText(/Registros importados/).waitFor();
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('poopzen.meditations.v1'))),data.meditations);
+  },{viewport:{width:375,height:800},reducedMotion:'reduce'});
+});
+
+test('soundscape preview restores paused global music and does not change saved preferences', async () => {
+  await scenario(async ({page,button,nav}) => {
+    await page.locator('#global-audio summary').click();
+    const global = page.locator('#global-audio');
+    await button('Play background').click();
+    await global.getByText('Ambient audio playing').waitFor();
+    await button('Pause background').click();
+    await global.getByText('Audio paused').waitFor();
+    await nav('Zen Corner').click();
+    await page.locator('.audio-library details').first().locator('summary').click();
+    const request = page.waitForResponse(response => response.url().endsWith('/audio/forest-rain.mp3'));
+    await button('Preview soundscape · Forest Rain').click();
+    assert.equal((await request).ok(),true);
+    await page.locator('#zen-audio-status').getByText('Ambient audio playing').waitFor();
+    await nav('Journal').click();
+    await global.getByText('Audio paused').waitFor();
+    assert.equal(await page.getByLabel('Background soundtrack').inputValue(),'inner-peace');
+    await button('Play background').click();
+    await global.getByText('Ambient audio playing').waitFor();
   });
 });

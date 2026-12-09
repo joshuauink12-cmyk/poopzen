@@ -1,6 +1,11 @@
 # Changelog
 
-## 1.2.0 — The Enlightened Drop (Phase 1)
+## 1.2.0 — The Enlightened Drop
+
+- Adds one app-wide audio transport, 12 recorded soundscapes, a category-based player, and individual cue controls.
+- Adds five bilingual guided meditations, mood-based suggestions, optional reflection, and separate meditation history in JSON backups.
+
+### Phase 1
 
 - Adds five original local ambient soundscapes, playback controls, independent volumes, and a persistent mute preference.
 - Adds opt-in meditation and journal cues, plus a separate opt-in comic sound for newly logged bowel movements.

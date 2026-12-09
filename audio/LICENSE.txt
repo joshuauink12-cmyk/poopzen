@@ -1,22 +1,89 @@
-PoopZen 1.2.0 audio assets
+PoopZen 1.2.0 audio credits
 
-These original assets are made available under CC0 1.0 Universal to the extent
-any copyright or related rights apply. You may copy, modify, and redistribute
-them, including commercially. Attribution is appreciated but is optional.
-Legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Each source retains its stated license. CC BY redistribution requires the
+credit, source, applicable license, and notice of changes below.
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 
-All eleven files were synthesized from scratch with scripts/generate-audio.py.
-There are no samples, recordings, external services, or third-party audio
-sources. The three nature soundscapes are procedural simulations.
+All soundscapes were excerpted, filtered, matched using integrated loudness with soft peak limiting,
+prepared with a loop crossfade, and encoded as 32 kHz MP3. The exact mastering
+parameters are in scripts/prepare-recordings.py. Sources were checked against
+the Wikimedia Commons file records. The two PDSounds recordings are credited
+under their published public-domain dedication rather than relabeled as CC0.
 
-sacred-rain.mp3       Gentle rain · 36-second stereo loop
-natural-release.mp3   Forest breeze and synthesized birdcalls · 44-second stereo loop
-let-it-flow.mp3       Rolling ocean surf · 42-second stereo loop
-throne-symphony.mp3   Original felt-piano-style progression · 48-second stereo loop
-inner-peace.mp3       Synthesized singing bowls · 48-second stereo loop
-start.mp3             Meditation start chime
-complete.mp3          Meditation completion chime
-inhale.mp3            Inhale transition cue
-exhale.mp3            Exhale transition cue
-save.mp3              Journal save cue
-fart.mp3              Optional comic cue for a new bowel movement entry
+Rain Collection
+
+Gentle Rain — sacred-rain.mp3
+“Rain drops” by Gravity Sound. CC BY 4.0.
+https://commons.wikimedia.org/wiki/File:Rain_drops_(Gravity_Sound).wav
+
+Rainy Window — rainy-window.mp3
+“Rain against the Window” by cori. Public-domain dedication via PDSounds.
+Mono source, duplicated to both channels during mastering.
+https://commons.wikimedia.org/wiki/File:Rain_against_the_window.ogg
+
+Forest Rain — forest-rain.mp3
+“Rain on leaves” by Gravity Sound. CC BY 4.0.
+https://commons.wikimedia.org/wiki/File:Rain_on_leaves_(Gravity_Sound).wav
+
+Midnight Storm — midnight-storm.mp3
+“Thunderstorm after hot Summer Day, 17 minutes, 01 of 04” by stephan.
+Public-domain dedication via PDSounds. The excerpt is mastered quieter
+and peak-limited to soften the thunder.
+https://commons.wikimedia.org/wiki/File:Thunderstorm_after_hot_summer_day_17_minutes_01_of_04.ogg
+
+Nature Collection
+
+Natural Release — natural-release.mp3
+“Dawn chorus at Glencairnie big bungalow Craigmore DM” by DivyaCM. CC BY 4.0.
+https://commons.wikimedia.org/wiki/File:Dawn_chorus_at_Glencairnie_big_bungalow_Craigmore_DM.ogg
+
+Let It Flow — let-it-flow.mp3
+“Oceanwavescrushing” by Luftrum. CC BY 3.0.
+https://commons.wikimedia.org/wiki/File:Oceanwavescrushing.ogg
+
+Sacred River — sacred-river.mp3
+“Stream river water up close” by jackthemurray. CC0 1.0.
+https://commons.wikimedia.org/wiki/File:433589_jackthemurray_stream-river-water-up-close.wav
+https://freesound.org/s/433589/
+
+Cozy Fire — cozy-fire.mp3
+“Campfire sound ambience” by Glaneur de sons. CC BY 3.0.
+A campfire recording used as a fireplace-style soundscape.
+https://commons.wikimedia.org/wiki/File:Campfire_sound_ambience.ogg
+https://freesound.org/s/29727/
+
+Zen Collection
+
+Inner Peace — inner-peace.mp3
+Mix of “The sound of a singing bowl” by Valera N. Trubin (CC BY 4.0)
+and an excerpt of “Placid Ambient” by MusicLFiles (CC BY 4.0).
+The bowl was faded, level-matched, and placed four times over the ambient bed.
+https://commons.wikimedia.org/wiki/File:The_sound_of_a_singing_bowl.wav
+https://commons.wikimedia.org/wiki/File:Placid_Ambient_by_MusicLFiles.ogg
+
+Throne Symphony — throne-symphony.mp3
+“Relaxing Piano Music” by Kevin MacLeod. CC BY 3.0.
+https://commons.wikimedia.org/wiki/File:Relaxing_Piano_Music_(ISRC_USUAN1500075).mp3
+
+Bamboo Spirit — bamboo-spirit.mp3
+“Do you Shakuhachi” by Antti Luode. CC BY 3.0.
+https://commons.wikimedia.org/wiki/File:Do_you_Shakuhachi_(Antti_Luode).mp3
+
+Deep Zen — deep-zen.mp3
+“Placid Ambient” by MusicLFiles. CC BY 4.0.
+https://commons.wikimedia.org/wiki/File:Placid_Ambient_by_MusicLFiles.ogg
+
+Original PoopZen cues
+
+start.mp3 (start bell), complete.mp3 (completion chime), inhale.mp3 and
+exhale.mp3 (breathing), save.mp3 (synthesized droplet), fart.mp3 (comic cue).
+Original synthesis without third-party samples or recordings. These cues are
+made available under CC0 1.0 to the extent copyright or related rights apply.
+The Phase 1 generator documents synthesis of the original cues. The Phase 2
+mastering script generates the new save cue.
+
+Source filenames for reproducing the mastering pass: gentle.wav, window.ogg,
+forest.wav, thunder.ogg, chorus.ogg, ocean.ogg, stream.wav, fire.ogg, bowl.wav,
+kevin.mp3, flute.mp3, and deep.ogg, as referenced by the mastering script.

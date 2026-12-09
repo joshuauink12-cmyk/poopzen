@@ -3,7 +3,8 @@ import {isPoop, localDay, decodeDuration, validateEntries, readBackup, mergeEntr
 import {bristolOptions} from './bristol.js';
 import {dashboard, insights, journal, journalResults, settings, dateFormat, recommendation, durationText, moods, faces} from './views.js';
 import {zenView, zenAction, updateZen} from './zen.js';
-import {cancelZenCues, playCue, prepareAudio, stopAmbient, syncControls} from './zen-audio.js';
+import {endPreview, globalAudioView, playCue, prepareAudio, syncControls} from './zen-audio.js';
+import {meditationRecords, mergeMeditations, validateMeditations} from './meditation.js';
 
 const key = 'poopzen.entries.v1';
 const sessionKey = 'poopzen.session.v1';
@@ -126,6 +127,10 @@ function render() {
   };
   const error = storageError ? `<p class="card" role="alert">${t('PoopZen could not read your saved entries. Check whether browser storage is available.')}</p>` : '';
   $('#page').innerHTML = error + views[page]();
+  if ($('#global-audio').dataset.lang !== document.documentElement.lang) {
+    $('#global-audio').innerHTML = globalAudioView();
+    $('#global-audio').dataset.lang = document.documentElement.lang;
+  }
   syncControls();
   updateClock();
   updateZen(completeZen);
@@ -313,7 +318,10 @@ function openConfirmation(kind,id = null) {
     discard:['Discard this session?','The timer and draft will be removed.'],
     delete:['Delete this entry?','This entry will be permanently removed.'],
     clear:['Delete all entries?','This permanently removes the journal and any active session from this browser.'],
-    replace:['Replace journal?','This replaces all saved entries with the selected backup.']
+    'clear-meditations':['Delete meditation history?','This removes completed meditation sessions and their moods from this browser.'],
+    replace:['Replace journal?',pendingImport?.meditations ?
+      'This replaces saved journal entries and meditation history with the selected backup.' :
+      'This replaces all saved entries with the selected backup.']
   };
   const [title,copy] = messages[kind];
   $('#confirm-title').textContent = t(title);
@@ -324,7 +332,8 @@ function openConfirmation(kind,id = null) {
   confirmDialog.querySelector('[data-action="close"]').focus();
 }
 
-function importBackup(incoming,replace) {
+function importBackup({journal:incoming,meditations},replace) {
+  const previous = meditations ? localStorage.getItem(key) : null;
   let added = 0;
   persist(saved => {
     const current = replace ? [] : saved;
@@ -332,6 +341,15 @@ function importBackup(incoming,replace) {
     added = next.length-current.length;
     return next;
   });
+  if (meditations) {
+    try { mergeMeditations(meditations,replace); }
+    catch (error) {
+      if (previous === null) localStorage.removeItem(key);
+      else localStorage.setItem(key,previous);
+      reload();
+      throw error;
+    }
+  }
   reload();
   return `${t('Entries imported')}: ${added}. ${t('Duplicates skipped')}: ${incoming.length-added}.`;
 }
@@ -349,6 +367,9 @@ $('#confirm-form').addEventListener('submit', event => {
     } else if (kind === 'discard') {
       updateSession(active => active?.id === id ? null : active);
       message = t('Session discarded.');
+    } else if (kind === 'clear-meditations') {
+      mergeMeditations([],true);
+      message = t('Meditation history deleted.');
     } else if (kind === 'clear') {
       localStorage.removeItem(sessionKey);
       localStorage.removeItem(key);
@@ -383,7 +404,10 @@ $('#import-form').addEventListener('submit', async event => {
   try {
     let incoming;
     try {
-      incoming = readBackup(await file.text());
+      const text = await file.text();
+      const journal = readBackup(text);
+      const backup = JSON.parse(text);
+      incoming = {journal,meditations:Object.hasOwn(backup,'meditations') ? validateMeditations(backup.meditations) : null};
     } catch {
       error.textContent = t('This backup is invalid or unsupported. Your journal was not changed.');
       return;
@@ -413,7 +437,7 @@ function exportEntries(format) {
     const saved = readEntries();
     const headers = ['Date and time','Bowel movements','Bristol stool type','Duration (seconds)',
       'Mood before (1–5)','Mood after (1–5)','Relief','Notes'].map(t);
-    const content = format === 'csv' ? '\uFEFF' + csv(saved,headers) : JSON.stringify({version:3,entries:saved},null,2);
+    const content = format === 'csv' ? '\uFEFF' + csv(saved,headers) : JSON.stringify({version:3,entries:saved,meditations:meditationRecords()},null,2);
     const mime = format === 'csv' ? 'text/csv;charset=utf-8' : 'application/json';
     const url = URL.createObjectURL(new Blob([content],{type:mime}));
     const link = document.createElement('a');
@@ -443,6 +467,7 @@ document.addEventListener('click', event => {
     case 'edit': if (entry) openEntry(entry); break;
     case 'delete': if (entry) openConfirmation('delete',entry.id); break;
     case 'clear': openConfirmation('clear'); break;
+    case 'clear-meditations': openConfirmation('clear-meditations'); break;
     case 'close': button.closest('dialog').close(); break;
     case 'export': exportEntries('json'); break;
     case 'csv': exportEntries('csv'); break;
@@ -456,14 +481,20 @@ document.addEventListener('click', event => {
       render();
       $('#filter-query').focus();
       break;
+    case 'zen-select':
+    case 'zen-recommended':
+    case 'zen-begin':
+    case 'zen-restart':
+    case 'zen-done':
     case 'zen-start':
     case 'zen-toggle':
-    case 'zen-stop':
-      if (button.dataset.action !== 'zen-stop') prepareAudio('meditation');
-      zenAction(button.dataset.action,Number(button.dataset.exercise));
+    case 'zen-stop': {
+      if (['zen-begin','zen-restart','zen-start','zen-toggle'].includes(button.dataset.action)) prepareAudio('meditation');
+      const focus = zenAction(button.dataset.action,button.dataset.exercise);
       render();
-      $('[data-action="zen-toggle"],[data-action="zen-start"]')?.focus();
+      $(focus)?.focus();
       break;
+    }
   }
 });
 
@@ -531,10 +562,7 @@ $('#recap-dialog').addEventListener('close', () => $('#main').focus());
 confirmDialog.addEventListener('close', () => { pendingImport = null; });
 document.addEventListener('poopzen-audio-error',event => notify(t(event.detail)));
 window.addEventListener('hashchange', () => {
-  if (location.hash !== '#zen') {
-    stopAmbient();
-    cancelZenCues();
-  }
+  if (location.hash !== '#zen') endPreview();
   render();
   $('#main').focus();
   window.scrollTo(0,0);

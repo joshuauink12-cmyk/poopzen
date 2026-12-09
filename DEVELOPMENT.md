@@ -1,6 +1,6 @@
 # PoopZen development handoff
 
-The development branch contains the PoopZen 1.2.0 Phase 1 source and static build configuration. The production deployment is pending approval.
+The development branch contains the PoopZen 1.2.0 source and static build configuration. The production deployment is pending approval.
 
 ## Completed features
 
@@ -10,9 +10,14 @@ The development branch contains the PoopZen 1.2.0 Phase 1 source and static buil
 - JSON and CSV exports, version 1–3 JSON import with merge and confirmed replacement, duplicate ID detection, and confirmed deletion.
 - Local browser storage, privacy information, and a static Vercel build with no production dependencies.
 
-## 1.2.0 Phase 1
+## 1.2.0 — The Enlightened Drop
 
-Zen Corner now offers five original synthesized soundscapes and optional cues. See [the audio credits](audio/LICENSE.txt). Phase 2 will address interactive meditation design. Physical-device audio interruptions, mobile Safari playback, VoiceOver, and TalkBack remain manual checks.
+- A single Web Audio transport owns the ambient source. Track changes schedule the old source to fade out before the next fades in. A meditation handoff snapshots ownership, playback state, track, and offset. Stale asynchronous loads cannot start a second source.
+- New audio settings default to silence and persist by browser profile. Returning users press Play to resume their preference. No autoplay, account, analytics, or external streaming is used.
+- Five guided practices share the existing Zen timer. Phase 1 quick practices remain in Zen Corner. Completed guided practice records use a separate local storage key and are included in version 3 JSON backups. Older backups can be imported without replacing meditation history.
+- The [audio credits](audio/LICENSE.txt) list downloadable sources and modifications. Raw source recordings stay out of Git. The app builds from compressed local masters.
+
+Before public release, listen on headphones and speakers on physical iOS and Android devices. Verify autoplay, Safari interruptions and lock-screen behavior, VoiceOver and TalkBack, and the soundscape volume balance. After deployment approval, test the protected production preview and verify its audio MIME types and CSP.
 
 ## Fixed bugs
 

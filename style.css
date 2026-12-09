@@ -106,3 +106,27 @@ dialog{border:1px solid var(--line);border-radius:22px;width:min(510px,calc(100%
 #zen-audio-error:not(:empty){margin-top:5px;color:#9d312d;font-size:14px}
 [data-theme=dark] #zen-audio-error{color:#ffa9a2}
 @media(max-width:850px){.zen-audio-grid{grid-template-columns:1fr}}
+
+.global-audio{position:relative;max-width:100%;margin-inline-start:auto}
+.global-audio summary,.zen-audio summary,.zen-history summary,.audio-library summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:650}
+.global-audio-controls{position:absolute;z-index:5;inset-inline-end:0;top:100%;width:min(310px,calc(100vw - 40px));padding:16px;background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 25px #171e1726;color:var(--ink)}
+.global-audio-controls>label,.zen-audio-settings>label:not(.poop-check){display:block;margin-top:8px}
+.global-audio-controls input[type=range]{margin:0;min-height:44px;background:transparent;border:0;accent-color:var(--green)}
+.audio-library{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:12px 0}
+.audio-library details,.zen-audio-settings{border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.audio-library ul{padding:0;list-style:none;margin:0 0 8px}
+.audio-library li{display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid var(--line);padding:4px 0;font-size:14px}
+.cue-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:0 8px}
+.zen-session,.zen-history{margin-top:16px}
+.zen-session .zen-orb{display:grid;place-items:center;overflow:hidden}
+.zen-session .zen-orb img{object-fit:contain}
+.zen-cue{max-width:60ch;margin:12px 0;min-height:3em}
+#zen-progress{display:block;width:100%;height:13px;margin:9px 0 14px;accent-color:var(--green)}
+.zen-totals{display:flex;flex-wrap:wrap;gap:14px 24px;margin:12px 0}
+.zen-totals dd{font-weight:760;margin:0}
+.zen-history .zen-actions{margin-bottom:10px}
+.audio-error{color:#9d312d;font-size:14px}
+[data-theme=dark] .audio-error{color:#ffa9a2}
+.zen-audio .zen-actions button:disabled,.global-audio button:disabled{opacity:.55}
+@media(max-width:650px){.global-audio{margin-inline-start:0}.global-audio-controls{position:static;width:min(310px,calc(100vw - 40px))}}
+.audio-credits{display:inline-flex;align-items:center;min-height:44px}
