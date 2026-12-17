@@ -1116,7 +1116,11 @@ test('Wisdom opens immediately for new bowel logs, survives reloads, handles mis
       await button('Save entry').click();
       await reward.waitFor();
     }
+    await page.evaluate(() => localStorage.setItem('poopzen.wisdom-decks.v1',JSON.stringify({images:{queue:['91281949']}})));
     await saveBowel('PRIVATE-TEST-JOURNAL-ENTRY');
+    const caesar = require('../wisdom/images.json').find(image => image.id === '91281949');
+    assert.equal(await reward.locator('#wisdom-license').getAttribute('href'),caesar.licenseUrl);
+    assert.equal(await reward.locator('#wisdom-image-credit').getAttribute('href'),caesar.source);
     const original = {
       img:await page.locator('#wisdom-image').getAttribute('src'),
       quote:await page.locator('#wisdom-quote').textContent()
@@ -1129,6 +1133,9 @@ test('Wisdom opens immediately for new bowel logs, survives reloads, handles mis
     assert.equal(download.suggestedFilename(),'poopzen-wisdom.png');
     assert.equal((await readFile(await download.path())).subarray(1,4).toString(),'PNG');
     const text = (await page.evaluate(() => window.sharedCardText)).join(' ');
+    for (const part of [caesar.author,'CC BY 2.0',caesar.source,caesar.licenseUrl,'Resized and converted to WebP.']) {
+      assert.ok(text.replaceAll(' ','').includes(part.replaceAll(' ','')),part);
+    }
     assert.ok(text.includes(original.quote));
     assert.ok(!text.includes('PRIVATE-TEST-JOURNAL-ENTRY'));
     await done.click();

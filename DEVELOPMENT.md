@@ -54,3 +54,11 @@ The 1.1.0 regression suite has five data tests and seven Chromium tests. It chec
 ## Repository data policy
 
 Keep real journal records, browser profiles, exported backups, generated builds, and credentials outside Git. Test inputs can be synthetic literals generated in test code. Keep any generated journal records or exported test files in the test runner’s temporary storage. The production build copies only the app’s static assets into `dist/`.
+
+### Release hold — image rights
+
+The repository includes final Commons tags, not the original classifier. Five public-domain labels conflicted with CC BY tags. The current conservative credits reflect the recorded tags only. Check the original file page, photographer, crop and reuse conditions for each before release. Replace Cleopatra with a verified CC0 or public-domain depiction. Resolve or replace the other ShareAlike items too. The catalog checks validate metadata consistency, not legal clearance. Run this separate release check after source review and removal of pending flags.
+
+```sh
+node --input-type=module -e "import images from './wisdom/images.json' with {type:'json'}; const held = images.filter(i=>i.restrictions.includes('Pending') || i.license.includes('BY-SA')); console.log(held.map(i=>i.source)); if(held.length)process.exitCode=1"
+```
