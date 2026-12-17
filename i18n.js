@@ -1,4 +1,13 @@
 const es = {
+  "Words of Shitdom":"Sabiduría de mierda",
+  "Continue":"Continuar",
+  "Image unavailable.":"Imagen no disponible.",
+  "Share this wisdom":"Compartir esta sabiduría",
+  "Session debrief":"Resumen de la sesión",
+  "Resized and converted to WebP.":"Imagen redimensionada y convertida a WebP.",
+  "The minutes of this meeting are unavailable.":"El acta de esta reunión no está disponible.",
+  "Could not share this image.":"No se pudo compartir esta imagen.",
+
   "Beyond the Throne":"Más allá del trono",
   "Location":"Lugar",
   "Location (optional)":"Lugar (opcional)",

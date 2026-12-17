@@ -206,7 +206,7 @@ export function settings(dark,gutEnabled = true,reminder = null) {
     'PoopZen is for personal tracking and general wellbeing. It cannot diagnose medical conditions.',
     'For persistent or concerning symptoms, contact a healthcare professional. For severe or sudden symptoms, seek urgent medical care.'
   ];
-  return `<div class="page-heading"><h1>${t('Settings')}</h1><p>PoopZen 1.3.0 — ${t('Beyond the Throne')}</p></div>
+  return `<div class="page-heading"><h1>${t('Settings')}</h1><p>PoopZen 1.4.0 — ${t('Words of Shitdom')}</p></div>
   <section class="card settings-card"><div class="section-header"><div><h2>${t('Appearance')}</h2><p>${t('Dim the lights. The toilet has seen enough.')}</p></div></div><button class="secondary" data-action="theme" aria-pressed="${dark}">${t('Dark mode')}</button></section>
   <section class="card settings-card"><h2>${t('Wellbeing preferences')}</h2>
     <label class="poop-check"><input id="gut-enabled" type="checkbox" ${gutEnabled ? 'checked' : ''}> ${t('Gut Health Check alerts')}</label>

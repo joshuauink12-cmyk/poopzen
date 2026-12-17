@@ -22,7 +22,7 @@
 <a href="#zen" data-page="zen"><i data-icon="zen"></i>Zen Corner</a>
 <a href="#settings" data-page="settings"><i data-icon="settings"></i>Settings</a>
 </nav>
-<div class="sidebar-footer"><span>PoopZen v1.3.0</span><small>Beyond the Throne</small></div>
+<div class="sidebar-footer"><span>PoopZen v1.4.0</span><small>Words of Shitdom</small></div>
 </aside>
 <main id="main" tabindex="-1">
 <header class="topbar"><span id="today"></span><label class="language-label"><span>Language</span><select id="language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select></label><button class="primary" data-action="add"><span aria-hidden="true">+</span> Manual log</button><details class="global-audio" id="global-audio"></details></header>
@@ -70,10 +70,29 @@
 <div class="dialog-actions"><button type="button" class="secondary" data-action="close">Cancel</button><button class="primary" type="submit">Start timer</button></div>
 </form>
 </dialog>
-<dialog id="recap-dialog" aria-labelledby="recap-title">
-<div class="dialog-header"><div><p class="eyebrow">POST-POOP DEBRIEF</p><h2 id="recap-title">Mission accomplished.</h2></div><button class="icon-button" type="button" data-action="close" aria-label="Close">×</button></div>
-<p id="recap-copy"></p><p class="medical-note">For persistent or concerning symptoms, contact a healthcare professional. For severe or sudden symptoms, seek urgent medical care.</p>
-<div class="dialog-actions"><button type="button" class="primary" data-action="close">Back to Earth</button></div>
+<dialog id="recap-dialog" aria-labelledby="wisdom-title">
+<div class="wisdom-content">
+<h2 id="wisdom-title">Words of Shitdom</h2>
+<figure class="wisdom-figure">
+<div class="wisdom-picture">
+<img id="wisdom-image" alt="" hidden>
+<p id="wisdom-placeholder" class="hint">Image unavailable.</p>
+</div>
+<figcaption><a id="wisdom-image-credit" target="_blank" rel="noopener noreferrer" hidden></a></figcaption>
+</figure>
+<blockquote class="wisdom-blockquote"><p id="wisdom-quote"></p><footer hidden><a id="wisdom-author" target="_blank" rel="noopener noreferrer"></a></footer></blockquote>
+<details class="wisdom-debrief"><summary>Session debrief</summary>
+<h3 id="recap-title"></h3><p id="recap-copy"></p>
+<p class="medical-note">For persistent or concerning symptoms, contact a healthcare professional. For severe or sudden symptoms, seek urgent medical care.</p>
+</details>
+</div>
+<div class="wisdom-actions">
+<p id="wisdom-status" role="status"></p>
+<div class="dialog-actions">
+<button id="wisdom-share" type="button" class="secondary">Share this wisdom</button>
+<button type="button" class="primary" data-action="close" autofocus>Continue</button>
+</div>
+</div>
 </dialog>
 <dialog id="confirm-dialog" aria-labelledby="confirm-title">
 <form id="confirm-form">
