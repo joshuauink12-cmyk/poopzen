@@ -2,6 +2,9 @@ package com.poopzen.app;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertFalse;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -31,6 +34,18 @@ public class OfflineAppTest {
             Thread.sleep(250);
         } while (System.nanoTime() < deadline);
         assertEquals("true",evaluate(scenario,expression));
+    }
+
+    @Test
+    public void onlyDedicatedWisdomProviderIsAvailableForFileSharing() {
+        var context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext();
+        var manager = context.getPackageManager();
+        String id = context.getPackageName();
+        assertNull(manager.resolveContentProvider(id + ".fileprovider", 0));
+        var provider = manager.resolveContentProvider(id + ".wisdomshare", 0);
+        assertNotNull(provider);
+        assertFalse(provider.exported);
+        assertTrue(provider.grantUriPermissions);
     }
 
     @Test
