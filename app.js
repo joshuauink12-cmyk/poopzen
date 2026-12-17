@@ -33,6 +33,9 @@ let preparedExport;
 let savingAndroidExport = false;
 const native = window.Capacitor;
 const isAndroid = native?.getPlatform?.() === 'android' && typeof native.nativePromise === 'function';
+let reminderEnabled = false;
+let updatingReminder = false;
+let reminderRequest = 0;
 if (isAndroid) document.documentElement.classList.add('native-android');
 let importRevision = 0;
 const entryForm = $('#entry-form');
@@ -134,7 +137,7 @@ function render() {
     journal: () => journal(entries,filters,icon),
     insights: () => insights(entries,range,geographyRange),
     zen: zenView,
-    settings: () => settings(document.documentElement.dataset.theme === 'dark',gutEnabled())
+    settings: () => settings(document.documentElement.dataset.theme === 'dark',gutEnabled(),isAndroid ? reminderEnabled : null)
   };
   const error = storageError ? `<p class="card" role="alert">${t('PoopZen could not read your saved entries. Check whether browser storage is available.')}</p>` : '';
   $('#page').innerHTML = error + views[page]();
@@ -142,7 +145,10 @@ function render() {
     $('#global-audio').innerHTML = globalAudioView();
     $('#global-audio').dataset.lang = document.documentElement.lang;
   }
-  if (page === 'settings') showExport();
+  if (page === 'settings') {
+    showExport();
+    renderReminderPreference();
+  }
   else clearExport();
   syncControls();
   updateClock();
@@ -157,6 +163,43 @@ function completeZen(message) {
 function gutEnabled() {
   try { return localStorage.getItem(gutPreferenceKey) !== 'false'; }
   catch { return false; }
+}
+
+function renderReminderPreference() {
+  const checkbox = $('#inactivity-enabled');
+  if (checkbox) {
+    checkbox.checked = reminderEnabled;
+    checkbox.disabled = updatingReminder;
+  }
+}
+
+async function syncReminder() {
+  if (!isAndroid || updatingReminder) return;
+  const request = ++reminderRequest;
+  try {
+    const {enabled} = await native.nativePromise('InactivityReminder','sync',{language});
+    if (request !== reminderRequest) return;
+    reminderEnabled = Boolean(enabled);
+    renderReminderPreference();
+  } catch { /* Older native shells can still use the journal. */ }
+}
+
+async function setReminder(enabled) {
+  if (!isAndroid || updatingReminder) return;
+  reminderRequest++;
+  updatingReminder = true;
+  renderReminderPreference();
+  try {
+    const response = await native.nativePromise('InactivityReminder','setEnabled',{enabled});
+    reminderEnabled = Boolean(response.enabled);
+    if (enabled && !reminderEnabled) notify(t('Allow notifications in Android settings to enable the reminder.'));
+  } catch {
+    notify(t('Could not update the Android reminder.'));
+  } finally {
+    updatingReminder = false;
+    renderReminderPreference();
+    syncReminder();
+  }
 }
 
 function checkGutAlert(id) {
@@ -557,6 +600,7 @@ if (isAndroid) {
     if (changed) render();
   };
   window.addEventListener('poopzen-native-pause',pauseAudio);
+  window.addEventListener('poopzen-native-resume',syncReminder);
   document.addEventListener('visibilitychange',() => {
     if (document.hidden) pauseAudio();
   });
@@ -644,6 +688,7 @@ const staticAttributes = [...document.querySelectorAll('[aria-label],[placeholde
 function applyLanguage() {
   try { setLanguage(localStorage.getItem(languageKey)); } catch { setLanguage('en'); }
   document.documentElement.lang = language;
+  syncReminder();
   document.title = `PoopZen — ${t('Let that shit go.')}`;
   $('meta[name="description"]').content = t('A private journal for your gut and your mood.');
   $('#language').value = language;
@@ -687,6 +732,8 @@ document.addEventListener('change', event => {
     geographyRange = Number(event.target.value);
     render();
     $('#geography-range').focus();
+  } else if (event.target.id === 'inactivity-enabled') {
+    setReminder(event.target.checked);
   } else if (event.target.id === 'gut-enabled') {
     try { localStorage.setItem(gutPreferenceKey,String(event.target.checked)); }
     catch { event.target.checked = gutEnabled(); notify(t('Could not save your wellbeing preference.')); }

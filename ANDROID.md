@@ -1,6 +1,6 @@
 # PoopZen for Android
 
-The Android project is on the `android-development` branch. It uses Capacitor 8, version name `1.2.0`, version code `1`, and the proposed application ID `com.poopzen.app`. Confirm that ID in Google Play Console before preparing a store release. The project's current minimum is Android 7.0 (API 24), with Android SDK 36 used to compile and target the app. Older phones still need an up-to-date Android System WebView.
+The Android project is on the `android-development` branch. It uses Capacitor 8, version name `1.3.0`, version code `2`, and the proposed application ID `com.poopzen.app`. Confirm that ID in Google Play Console before preparing a store release. The project's current minimum is Android 7.0 (API 24), with Android SDK 36 used to compile and target the app. Older phones still need an up-to-date Android System WebView.
 
 ## Open in Android Studio on Windows
 
@@ -40,3 +40,11 @@ The debug APK is at `android\app\build\outputs\apk\debug\app-debug.apk` relative
 - Play audio and press Home. Audio pauses when PoopZen leaves the foreground. Return and resume from the on-screen controls. Test dark mode, Spanish, rotation, Bluetooth, and audio interruptions on a physical device.
 
 The app stays free and contains no ads, trackers, subscriptions, or accounts. Android storage is local to this installation. To move records from the Vercel version, export JSON from the browser and import it into Android. App data clearing and uninstalling can remove local records, so keep a backup you control. No Play Store publication is part of this branch.
+
+## Local inactivity reminder
+
+Enable the 24-hour inactivity reminder in PoopZen Settings. On Android 13 and later, Android asks for permission. If the prompt is denied or notifications are blocked, the reminder setting stays off. Use Android’s app notification settings to grant access, then enable the reminder in PoopZen.
+
+When PoopZen leaves the screen, Android schedules a single local job with a 24-hour minimum delay. Opening PoopZen cancels the job and clears its notification. The reminder needs no network. Android may deliver it later during battery saving or Doze. Rebooting or force-stopping the app can cancel the job. Opening and leaving PoopZen again starts a fresh inactivity period.
+
+Run the connected tests on a clean emulator or test phone. The reminder test checks the opt-in, permission handling, 24-hour scheduling, Spanish notification text, and cancellation. For a real-device check, deny the permission and confirm the setting remains off. Allow it, leave the app, and verify that one notification arrives after at least 24 hours and opens PoopZen when tapped. Return before the delay on a second run to confirm that the old reminder is canceled. Confirm version code 2 is higher than any code already uploaded to Play Console before publishing.

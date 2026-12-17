@@ -1139,3 +1139,47 @@ test('manual and timed locations survive edits and backups, and geography respec
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
   },{viewport:{width:390,height:844},hasTouch:true,isMobile:true});
 });
+
+test('Android reminder is opt-in and reflects permission, language, resume and opt-out through the native bridge', async () => {
+  await scenario(async ({page,nav}) => {
+    await page.addInitScript(() => {
+      window.allowedNotifications = false;
+      window.reminderEnabled = false;
+      window.reminderLanguage = '';
+      window.Capacitor = {
+        getPlatform: () => 'android',
+        nativePromise: async (plugin,method,data) => {
+          if (plugin !== 'InactivityReminder') return {};
+          if (method === 'sync') window.reminderLanguage = data.language;
+          if (method === 'setEnabled') window.reminderEnabled = data.enabled && window.allowedNotifications;
+          return {enabled:window.reminderEnabled && window.allowedNotifications};
+        }
+      };
+    });
+    await page.reload();
+    await nav('Settings').click();
+    const reminder = page.locator('#inactivity-enabled');
+    assert.equal(await reminder.isChecked(),false);
+    await reminder.click();
+    await page.getByText('Allow notifications in Android settings to enable the reminder.').waitFor();
+    assert.equal(await reminder.isChecked(),false);
+    await page.evaluate(() => { window.allowedNotifications = true; });
+    await reminder.click();
+    await page.waitForFunction(() => document.querySelector('#inactivity-enabled').checked);
+    await page.locator('#language').selectOption('es');
+    await page.getByLabel('Recordatorio tras 24 horas de inactividad').waitFor();
+    await page.waitForFunction(() => window.reminderLanguage === 'es');
+    await page.evaluate(() => {
+      window.allowedNotifications = false;
+      window.dispatchEvent(new Event('poopzen-native-resume'));
+    });
+    await page.waitForFunction(() => !document.querySelector('#inactivity-enabled').checked);
+    await page.evaluate(() => {
+      window.allowedNotifications = true;
+      window.dispatchEvent(new Event('poopzen-native-resume'));
+    });
+    await page.waitForFunction(() => document.querySelector('#inactivity-enabled').checked);
+    await reminder.click();
+    await page.waitForFunction(() => !window.reminderEnabled && !document.querySelector('#inactivity-enabled').disabled);
+  },{viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+});
