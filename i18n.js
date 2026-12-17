@@ -1,4 +1,5 @@
 const es = {
+  "This entry changed elsewhere. Reopen it before making changes.":"El registro ha cambiado. Vuelve a abrirlo antes de modificarlo.",
   "Words of Shitdom":"Sabiduría de mierda",
   "Continue":"Continuar",
   "Image unavailable.":"Imagen no disponible.",

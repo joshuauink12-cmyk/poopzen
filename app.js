@@ -89,6 +89,15 @@ function updateSession(change) {
   session = next;
 }
 
+// Compare normalized fields because freshly saved records and reloaded records
+// can have different property order and optional fields.
+function requireUnchanged(saved,original) {
+  const latest = saved.find(item => item.id === original.id);
+  if (!latest || JSON.stringify(latest) !== JSON.stringify(validateEntries([original])[0])) {
+    throw new Error('stale-entry');
+  }
+}
+
 function persist(change) {
   const next = change(readEntries()).sort((a,b) => new Date(b.date) - new Date(a.date));
   localStorage.setItem(key, JSON.stringify(next));
@@ -278,7 +287,8 @@ entryForm.addEventListener('submit', event => {
       ...(recordedLocation ? {location:recordedLocation} : {}),...(locationText ? {locationText} : {})};
     persist(saved => {
       const previous = saved.find(item => item.id === id);
-      if ((edit && !previous) || (finish && previous)) throw new Error('Entry changed');
+      if (edit) requireUnchanged(saved,activeEdit);
+      if (finish && previous) throw new Error('Entry changed');
       return [...saved.filter(item => item.id !== id), {...entry,timed:Boolean(active || previous?.timed)}];
     });
     if (active) {
@@ -298,8 +308,8 @@ entryForm.addEventListener('submit', event => {
       $('#main').focus();
       notify(t(edit ? 'Entry updated.' : 'Entry saved.'));
     }
-  }).catch(() => {
-    error.textContent = t('Could not save this entry. Check browser storage or reopen the journal.');
+  }).catch(reason => {
+    error.textContent = reason.message === 'stale-entry' ? t('This entry changed elsewhere. Reopen it before making changes.') : t('Could not save this entry. Check browser storage or reopen the journal.');
   }).finally(() => { submit.disabled = false; });
 });
 
@@ -397,9 +407,10 @@ function importBackup({journal:incoming,meditations},replace) {
 $('#confirm-form').addEventListener('submit', event => {
   event.preventDefault();
   const kind = event.currentTarget.dataset.kind;
-  const id = pendingDelete;
+  const target = pendingDelete;
+  const id = kind === 'delete' ? target.id : target;
   withWrite(() => {
-    if (!confirmDialog.open) return;
+    if (!confirmDialog.open || pendingDelete !== target || $('#confirm-form').dataset.kind !== kind) return;
     let message;
     if (kind === 'replace') {
       message = importBackup(pendingImport,true);
@@ -418,14 +429,21 @@ $('#confirm-form').addEventListener('submit', event => {
       reload();
       message = t('Journal cleared.');
     } else {
-      persist(saved => saved.filter(entry => entry.id !== id));
+      persist(saved => {
+        requireUnchanged(saved,target);
+        return saved.filter(entry => entry.id !== id);
+      });
       message = t('Entry deleted.');
     }
     confirmDialog.close();
     render();
     $('#main').focus();
     notify(message);
-  }).catch(() => {
+  }).catch(reason => {
+    if (reason.message === 'stale-entry') {
+      $('#confirm-error').textContent = t('This entry changed elsewhere. Reopen it before making changes.');
+      return;
+    }
     $('#confirm-error').textContent = t(kind === 'replace' ? 'Could not import the backup. Check browser storage.' :
       'Could not delete the entries. Check browser storage.');
   });
@@ -543,7 +561,7 @@ document.addEventListener('click', event => {
     case 'discard': if (session) openConfirmation('discard',session.id); break;
     case 'theme': toggleTheme(); break;
     case 'edit': if (entry) openEntry(entry); break;
-    case 'delete': if (entry) openConfirmation('delete',entry.id); break;
+    case 'delete': if (entry) openConfirmation('delete',entry); break;
     case 'clear': openConfirmation('clear'); break;
     case 'clear-meditations': openConfirmation('clear-meditations'); break;
     case 'close': button.closest('dialog').close(); break;
@@ -661,11 +679,21 @@ window.addEventListener('hashchange', () => {
   $('#main').focus();
   window.scrollTo(0,0);
 });
+let languagePending = false;
+document.addEventListener('close', () => {
+  if (languagePending && !document.querySelector('dialog[open]')) {
+    languagePending = false;
+    applyLanguage();
+    render();
+  }
+},true);
+
 window.addEventListener('storage', event => {
   if (![key,sessionKey,themeKey,languageKey,gutPreferenceKey,null].includes(event.key)) return;
   if (event.key === languageKey || event.key === null) {
-    document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
-    applyLanguage();
+    // Rebuilding translated radio groups would erase an in-progress form.
+    languagePending = Boolean(document.querySelector('dialog[open]'));
+    if (!languagePending) applyLanguage();
   }
   applyTheme();
   reload();

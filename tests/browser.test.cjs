@@ -1214,3 +1214,24 @@ test('a failed wisdom catalog load leaves the journal, fallback reward and Conti
     assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).length,key),1);
   });
 });
+
+test('stale edits and delete confirmations cannot overwrite a newer journal record',async () => {
+  await scenario(async ({page,button,nav,form}) => {
+    const write = notes => page.evaluate(({key,item}) => localStorage.setItem(key,JSON.stringify([item])),
+      {key,item:synthetic(new Date(),'shared',{notes})});
+    await write('original');
+    await page.reload();
+    await nav('Journal').click();
+    await button('Edit entry').click();
+    await form.getByLabel('Notes').fill('mine');
+    await write('newer');
+    await button('Save entry').click();
+    await form.getByText(/changed elsewhere/).waitFor();
+    assert.equal(await form.getByLabel('Notes').inputValue(),'mine');
+    await form.getByText('Cancel').click();
+    await button('Delete entry').click();
+    await page.locator('#confirm-submit').click();
+    await page.locator('#confirm-error').getByText(/changed elsewhere/).waitFor();
+    assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key))[0].notes,key),'newer');
+  });
+});
