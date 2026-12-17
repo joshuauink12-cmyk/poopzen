@@ -2,7 +2,7 @@
 
 **Let that shit go.** A bilingual bowel movement and mood tracker with a meditating poop mascot.
 
-**Version 1.2.0 — The Enlightened Drop**
+**Version 1.3.0 — Beyond the Throne**
 
 ## Features
 
@@ -79,6 +79,7 @@ After the repository changes are approved and pushed, import the repository in V
 
 ## Version history
 
+- **1.3.0 — Beyond the Throne** adds optional manual and timed locations, Poop Geography, Gut Health Check alerts, and an Android-only inactivity reminder.
 - **1.2.0 — The Enlightened Drop** adds continuous optional background audio, 12 soundscapes, sound effects, guided meditations, and separate meditation history.
 - **1.1.0 — The Second Drop** adds bilingual UI, a visual Bristol scale, draft recovery, expanded insights, Zen Corner, and backup import.
 - **1.0.0 — The First Drop** introduces the journal, timers, moods, relief, and duration tracking.

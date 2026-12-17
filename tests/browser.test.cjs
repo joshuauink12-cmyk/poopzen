@@ -1026,3 +1026,71 @@ test('switching practices during a pending load discards stale audio and Resume 
     await page.waitForFunction(() => window.musicMeter() > .0005);
   });
 });
+
+test('manual and timed locations survive edits and backups, and geography respects locale and filters', async () => {
+  await scenario(async ({page,button,nav,form}) => {
+    await page.evaluate(({key,entry}) => localStorage.setItem(key,JSON.stringify([entry])),
+      {key,entry:synthetic(new Date(Date.now()-6*3600000),'legacy')});
+    await page.reload();
+    await page.locator('header').getByRole('button',{name:'Manual log',exact:true}).click();
+    const location = form.getByLabel('Location (optional)');
+    assert.equal(await location.inputValue(),'');
+    await location.selectOption('home');
+    await form.getByRole('radio',{name:'Unable to identify',exact:true}).check();
+    await button('Save entry').click();
+    await button('Back to Earth').click();
+    await button('Start a poop').click();
+    await page.locator('#start-form').getByRole('radio',{name:'Good',exact:true}).check();
+    await button('Start timer').click();
+    await button('Finish poop').click();
+    await location.selectOption('other');
+    await form.getByLabel('Custom location').fill('<Pier>');
+    await radio(form,'Mood after','Good').check();
+    await form.getByRole('radio',{name:'Unable to identify',exact:true}).check();
+    await page.waitForFunction(activeKey => JSON.parse(localStorage.getItem(activeKey)).draft?.locationText === '<Pier>',activeKey);
+    await page.reload();
+    await button('Save check-in').click();
+    await form.getByLabel('Custom location').waitFor();
+    assert.equal(await form.getByLabel('Custom location').inputValue(),'<Pier>');
+    await button('Save entry').click();
+    const alert = page.getByRole('dialog',{name:'Gut Health Check'});
+    await alert.getByText(/You've logged 3 or more bowel movements/).waitFor();
+    await button('Got it').click();
+    await button('Back to Earth').click();
+
+    await nav('Journal').click();
+    const timed = page.getByRole('listitem').filter({hasText:'<Pier>'});
+    await timed.getByRole('button',{name:'Edit entry'}).click();
+    await form.getByLabel('Custom location').fill('Pier 9');
+    await button('Save entry').click();
+    await page.getByText(/Location: Pier 9/).waitFor();
+    await nav('Insights').click();
+    const geo = page.getByRole('region',{name:'Poop Geography'});
+    await geo.getByText('Records without a location: 1').waitFor();
+    await geo.getByText('Distinct locations: 2').waitFor();
+    assert.equal(await geo.getByText('1 · 50%',{exact:true}).count(),2);
+    await geo.getByLabel('Location history period').selectOption('0');
+    await nav('Settings').click();
+    assert.equal(await page.locator('#inactivity-enabled').count(),0);
+    await page.getByLabel('Gut Health Check alerts').uncheck();
+    await page.reload();
+    assert.equal(await page.getByLabel('Gut Health Check alerts').isChecked(),false);
+    for (const [format,expected] of [['JSON',/"locationText":\s*"Pier 9"/],['CSV',/"Pier 9"/]]) {
+      const [file] = await Promise.all([page.waitForEvent('download'),button('Export '+format).click()]);
+      const contents = await readFile(await file.path(),'utf8');
+      assert.match(contents,expected);
+      if (format === 'JSON') {
+        await button('Import JSON backup').click();
+        await page.getByLabel('Backup file').setInputFiles({name:'locations.json',mimeType:'application/json',buffer:Buffer.from(contents)});
+        await button('Import backup').click();
+        await page.getByText('Entries imported: 0. Duplicates skipped: 3.').waitFor();
+      }
+    }
+    await button('Dark mode').click();
+    await page.locator('#language').selectOption('es');
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+    await page.locator('nav [data-page="insights"]').click();
+    await page.getByRole('heading',{name:'Geografía de tus idas al baño'}).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
+  },{viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+});

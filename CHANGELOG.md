@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 — Beyond the Throne
+
+- Added optional bowel movement locations, editable custom labels, backup coverage, and Poop Geography statistics.
+- Added a configurable local Gut Health Check for three bowel movements within 18 hours, limited to once per 24 hours.
+- Added an opt-in Android inactivity reminder with local scheduling and English and Spanish notifications.
+
 ## 1.2.0 — The Enlightened Drop
 
 - Gives each quick practice a recommended default soundtrack and lets a meditation retry failed audio on Resume. Restart keeps the original background playback state.

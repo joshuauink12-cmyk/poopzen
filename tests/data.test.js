@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {csv, csvColumns, dayStart, decodeDuration, localDay, mergeEntries, metrics, readBackup} from '../data.js';
+import {gutAlert, geography, validateEntries, csv, csvColumns, dayStart, decodeDuration, localDay, mergeEntries, metrics, readBackup} from '../data.js';
 
 test('duration fields preserve exact seconds, distinguish missing from zero and reject invalid values', () => {
   assert.equal(decodeDuration('0','50'),50);
@@ -63,4 +63,41 @@ test('CSV preserves quoting and neutralizes spreadsheet formulas', () => {
   const output = csv(samples.map(notes => ({...base,notes})),csvColumns);
   for (const dangerous of samples.slice(0,-1)) assert.ok(output.includes(`"'${dangerous}"`));
   assert.ok(output.includes('"text ""quoted"""'));
+});
+
+test('gut check counts unique bowel entries in a rolling 18-hour window and enforces a 24-hour cooldown', () => {
+  const hour = 3600000;
+  const now = Date.parse('2026-06-01T10:00:00Z');
+  const log = (id,age,poop = true) => ({id,poop,date:new Date(now-age*hour).toISOString()});
+  const entries = [log('manual',18),{...log('timer',1),timed:true},log('new',0)];
+  assert.deepEqual(gutAlert(entries,now,null,'new'),{at:now,ids:['manual','timer','new'],show:true});
+  assert.equal(gutAlert([log('too-old',18.001),log('mood',1,false),entries[2],entries[2]],now,null,'new'),null);
+  const recent = [log('new',1),log('next',2),log('latest',0)];
+  assert.equal(gutAlert(recent,now,{at:now-25*hour,ids:['new']},'latest').show,false);
+  assert.equal(gutAlert(recent,now,{at:now-24*hour+1,ids:['previous']},'latest'),null);
+  assert.equal(gutAlert(recent,now,{at:now-24*hour,ids:['previous']},'latest').show,true);
+  assert.equal(gutAlert(recent,now,null,'future'),null);
+});
+
+test('legacy backups remain valid and optional location data survives normalization and CSV escaping', () => {
+  const base = {id:'legacy',date:'2026-01-03T11:00:00Z',poop:true,type:4,notes:''};
+  const items = validateEntries([base,{...base,id:'custom',location:'other',locationText:' =SUM(2+2) '},
+    {...base,id:'home',location:'home'}]);
+  assert.equal(Object.hasOwn(items[0],'location'),false);
+  assert.equal(items[1].locationText,'=SUM(2+2)');
+  assert.equal(readBackup(JSON.stringify({version:3,entries:items}))[2].location,'home');
+  assert.match(csv(items,csvColumns),/"'=SUM\(2\+2\)"/);
+  assert.throws(() => validateEntries([{...base,location:'gps'}]));
+});
+
+test('geography groups custom labels and counts unlocated bowel entries without including moods or future dates', () => {
+  const now = new Date(2026,5,20,13);
+  const log = (offset,location,locationText,poop = true) =>
+    ({poop,date:new Date(2026,5,20+offset,12).toISOString(),location,locationText});
+  const entries = [log(0,'home'),log(-6,'home'),log(0,undefined),log(0,'gym',undefined,false),
+    log(-8,'other','Cabin'),log(-9,'other','cabin'),log(-39,'work'),log(1,'outdoors')];
+  assert.deepEqual(geography(entries,7,now).rows.map(row => row.count),[2]);
+  assert.deepEqual(geography(entries,30,now).rows.map(row => row.count),[2,2]);
+  assert.equal(geography(entries,0,now).rows.length,3);
+  assert.equal(geography(entries,0,now).unlocated,1);
 });

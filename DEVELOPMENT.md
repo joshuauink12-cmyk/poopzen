@@ -1,6 +1,6 @@
 # PoopZen development handoff
 
-The development branch contains the PoopZen 1.2.0 source and static build configuration. The production deployment is pending approval.
+The development branch contains the PoopZen 1.3.0 source and static build configuration. The 1.3.0 production deployment is pending approval.
 
 ## Completed features
 
@@ -9,6 +9,10 @@ The development branch contains the PoopZen 1.2.0 source and static build config
 - Daily overview, time-range Insights, journal search and filters, local wellbeing suggestions, and guided breathing, relaxation, and mindfulness.
 - JSON and CSV exports, version 1–3 JSON import with merge and confirmed replacement, duplicate ID detection, and confirmed deletion.
 - Local browser storage, privacy information, and a static Vercel build with no production dependencies.
+
+## 1.3.0 — Beyond the Throne
+
+The web branch adds optional location fields to legacy-compatible journal records and versioned JSON backups. Poop Geography counts only dated bowel movements and uses records with a location as its percentage denominator. The optional Gut Health Check evaluates new manual and timed logs with a rolling 18-hour window and locally stores its cooldown state. The Android branch adds the opt-in native reminder. See ANDROID.md on that branch for device testing and scheduling limits.
 
 ## 1.2.0 — The Enlightened Drop
 

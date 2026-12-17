@@ -154,3 +154,7 @@ dialog{border:1px solid var(--line);border-radius:22px;width:min(510px,calc(100%
 .public-doc .card{overflow-wrap:anywhere}
 .credits-list dt{font-weight:750;margin-top:16px}
 .credits-list dd{margin-inline-start:0}
+
+#geography-title + label{display:block;margin-bottom:6px}
+[aria-labelledby="geography-title"] .breakdown span{overflow-wrap:anywhere;min-width:0}
+[aria-labelledby="geography-title"] .breakdown strong{white-space:nowrap}

@@ -1,3 +1,5 @@
+import {locations, locationLabel} from './locations.js';
+
 export const isPoop = entry => entry.poop ?? (entry.type != null);
 export const moodChange = entry => entry.before == null || entry.mood == null ? null : entry.mood - entry.before;
 export function metrics(items) {
@@ -44,6 +46,8 @@ export function validateEntries(items) {
   return items.map(entry => {
     if (!entry || typeof entry.id !== 'string' || !entry.id.trim() || entry.id.length > 200 ||
         !validTimestamp(entry.date) ||
+        (entry.location != null && !locations.some(([id]) => id === entry.location)) ||
+        (entry.locationText != null && (typeof entry.locationText !== 'string' || entry.locationText.length > 100)) ||
         typeof entry.notes !== 'string' || entry.notes.length > 1000 ||
         (entry.type != null && ![0,1,2,3,4,5,6,7].includes(entry.type)) ||
         [entry.mood, entry.before].some(value => value != null && ![0,1,2,3,4].includes(value)) ||
@@ -52,9 +56,10 @@ export function validateEntries(items) {
         ['poop','timed'].some(field => entry[field] !== undefined && typeof entry[field] !== 'boolean')) {
       throw new Error('backup');
     }
-    const {id,date,notes,type,before,mood,relief,duration,poop,timed} = entry;
+    const {id,date,notes,type,before,mood,relief,duration,poop,timed,location,locationText} = entry;
     return {id,date:new Date(date).toISOString(),notes,type:type ?? null,before:before ?? null,mood:mood ?? null,
-      relief:relief ?? null,duration:duration ?? null,poop:poop ?? isPoop(entry),timed:timed ?? false};
+      relief:relief ?? null,duration:duration ?? null,poop:poop ?? isPoop(entry),timed:timed ?? false,
+      ...((poop ?? isPoop(entry)) && location ? {location,...(location === 'other' && locationText?.trim() ? {locationText:locationText.trim()} : {})} : {})};
   });
 }
 
@@ -83,16 +88,50 @@ function csvCell(value) {
 
 export const csvColumns = ['Date and time','Bowel movements','Bristol stool type','Duration (seconds)',
   'Mood before (1–5)','Mood after (1–5)','Relief','Notes','Record type','Meditation',
-  'Meditation mood before','Meditation mood after'];
+  'Meditation mood before','Meditation mood after','Location'];
 
-export function csv(items, headers, meditations = []) {
+export function csv(items, headers, meditations = [],translate = value => value) {
   const rows = items.map(entry => [
     entry.date,isPoop(entry),entry.type,entry.duration,
     entry.before == null ? null : entry.before+1,entry.mood == null ? null : entry.mood+1,
-    entry.relief,entry.notes,isPoop(entry) ? 'bowel_movement' : 'mood','','',''
+    entry.relief,entry.notes,isPoop(entry) ? 'bowel_movement' : 'mood','','','',locationLabel(entry,translate)
   ]);
   const sessions = meditations.map(entry => [
-    entry.date,'','',entry.seconds,'','','','','meditation',entry.practice,entry.before,entry.after
+    entry.date,'','',entry.seconds,'','','','','meditation',entry.practice,entry.before,entry.after,''
   ]);
   return [headers,...rows,...sessions].map(row => row.map(csvCell).join(',')).join('\r\n');
+}
+
+export function gutAlert(entries, now, prior, newId) {
+  const hour = 3600000;
+  const ids = [...new Set(entries.filter(entry => {
+    const age = now - Date.parse(entry.date);
+    return isPoop(entry) && age >= 0 && age <= 18 * hour;
+  }).map(entry => entry.id))];
+  if (ids.length < 3 || !ids.includes(newId)) return null;
+  if (Array.isArray(prior?.ids) && ids.some(id => prior.ids.includes(id))) {
+    // Bridge consecutive overlapping windows without keeping an unbounded history.
+    return {at:prior.at,ids,show:false};
+  }
+  if (now - (prior?.at ?? -Infinity) < 24 * hour) return null;
+  return {at:now,ids,show:true};
+}
+
+export function geography(entries,range,now = new Date()) {
+  const counts = new Map();
+  let unlocated = 0;
+  const start = range ? dayStart(now,1-range) : -Infinity;
+  for (const entry of entries) {
+    const date = new Date(entry.date);
+    if (!isPoop(entry) || date < start || date > now) continue;
+    if (!entry.location) {
+      unlocated++;
+      continue;
+    }
+    const key = entry.location + ':' + (entry.locationText ?? '').toLowerCase();
+    const row = counts.get(key) ?? {entry,count:0};
+    row.count++;
+    counts.set(key,row);
+  }
+  return {rows:[...counts.values()].sort((a,b) => b.count-a.count),unlocated};
 }
