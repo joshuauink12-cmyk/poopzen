@@ -1,4 +1,4 @@
-import {openWisdom} from './wisdom.js';
+import {openWisdom, prepareWisdom} from './wisdom.js';
 import {t, language, setLanguage} from './i18n.js';
 import {isPoop, localDay, decodeDuration, validateEntries, readBackup, mergeEntries, csv, csvColumns, gutAlert} from './data.js';
 import {locations} from './locations.js';
@@ -94,6 +94,15 @@ function updateSession(change) {
   if (next) localStorage.setItem(sessionKey, JSON.stringify(next));
   else localStorage.removeItem(sessionKey);
   session = next;
+}
+
+// Compare normalized fields because freshly saved records and reloaded records
+// can have different property order and optional fields.
+function requireUnchanged(saved,original) {
+  const latest = saved.find(item => item.id === original.id);
+  if (!latest || JSON.stringify(latest) !== JSON.stringify(validateEntries([original])[0])) {
+    throw new Error('stale-entry');
+  }
 }
 
 function persist(change) {
@@ -217,6 +226,8 @@ function checkGutAlert(id) {
 
 function setBowelFields() {
   const enabled = entryForm.elements.poop.checked;
+  $('#bristol-field').hidden = !enabled;
+  $('#bristol-field').disabled = !enabled;
   $('#bowel-fields').hidden = !enabled;
   $('#bowel-fields').querySelectorAll('input,select').forEach(field => { field.disabled = !enabled; });
   const custom = enabled && entryForm.elements.location.value === 'other';
@@ -225,6 +236,7 @@ function setBowelFields() {
 }
 
 function openEntry(entry, active) {
+  if (!entry) prepareWisdom();
   entryForm.reset();
   editorRevision++;
   editingId = entry?.id ?? null;
@@ -250,6 +262,7 @@ function openEntry(entry, active) {
   fields.notes.value = draft.notes ?? entry?.notes ?? '';
   setBowelFields();
   entryDialog.showModal();
+  entryDialog.scrollTop = 0;
 }
 
 entryForm.addEventListener('input', () => {
@@ -281,12 +294,15 @@ entryForm.addEventListener('submit', event => {
     duration = poop ? decodeDuration(form.get('minutes'),form.get('seconds')) : null;
   } catch {
     error.textContent = t('Enter whole minutes and 0–59 seconds.');
+    const {minutes,seconds} = entryForm.elements;
+    (seconds.validity.badInput || !/^\d*$/.test(seconds.value) || Number(seconds.value)>59 ? seconds : minutes).focus();
     return;
   }
   const date = new Date(form.get('date'));
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(form.get('date')) ||
       !Number.isFinite(date.getTime()) || localDateTime(date) !== form.get('date')) {
     error.textContent = t('Choose a valid date and time.');
+    entryForm.elements.date.focus();
     return;
   }
   if (finishingId && mood === null) {
@@ -301,6 +317,7 @@ entryForm.addEventListener('submit', event => {
   }
   if (!poop && before === null && mood === null) {
     error.textContent = t('Choose a mood for this check-in.');
+    $('#before-options input').focus();
     return;
   }
   const finish = finishingId;
@@ -325,7 +342,8 @@ entryForm.addEventListener('submit', event => {
       ...(recordedLocation ? {location:recordedLocation} : {}),...(locationText ? {locationText} : {})};
     persist(saved => {
       const previous = saved.find(item => item.id === id);
-      if ((edit && !previous) || (finish && previous)) throw new Error('Entry changed');
+      if (edit) requireUnchanged(saved,activeEdit);
+      if (finish && previous) throw new Error('Entry changed');
       return [...saved.filter(item => item.id !== id), {...entry,timed:Boolean(active || previous?.timed)}];
     });
     if (active) {
@@ -345,8 +363,8 @@ entryForm.addEventListener('submit', event => {
       $('#main').focus();
       notify(t(edit ? 'Entry updated.' : 'Entry saved.'));
     }
-  }).catch(() => {
-    error.textContent = t('Could not save this entry. Check browser storage or reopen the journal.');
+  }).catch(reason => {
+    error.textContent = reason.message === 'stale-entry' ? t('This entry changed elsewhere. Reopen it before making changes.') : t('Could not save this entry. Check browser storage or reopen the journal.');
   }).finally(() => { submit.disabled = false; });
 });
 
@@ -449,9 +467,10 @@ function importBackup({journal:incoming,meditations},replace) {
 $('#confirm-form').addEventListener('submit', event => {
   event.preventDefault();
   const kind = event.currentTarget.dataset.kind;
-  const id = pendingDelete;
+  const target = pendingDelete;
+  const id = kind === 'delete' ? target.id : target;
   withWrite(() => {
-    if (!confirmDialog.open) return;
+    if (!confirmDialog.open || pendingDelete !== target || $('#confirm-form').dataset.kind !== kind) return;
     let message;
     if (kind === 'replace') {
       message = importBackup(pendingImport,true);
@@ -470,14 +489,21 @@ $('#confirm-form').addEventListener('submit', event => {
       reload();
       message = t('Journal cleared.');
     } else {
-      persist(saved => saved.filter(entry => entry.id !== id));
+      persist(saved => {
+        requireUnchanged(saved,target);
+        return saved.filter(entry => entry.id !== id);
+      });
       message = t('Entry deleted.');
     }
     confirmDialog.close();
     render();
     $('#main').focus();
     notify(message);
-  }).catch(() => {
+  }).catch(reason => {
+    if (reason.message === 'stale-entry') {
+      $('#confirm-error').textContent = t('This entry changed elsewhere. Reopen it before making changes.');
+      return;
+    }
     $('#confirm-error').textContent = t(kind === 'replace' ? 'Could not import the backup. Check browser storage.' :
       'Could not delete the entries. Check browser storage.');
   });
@@ -635,7 +661,7 @@ document.addEventListener('click', event => {
     case 'discard': if (session) openConfirmation('discard',session.id); break;
     case 'theme': toggleTheme(); break;
     case 'edit': if (entry) openEntry(entry); break;
-    case 'delete': if (entry) openConfirmation('delete',entry.id); break;
+    case 'delete': if (entry) openConfirmation('delete',entry); break;
     case 'clear': openConfirmation('clear'); break;
     case 'clear-meditations': openConfirmation('clear-meditations'); break;
     case 'close': button.closest('dialog').close(); break;
@@ -756,11 +782,21 @@ window.addEventListener('hashchange', () => {
   $('#main').focus();
   window.scrollTo(0,0);
 });
+let languagePending = false;
+document.addEventListener('close', () => {
+  if (languagePending && !document.querySelector('dialog[open]')) {
+    languagePending = false;
+    applyLanguage();
+    render();
+  }
+},true);
+
 window.addEventListener('storage', event => {
   if (![key,sessionKey,themeKey,languageKey,gutPreferenceKey,null].includes(event.key)) return;
   if (event.key === languageKey || event.key === null) {
-    document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
-    applyLanguage();
+    // Rebuilding translated radio groups would erase an in-progress form.
+    languagePending = Boolean(document.querySelector('dialog[open]'));
+    if (!languagePending) applyLanguage();
   }
   applyTheme();
   reload();

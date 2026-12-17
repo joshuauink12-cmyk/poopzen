@@ -164,7 +164,7 @@ function geographyView(entries,range) {
     <h2 id="geography-title">${t('Poop Geography')}</h2>
     <label for="geography-range">${t('Location history period')}</label>
     <select id="geography-range">${ranges.filter(([days]) => [7,30,0].includes(days)).map(([days,name]) => selectOption(days,t(name),range)).join('')}</select>
-    <p class="hint">${t('Records without a location')}: ${countFormat(unlocated)}</p>
+    <p class="hint">${t('Records with a location')}: ${countFormat(total)} · ${t('Records without a location')}: ${countFormat(unlocated)}</p>
     ${rows.length ? `<p>${t('Favorite Throne')}: <strong>${label(rows[0])}</strong></p>
       <p>${t('Distinct locations')}: ${countFormat(rows.length)}</p>
       <ul class="breakdown">${rows.map(row => `<li><span>${label(row)}</span><strong>${countFormat(row.count)} · ${percent(row.count/total)}</strong></li>`).join('')}</ul>` :

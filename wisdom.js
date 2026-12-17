@@ -13,9 +13,13 @@ let memory;
 let persistenceUnavailable = false;
 let current;
 let catalog;
-const catalogReady = import('./wisdom-data.js').then(data => {
-  if (Array.isArray(data.images) && Array.isArray(data.quotes)) catalog = data;
-}).catch(() => { /* A missing catalog must not keep the journal from loading. */ });
+let catalogReady;
+export function prepareWisdom() {
+  // Start loading during registration, leaving unrelated routes catalog-free.
+  return catalogReady ??= import('./wisdom-data.js').then(data => {
+    if (Array.isArray(data.images) && Array.isArray(data.quotes)) catalog = data;
+  }).catch(() => { /* A missing catalog must not keep the journal from loading. */ });
+}
 
 function nextWisdom() {
   if (!catalog) return {image:null,quote:null};
@@ -47,7 +51,7 @@ picture.addEventListener('error', unavailableImage);
 
 function renderWisdom({image,quote}) {
   const src = image ? `wisdom/images/${image.id}.webp` : '';
-  const credit = image ? [image.title,image.author,image.license].join(' · ') : '';
+  const credit = image ? [image.title,image.author].join(' · ') : '';
   const text = quote?.[language] ?? t('The minutes of this meeting are unavailable.');
   current = {
     src,
@@ -62,6 +66,12 @@ function renderWisdom({image,quote}) {
   if (quote?.source) quoteAuthor.href = quote.source;
   else quoteAuthor.removeAttribute('href');
   quoteAuthor.textContent = current.author;
+  const license = dialog.querySelector('#wisdom-license');
+  license.hidden = !image;
+  license.textContent = image?.license ?? '';
+  if (image) license.href = image.licenseUrl;
+  else license.removeAttribute('href');
+  dialog.querySelector('#wisdom-changes').textContent = image ? t('Resized and converted to WebP.') : '';
   imageCredit.textContent = credit;
   imageCredit.hidden = !image;
   if (image) imageCredit.href = image.source;
@@ -78,9 +88,10 @@ export function openWisdom() {
   renderWisdom(nextWisdom());
   dialog.querySelector('details').open = false;
   dialog.showModal();
+  dialog.querySelector('.wisdom-content').scrollTop = 0;
   if (!catalog) {
     const fallback = current;
-    catalogReady.then(() => {
+    prepareWisdom().then(() => {
       if (catalog && dialog.open && current === fallback) renderWisdom(nextWisdom());
     });
   }
@@ -113,7 +124,7 @@ function cardCanvas(card,image) {
   const bodyWidth = 904;
   const left = 88;
   const quoteFont = '48px Georgia, serif';
-  const creditFont = '23px system-ui, sans-serif';
+  const creditFont = '26px system-ui, sans-serif';
   context.font = quoteFont;
   const quote = wrapText(context, `“${card.text}”`,bodyWidth);
   context.font = creditFont;

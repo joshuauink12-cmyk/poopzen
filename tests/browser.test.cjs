@@ -1205,7 +1205,11 @@ test('Wisdom opens immediately for new bowel logs, survives reloads, handles mis
       await button('Save entry').click();
       await reward.waitFor();
     }
+    await page.evaluate(() => localStorage.setItem('poopzen.wisdom-decks.v1',JSON.stringify({images:{queue:['91281949']}})));
     await saveBowel('PRIVATE-TEST-JOURNAL-ENTRY');
+    const caesar = require('../wisdom/images.json').find(image => image.id === '91281949');
+    assert.equal(await reward.locator('#wisdom-license').getAttribute('href'),caesar.licenseUrl);
+    assert.equal(await reward.locator('#wisdom-image-credit').getAttribute('href'),caesar.source);
     const original = {
       img:await page.locator('#wisdom-image').getAttribute('src'),
       quote:await page.locator('#wisdom-quote').textContent()
@@ -1218,6 +1222,9 @@ test('Wisdom opens immediately for new bowel logs, survives reloads, handles mis
     assert.equal(download.suggestedFilename(),'poopzen-wisdom.png');
     assert.equal((await readFile(await download.path())).subarray(1,4).toString(),'PNG');
     const text = (await page.evaluate(() => window.sharedCardText)).join(' ');
+    for (const part of [caesar.author,'CC BY 2.0',caesar.source,caesar.licenseUrl,'Resized and converted to WebP.']) {
+      assert.ok(text.replaceAll(' ','').includes(part.replaceAll(' ','')),part);
+    }
     assert.ok(text.includes(original.quote));
     assert.ok(!text.includes('PRIVATE-TEST-JOURNAL-ENTRY'));
     await done.click();
@@ -1294,5 +1301,38 @@ test('a failed wisdom catalog load leaves the journal, fallback reward and Conti
     await reward.getByText('The minutes of this meeting are unavailable.',{exact:true}).waitFor();
     await reward.getByRole('button',{name:'Continue',exact:true}).click();
     assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).length,key),1);
+  });
+});
+
+test('stale edits and delete confirmations cannot overwrite a newer journal record',async () => {
+  await scenario(async ({page,button,nav,form}) => {
+    const write = notes => page.evaluate(({key,item}) => localStorage.setItem(key,JSON.stringify([item])),
+      {key,item:synthetic(new Date(),'shared',{notes})});
+    await write('original');
+    await page.reload();
+    await nav('Journal').click();
+    await button('Edit entry').click();
+    await form.getByLabel('Notes').fill('mine');
+    await write('newer');
+    await button('Save entry').click();
+    await form.getByText(/changed elsewhere/).waitFor();
+    assert.equal(await form.getByLabel('Notes').inputValue(),'mine');
+    await form.getByText('Cancel').click();
+    await button('Delete entry').click();
+    await page.locator('#confirm-submit').click();
+    await page.locator('#confirm-error').getByText(/changed elsewhere/).waitFor();
+    assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key))[0].notes,key),'newer');
+  });
+});
+
+test('catalog waits for a new registration and Bristol precedes optional moods',async () => {
+  await scenario(async ({page,form}) => {
+    const catalogLoads = () => page.evaluate(() => performance.getEntriesByType('resource').filter(r=>r.name.endsWith('/wisdom-data.js')).length);
+    assert.equal(await catalogLoads(),0);
+    await page.locator('header [data-action="add"]').click();
+    assert.ok(await form.evaluate(f=>f.querySelector('#bristol-field').offsetTop < f.querySelector('#before-options').offsetTop));
+    await form.getByRole('checkbox').uncheck();
+    assert.equal(await form.locator('#bristol-field').isVisible(),false);
+    assert.equal(await catalogLoads(),1);
   });
 });

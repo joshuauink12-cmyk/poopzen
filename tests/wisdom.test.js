@@ -33,7 +33,17 @@ test('curated offline library has complete reuse records, valid WebP files and n
     assert.match(image.id,/^\d+$/);
     assert.ok(image.title && image.author && image.alt.en && image.alt.es && image.rightsBasis.length);
     assert.match(image.source,/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
-    assert.match(image.license,/^(Public domain|CC0|CC BY [\d.]+)$/);
+    // Never infer a photograph's public-domain status from tags on its subject.
+    const byTags = image.rightsBasis.filter(tag => tag.startsWith('CC-BY-'));
+    if (byTags.length) {
+      assert.ok(byTags.includes(image.license.replaceAll(' ','-')),image.id);
+      const path = image.license.slice(3).toLowerCase().replace(' ','/');
+      assert.equal(image.licenseUrl.replace(/\/$/,''),'https://creativecommons.org/licenses/'+path);
+    }
+    if (image.license.includes('BY-SA')) {
+      assert.ok(['62549853','127245304','117978368'].includes(image.id));
+      assert.match(image.restrictions,/ShareAlike/);
+    } else assert.match(image.license,/^(Public domain|CC0|CC BY [\d.]+)$/);
     assert.match(image.licenseUrl,/^https:\/\//);
     assert.equal(image.attributionRequired,image.license.startsWith('CC BY'));
     assert.ok(Math.max(image.width,image.height) <= 960 && Math.min(image.width,image.height) > 0);
