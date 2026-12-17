@@ -1,5 +1,7 @@
 apply plugin: 'com.android.application'
 
+def quickReminder = providers.gradleProperty('poopzenQuickReminder').orNull == 'true'
+
 android {
     namespace = "com.poopzen.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -16,7 +18,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    sourceSets {
+        release.java.srcDir 'src/standardReminder/java'
+        debug.java.srcDir(quickReminder ? 'src/quickReminder/java' : 'src/standardReminder/java')
+    }
+    testOptions {
+        unitTests.all {
+            systemProperty 'poopzen.quickReminder', quickReminder && it.name == 'testDebugUnitTest'
+        }
+    }
     buildTypes {
+        debug {
+            if (quickReminder) applicationIdSuffix '.remindertest'
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

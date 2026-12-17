@@ -13,11 +13,9 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import androidx.core.app.NotificationCompat;
-import java.util.concurrent.TimeUnit;
 
 final class InactivityReminder {
     static final int ID = 2480;
-    static final long DELAY = TimeUnit.HOURS.toMillis(24);
     static final String CHANNEL = "inactivity";
     private static boolean foreground;
 
@@ -64,7 +62,7 @@ final class InactivityReminder {
         if (!enabled(context) || !permitted(context)) return;
 
         JobInfo job = new JobInfo.Builder(ID, new ComponentName(context, InactivityReminderJob.class))
-            .setMinimumLatency(DELAY)
+            .setMinimumLatency(ReminderDelay.MINIMUM_LATENCY_MS)
             .build();
         context.getSystemService(JobScheduler.class).schedule(job);
     }

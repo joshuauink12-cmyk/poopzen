@@ -48,3 +48,11 @@ Enable the 24-hour inactivity reminder in PoopZen Settings. On Android 13 and la
 When PoopZen leaves the screen, Android schedules a single local job with a 24-hour minimum delay. Opening PoopZen cancels the job and clears its notification. The reminder needs no network. Android may deliver it later during battery saving or Doze. Rebooting or force-stopping the app can cancel the job. Opening and leaving PoopZen again starts a fresh inactivity period.
 
 Run the connected tests on a clean emulator or test phone. The reminder test checks the opt-in, permission handling, 24-hour scheduling, Spanish notification text, and cancellation. For a real-device check, deny the permission and confirm the setting remains off. Allow it, leave the app, and verify that one notification arrives after at least 24 hours and opens PoopZen when tapped. Return before the delay on a second run to confirm that the old reminder is canceled. Confirm version code 2 is higher than any code already uploaded to Play Console before publishing.
+
+### Developer-only 30-second test
+
+From `android/`, run `./gradlew -PpoopzenQuickReminder=true :app:installDebug` (on Windows, use `gradlew.bat`). This installs a separate debug app with the ID `com.poopzen.app.remindertest` and its own journal and settings. The property is off by default and affects only the debug build. Release builds always use the 24-hour minimum delay, including when the property is passed.
+
+On an unlocked test device, open the test app, enable its inactivity reminder, allow notifications, then press Home. Keep the device awake. The OS can post the reminder after 30 seconds or later. Tap it to reopen PoopZen. Repeat and return before 30 seconds to verify cancellation. On a fresh test installation on Android 13 or later, deny the permission first and verify the setting stays off. Then allow it in Android Settings and try again. Uninstall the separate test app when finished.
+
+To automate the scheduler, cancellation, and notification tap on an unlocked emulator or phone, run `./gradlew -PpoopzenQuickReminder=true :app:connectedDebugAndroidTest`. The real-delivery test waits for Android to run the job and taps its notification in the system shade. It allows up to two minutes for delivery to account for OS scheduling. For device runs, use the separate test installation or a clean test device.
