@@ -1,5 +1,6 @@
+import {locationLabel} from './locations.js';
 import {t, locale, decimal, language} from './i18n.js';
-import {dayStart, localDay, isPoop, metrics, moodChange} from './data.js';
+import {geography, dayStart, localDay, isPoop, metrics, moodChange} from './data.js';
 import {typeLabel} from './bristol.js';
 
 export const moods = ['Rough','Low','Okay','Good','Great'];
@@ -74,6 +75,7 @@ export function entryList(items, full = false, icon) {
       entry.mood != null ? `${t('After')} ${faces[entry.mood]} ${t(moods[entry.mood])}` : '',
       change != null ? `${decimal(change,true)} ${t('points')}` : '',
       entry.duration != null ? durationText(entry.duration) : '',
+      full && entry.location ? `${t('Location')}: ${escapeHtml(locationLabel(entry,t))}` : '',
       entry.relief != null ? `${t('Relief')} ${entry.relief}/5` : ''
     ].filter(Boolean).join(' · ');
     const id = escapeHtml(entry.id);
@@ -124,7 +126,7 @@ function frequencyTable(items,range) {
     ${series.map(({label,count}) => `<tr><th scope="row">${label}</th><td>${countFormat(count)}<span aria-hidden="true" class="frequency-bar" style="width:${count/max*100}%"></span></td></tr>`).join('')}</tbody></table></div>`;
 }
 
-export function insights(entries,range) {
+export function insights(entries,range,geoRange = 7) {
   const now = new Date();
   const start = range ? dayStart(now,1-range) : null;
   const items = entries.filter(entry => isPoop(entry) && (!start || (new Date(entry.date) >= start && new Date(entry.date) < dayStart(now,1))));
@@ -143,6 +145,7 @@ export function insights(entries,range) {
       ${stat('Average mood change',change == null ? '—' : decimal(change,true),t(change == null ? 'No paired mood check-ins yet.' : 'points'))}
     </div>
     <section class="card"><h2>${t('Frequency')}</h2>${frequencyTable(items,range)}</section>
+    ${geographyView(entries,geoRange)}
     <div class="stats insights-grid">
       <section class="card"><h2>${t('Bristol distribution')}</h2>${count ? distribution([1,2,3,4,5,6,7,0,null].map(type =>
         [typeLabel(type),items.filter(entry => entry.type === type).length])) : empty('No Bristol classifications in this period.')}</section>
@@ -151,6 +154,22 @@ export function insights(entries,range) {
       <section class="card"><h2>${t('Relief distribution')}</h2>${relief ? distribution([1,2,3,4,5].map(score => [`${score}/5`,items.filter(entry => entry.relief === score).length])) : empty('No relief scores in this period.')}</section>
       <section class="card"><h2>${t('The Wisdom of the Throne')}</h2><p class="hint">${wisdom}</p></section>
     </div>`;
+}
+
+function geographyView(entries,range) {
+  const {rows,unlocated} = geography(entries,range);
+  const total = rows.reduce((sum,row) => sum + row.count,0);
+  const label = row => escapeHtml(locationLabel(row.entry,t));
+  return `<section class="card settings-card" aria-labelledby="geography-title">
+    <h2 id="geography-title">${t('Poop Geography')}</h2>
+    <label for="geography-range">${t('Location history period')}</label>
+    <select id="geography-range">${ranges.filter(([days]) => [7,30,0].includes(days)).map(([days,name]) => selectOption(days,t(name),range)).join('')}</select>
+    <p class="hint">${t('Records without a location')}: ${countFormat(unlocated)}</p>
+    ${rows.length ? `<p>${t('Favorite Throne')}: <strong>${label(rows[0])}</strong></p>
+      <p>${t('Distinct locations')}: ${countFormat(rows.length)}</p>
+      <ul class="breakdown">${rows.map(row => `<li><span>${label(row)}</span><strong>${countFormat(row.count)} · ${percent(row.count/total)}</strong></li>`).join('')}</ul>` :
+      empty('No bowel movement locations in this period.')}
+    </section>`;
 }
 
 export function journalResults(entries,filters,icon) {
@@ -180,15 +199,20 @@ export function journal(entries,filters,icon) {
   <section class="card journal-results" aria-label="${t('Journal entries')}" id="journal-results">${journalResults(entries,filters,icon)}</section>`;
 }
 
-export function settings(dark) {
+export function settings(dark,gutEnabled = true,reminder = null) {
   const privacy = [
     'Journal entries, meditation history, session drafts, and preferences stay in this browser profile. PoopZen sends no journal data to a server and uses no accounts or trackers. Your hosting provider can receive ordinary page requests.',
     'Clearing browser data or switching browsers can make entries inaccessible. Export a backup or delete your journal here. Exported files may contain sensitive personal information.',
     'PoopZen is for personal tracking and general wellbeing. It cannot diagnose medical conditions.',
     'For persistent or concerning symptoms, contact a healthcare professional. For severe or sudden symptoms, seek urgent medical care.'
   ];
-  return `<div class="page-heading"><h1>${t('Settings')}</h1><p>PoopZen 1.2.0 — ${t('The Enlightened Drop')}</p></div>
+  return `<div class="page-heading"><h1>${t('Settings')}</h1><p>PoopZen 1.3.0 — ${t('Beyond the Throne')}</p></div>
   <section class="card settings-card"><div class="section-header"><div><h2>${t('Appearance')}</h2><p>${t('Dim the lights. The toilet has seen enough.')}</p></div></div><button class="secondary" data-action="theme" aria-pressed="${dark}">${t('Dark mode')}</button></section>
+  <section class="card settings-card"><h2>${t('Wellbeing preferences')}</h2>
+    <label class="poop-check"><input id="gut-enabled" type="checkbox" ${gutEnabled ? 'checked' : ''}> ${t('Gut Health Check alerts')}</label>
+    ${reminder === null ? '' : `<label class="poop-check"><input id="inactivity-enabled" type="checkbox" ${reminder ? 'checked' : ''}> ${t('24-hour inactivity reminder')}</label>
+      <p class="hint">${t('Android may deliver the reminder later to save battery.')}</p>`}
+    </section>
   <section class="card settings-card"><div class="section-header"><h2>${t('Your data')}</h2></div><div class="settings-actions">
     <button class="secondary" data-action="export">${t('Export JSON')}</button><button class="secondary" data-action="csv">${t('Export CSV')}</button>
     <button class="secondary" data-action="import">${t('Import JSON backup')}</button></div>

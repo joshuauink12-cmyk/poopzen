@@ -176,3 +176,6 @@ dialog{border:1px solid var(--line);border-radius:22px;width:min(510px,calc(100%
   .native-android #status:not(:empty){bottom:calc(64px + var(--android-bottom))}
   .native-android:has(:is(textarea,input[type=search],input[type=number]):focus) .sidebar nav{display:none}
 }
+#geography-title + label{display:block;margin-bottom:6px}
+[aria-labelledby="geography-title"] .breakdown span{overflow-wrap:anywhere;min-width:0}
+[aria-labelledby="geography-title"] .breakdown strong{white-space:nowrap}

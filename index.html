@@ -22,7 +22,7 @@
 <a href="#zen" data-page="zen"><i data-icon="zen"></i>Zen Corner</a>
 <a href="#settings" data-page="settings"><i data-icon="settings"></i>Settings</a>
 </nav>
-<div class="sidebar-footer"><span>PoopZen v1.2.0</span><small>The Enlightened Drop</small></div>
+<div class="sidebar-footer"><span>PoopZen v1.3.0</span><small>Beyond the Throne</small></div>
 </aside>
 <main id="main" tabindex="-1">
 <header class="topbar"><span id="today"></span><label class="language-label"><span>Language</span><select id="language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select></label><button class="primary" data-action="add"><span aria-hidden="true">+</span> Manual log</button><details class="global-audio" id="global-audio"></details></header>
@@ -33,6 +33,11 @@
 </footer>
 </main>
 </div>
+<dialog id="gut-dialog" aria-labelledby="gut-title">
+<h2 id="gut-title">Gut Health Check</h2>
+<p class="gut-message">You've logged 3 or more bowel movements in the last 18 hours. This may be normal for you, but if you notice loose stools, discomfort, or unusual changes, consider seeking medical advice.</p>
+<div class="dialog-actions"><button type="button" class="primary" data-action="close">Got it</button></div>
+</dialog>
 <dialog id="entry-dialog" aria-labelledby="entry-title">
 <form id="entry-form" novalidate>
 <div class="dialog-header"><div><p class="eyebrow">YOUR JOURNAL</p><h2 id="entry-title">Log an entry</h2></div><button type="button" class="icon-button" data-action="close" aria-label="Close">×</button></div>
@@ -41,6 +46,8 @@
 <fieldset><legend>Mood before</legend><div id="before-options" class="mood-options"></div></fieldset>
 <fieldset><legend>Mood after</legend><div id="after-options" class="mood-options"></div></fieldset>
 <div id="bowel-fields">
+<label for="entry-location">Location (optional)</label><select id="entry-location" name="location"></select>
+<div id="location-other" hidden><label for="entry-location-text">Custom location</label><input id="entry-location-text" name="locationText" maxlength="100" type="text"></div>
 <fieldset id="bristol-field"><legend>Bristol stool type</legend>
 <p class="hint">The Bristol scale describes stool shape and texture. One entry cannot establish a diagnosis.</p>
 <div id="bristol-options" class="bristol-grid"></div></fieldset>

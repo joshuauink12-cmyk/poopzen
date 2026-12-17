@@ -1,5 +1,6 @@
 import {t, language, setLanguage} from './i18n.js';
-import {isPoop, localDay, decodeDuration, validateEntries, readBackup, mergeEntries, csv, csvColumns} from './data.js';
+import {isPoop, localDay, decodeDuration, validateEntries, readBackup, mergeEntries, csv, csvColumns, gutAlert} from './data.js';
+import {locations} from './locations.js';
 import {bristolOptions} from './bristol.js';
 import {dashboard, insights, journal, journalResults, settings, dateFormat, recommendation, durationText, moods, faces} from './views.js';
 import {zenView, zenAction, updateZen, pauseZenForBackground} from './zen.js';
@@ -10,6 +11,8 @@ const key = 'poopzen.entries.v1';
 const sessionKey = 'poopzen.session.v1';
 const themeKey = 'poopzen.theme.v1';
 const languageKey = 'poopzen.language.v1';
+const gutPreferenceKey = 'poopzen.gut-alert-enabled.v1';
+const gutEpisodeKey = 'poopzen.gut-alert-episode.v1';
 const pages = ['dashboard','journal','insights','zen','settings'];
 const icons = {
   zen: '<path d="M12 20C3 20 3 12 3 10c4 0 7 2 9 6 2-4 5-6 9-6 0 2 0 10-9 10Zm-4-8c0-4 2-7 4-9 2 2 4 5 4 9"/>',
@@ -44,6 +47,7 @@ let storageError = false;
 let activeEdit = null;
 let editorRevision = 0;
 let range = 7;
+let geographyRange = 7;
 const defaultFilters = () => ({query:'',date:'',mood:'',type:''});
 let filters = defaultFilters();
 let pendingImport = null;
@@ -128,9 +132,9 @@ function render() {
   const views = {
     dashboard: () => dashboard(entries,session),
     journal: () => journal(entries,filters,icon),
-    insights: () => insights(entries,range),
+    insights: () => insights(entries,range,geographyRange),
     zen: zenView,
-    settings: () => settings(document.documentElement.dataset.theme === 'dark')
+    settings: () => settings(document.documentElement.dataset.theme === 'dark',gutEnabled())
   };
   const error = storageError ? `<p class="card" role="alert">${t('PoopZen could not read your saved entries. Check whether browser storage is available.')}</p>` : '';
   $('#page').innerHTML = error + views[page]();
@@ -150,10 +154,29 @@ function completeZen(message) {
   notify(message);
 }
 
+function gutEnabled() {
+  try { return localStorage.getItem(gutPreferenceKey) !== 'false'; }
+  catch { return false; }
+}
+
+function checkGutAlert(id) {
+  if (!gutEnabled()) return;
+  try {
+    const prior = JSON.parse(localStorage.getItem(gutEpisodeKey) ?? 'null');
+    const result = gutAlert(entries,Date.now(),prior,id);
+    if (!result) return;
+    localStorage.setItem(gutEpisodeKey,JSON.stringify({at:result.at,ids:result.ids}));
+    if (result.show) $('#gut-dialog').showModal();
+  } catch { /* The journal save is already complete. */ }
+}
+
 function setBowelFields() {
   const enabled = entryForm.elements.poop.checked;
   $('#bowel-fields').hidden = !enabled;
   $('#bowel-fields').querySelectorAll('input,select').forEach(field => { field.disabled = !enabled; });
+  const custom = enabled && entryForm.elements.location.value === 'other';
+  $('#location-other').hidden = !custom;
+  entryForm.elements.locationText.disabled = !custom;
 }
 
 function openEntry(entry, active) {
@@ -177,6 +200,8 @@ function openEntry(entry, active) {
   fields.minutes.value = draft.minutes ?? (duration == null ? '' : Math.floor(duration / 60));
   fields.seconds.value = draft.seconds ?? (duration == null ? '' : duration % 60);
   fields.relief.value = draft.relief ?? entry?.relief ?? '';
+  fields.location.value = draft.location ?? entry?.location ?? '';
+  fields.locationText.value = draft.locationText ?? entry?.locationText ?? '';
   fields.notes.value = draft.notes ?? entry?.notes ?? '';
   setBowelFields();
   entryDialog.showModal();
@@ -187,7 +212,7 @@ entryForm.addEventListener('input', () => {
   if (!finishingId || !entryDialog.open) return;
   const id = finishingId;
   const form = new FormData(entryForm);
-  const draft = Object.fromEntries(['type','before','mood','minutes','seconds','relief','notes']
+  const draft = Object.fromEntries(['type','before','mood','minutes','seconds','relief','notes','location','locationText']
     .map(field => [field,form.get(field) ?? '']));
   withWrite(() => updateSession(active => active?.id === id ? {...active,draft} : active))
     .catch(() => notify(t('Could not save your session draft.')));
@@ -203,6 +228,8 @@ entryForm.addEventListener('submit', event => {
   const poop = Boolean(finishingId || form.has('poop'));
   const type = poop && form.get('type') ? Number(form.get('type')) : null;
   const relief = poop && form.get('relief') ? Number(form.get('relief')) : null;
+  const recordedLocation = poop ? form.get('location') : '';
+  const locationText = recordedLocation === 'other' ? form.get('locationText')?.trim() : '';
   let duration;
   try {
     if (poop && [entryForm.elements.minutes,entryForm.elements.seconds].some(field => field.validity.badInput)) throw new Error('duration');
@@ -249,7 +276,8 @@ entryForm.addEventListener('submit', event => {
       return;
     }
     const entry = {id,date:active ? new Date(active.startedAt).toISOString() : unchangedDate ? originalDate : date.toISOString(),
-      type,before,mood,relief,duration,poop,notes:form.get('notes')};
+      type,before,mood,relief,duration,poop,notes:form.get('notes'),
+      ...(recordedLocation ? {location:recordedLocation} : {}),...(locationText ? {locationText} : {})};
     persist(saved => {
       const previous = saved.find(item => item.id === id);
       if ((edit && !previous) || (finish && previous)) throw new Error('Entry changed');
@@ -267,6 +295,7 @@ entryForm.addEventListener('submit', event => {
       $('#recap-title').textContent = title;
       $('#recap-copy').textContent = copy;
       $('#recap-dialog').showModal();
+      checkGutAlert(id);
     } else {
       $('#main').focus();
       notify(t(edit ? 'Entry updated.' : 'Entry saved.'));
@@ -389,6 +418,7 @@ $('#confirm-form').addEventListener('submit', event => {
       mergeMeditations([],true);
       message = t('Meditation history deleted.');
     } else if (kind === 'clear') {
+      localStorage.removeItem(gutEpisodeKey);
       localStorage.removeItem(sessionKey);
       localStorage.removeItem(key);
       clearExport();
@@ -478,7 +508,7 @@ function exportEntries(format) {
   try {
     const saved = readEntries();
     const meditations = meditationRecords();
-    const content = format === 'csv' ? csv(saved,csvColumns.map(t),meditations) :
+    const content = format === 'csv' ? csv(saved,csvColumns.map(t),meditations,t) :
       JSON.stringify({version:3,entries:saved,meditations},null,2);
     const mime = format === 'csv' ? 'text/csv;charset=utf-8' : 'application/json';
     const fileContent = (format === 'csv' ? '\uFEFF' : '') + content;
@@ -627,6 +657,8 @@ function applyLanguage() {
   $('#before-options').innerHTML = moodOptions('before',true);
   $('#after-options').innerHTML = moodOptions('mood',true);
   $('#bristol-options').innerHTML = bristolOptions();
+  const locationSelect = $('#entry-location');
+  locationSelect.replaceChildren(new Option(t('Skip'),''), ...locations.map(([id,icon,label]) => new Option(icon + ' ' + t(label),id)));
 }
 
 $('#language').addEventListener('change', event => {
@@ -651,6 +683,13 @@ document.addEventListener('change', event => {
     range = Number(event.target.value);
     render();
     $('#insight-range').focus();
+  } else if (event.target.id === 'geography-range') {
+    geographyRange = Number(event.target.value);
+    render();
+    $('#geography-range').focus();
+  } else if (event.target.id === 'gut-enabled') {
+    try { localStorage.setItem(gutPreferenceKey,String(event.target.checked)); }
+    catch { event.target.checked = gutEnabled(); notify(t('Could not save your wellbeing preference.')); }
   } else updateFilters(event);
 });
 
@@ -665,7 +704,7 @@ window.addEventListener('hashchange', () => {
   window.scrollTo(0,0);
 });
 window.addEventListener('storage', event => {
-  if (![key,sessionKey,themeKey,languageKey,null].includes(event.key)) return;
+  if (![key,sessionKey,themeKey,languageKey,gutPreferenceKey,null].includes(event.key)) return;
   if (event.key === languageKey || event.key === null) {
     document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
     applyLanguage();
