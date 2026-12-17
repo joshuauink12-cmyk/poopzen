@@ -181,3 +181,32 @@ dialog{border:1px solid var(--line);border-radius:22px;width:min(510px,calc(100%
 #wisdom-status{color:var(--muted);font-size:.8rem;margin:0 0 5px}
 #wisdom-status:empty{display:none}
 @media (max-width:480px){.wisdom-content{padding:15px 15px 10px}.wisdom-actions{padding:8px 15px 12px}}
+
+/* Keep validation and actions together while the long entry form scrolls. */
+#entry-dialog{scroll-padding-block:12px 8rem;overscroll-behavior:contain}
+.entry-footer{position:sticky;bottom:-24px;background:var(--white);border-top:1px solid var(--line);z-index:1}
+.entry-footer .dialog-actions{position:static;margin:0;flex-wrap:wrap}
+#entry-error:not(:empty){padding-top:8px;font-weight:650}
+@media(max-height:400px){.entry-footer{position:static}}
+.mood-options label:has(:checked)::after,.stool-option:has(:checked)::after{
+  content:"✓" / "";position:absolute;top:2px;right:2px;font:bold 12px/16px system-ui;
+  width:16px;text-align:center;border-radius:50%;background:var(--green);color:var(--white);pointer-events:none
+}
+.mood-options label{overflow-wrap:anywhere}
+.stool-option,.mood-options label{scroll-margin-block:8px}
+.wisdom-figure figcaption{font-size:.8125rem;line-height:1.55}
+.wisdom-figure a,.wisdom-blockquote a,.wisdom-credits a{text-decoration:underline;text-underline-offset:.18em}
+#wisdom-license{font-weight:700;white-space:nowrap}
+.wisdom-blockquote{padding-inline-start:1rem;border-inline-start:3px solid var(--green)}
+.wisdom-debrief summary{cursor:pointer;min-height:44px;padding-block:10px;font-size:.9375rem}
+.wisdom-actions .dialog-actions{position:static}
+.wisdom-actions button{white-space:normal}
+.breakdown span,.wisdom-credits li{overflow-wrap:anywhere}
+.breakdown strong{flex-shrink:0;font-variant-numeric:tabular-nums}
+@media(max-width:480px){
+  .mood-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .wisdom-picture img{height:clamp(110px,29dvh,230px)}
+  .wisdom-actions .dialog-actions{gap:8px;padding:0}
+  .wisdom-actions button{padding-inline:10px}
+}
+.page-heading h1{font-size:clamp(min(2.35rem,15vw),5vw,4rem);overflow-wrap:anywhere}

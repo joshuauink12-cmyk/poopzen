@@ -13,9 +13,13 @@ let memory;
 let persistenceUnavailable = false;
 let current;
 let catalog;
-const catalogReady = import('./wisdom-data.js').then(data => {
-  if (Array.isArray(data.images) && Array.isArray(data.quotes)) catalog = data;
-}).catch(() => { /* A missing catalog must not keep the journal from loading. */ });
+let catalogReady;
+export function prepareWisdom() {
+  // Start loading during registration, leaving unrelated routes catalog-free.
+  return catalogReady ??= import('./wisdom-data.js').then(data => {
+    if (Array.isArray(data.images) && Array.isArray(data.quotes)) catalog = data;
+  }).catch(() => { /* A missing catalog must not keep the journal from loading. */ });
+}
 
 function nextWisdom() {
   if (!catalog) return {image:null,quote:null};
@@ -87,7 +91,7 @@ export function openWisdom() {
   dialog.querySelector('.wisdom-content').scrollTop = 0;
   if (!catalog) {
     const fallback = current;
-    catalogReady.then(() => {
+    prepareWisdom().then(() => {
       if (catalog && dialog.open && current === fallback) renderWisdom(nextWisdom());
     });
   }

@@ -1235,3 +1235,15 @@ test('stale edits and delete confirmations cannot overwrite a newer journal reco
     assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key))[0].notes,key),'newer');
   });
 });
+
+test('catalog waits for a new registration and Bristol precedes optional moods',async () => {
+  await scenario(async ({page,form}) => {
+    const catalogLoads = () => page.evaluate(() => performance.getEntriesByType('resource').filter(r=>r.name.endsWith('/wisdom-data.js')).length);
+    assert.equal(await catalogLoads(),0);
+    await page.locator('header [data-action="add"]').click();
+    assert.ok(await form.evaluate(f=>f.querySelector('#bristol-field').offsetTop < f.querySelector('#before-options').offsetTop));
+    await form.getByRole('checkbox').uncheck();
+    assert.equal(await form.locator('#bristol-field').isVisible(),false);
+    assert.equal(await catalogLoads(),1);
+  });
+});

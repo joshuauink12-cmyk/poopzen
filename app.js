@@ -1,4 +1,4 @@
-import {openWisdom} from './wisdom.js';
+import {openWisdom, prepareWisdom} from './wisdom.js';
 import {t, language, setLanguage} from './i18n.js';
 import {isPoop, localDay, decodeDuration, validateEntries, readBackup, mergeEntries, csv, csvColumns, gutAlert} from './data.js';
 import {locations} from './locations.js';
@@ -179,6 +179,8 @@ function checkGutAlert(id) {
 
 function setBowelFields() {
   const enabled = entryForm.elements.poop.checked;
+  $('#bristol-field').hidden = !enabled;
+  $('#bristol-field').disabled = !enabled;
   $('#bowel-fields').hidden = !enabled;
   $('#bowel-fields').querySelectorAll('input,select').forEach(field => { field.disabled = !enabled; });
   const custom = enabled && entryForm.elements.location.value === 'other';
@@ -187,6 +189,7 @@ function setBowelFields() {
 }
 
 function openEntry(entry, active) {
+  if (!entry) prepareWisdom();
   entryForm.reset();
   editorRevision++;
   editingId = entry?.id ?? null;
@@ -212,6 +215,7 @@ function openEntry(entry, active) {
   fields.notes.value = draft.notes ?? entry?.notes ?? '';
   setBowelFields();
   entryDialog.showModal();
+  entryDialog.scrollTop = 0;
 }
 
 entryForm.addEventListener('input', () => {
@@ -243,12 +247,15 @@ entryForm.addEventListener('submit', event => {
     duration = poop ? decodeDuration(form.get('minutes'),form.get('seconds')) : null;
   } catch {
     error.textContent = t('Enter whole minutes and 0–59 seconds.');
+    const {minutes,seconds} = entryForm.elements;
+    (seconds.validity.badInput || !/^\d*$/.test(seconds.value) || Number(seconds.value)>59 ? seconds : minutes).focus();
     return;
   }
   const date = new Date(form.get('date'));
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(form.get('date')) ||
       !Number.isFinite(date.getTime()) || localDateTime(date) !== form.get('date')) {
     error.textContent = t('Choose a valid date and time.');
+    entryForm.elements.date.focus();
     return;
   }
   if (finishingId && mood === null) {
@@ -263,6 +270,7 @@ entryForm.addEventListener('submit', event => {
   }
   if (!poop && before === null && mood === null) {
     error.textContent = t('Choose a mood for this check-in.');
+    $('#before-options input').focus();
     return;
   }
   const finish = finishingId;

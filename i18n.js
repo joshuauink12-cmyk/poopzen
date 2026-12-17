@@ -1,4 +1,5 @@
 const es = {
+  "Records with a location":"Registros con ubicación",
   "This entry changed elsewhere. Reopen it before making changes.":"El registro ha cambiado. Vuelve a abrirlo antes de modificarlo.",
   "Words of Shitdom":"Sabiduría de mierda",
   "Continue":"Continuar",
@@ -179,7 +180,7 @@ const es = {
   "The Soft Squad":"La pandilla blandita","Soft blobs with clear edges.":"Fragmentos blandos con bordes definidos.",
   "The Chaos":"El caos","Fluffy or mushy pieces with ragged edges.":"Fragmentos esponjosos o pastosos con bordes irregulares.",
   "The Tsunami":"El tsunami","Watery, without solid pieces.":"Acuosa, sin fragmentos sólidos.",
-  "The Bristol scale describes stool shape and texture. One entry cannot establish a diagnosis.":"La escala de Bristol describe la forma y textura de las heces. Un solo registro no permite establecer un diagnóstico.",
+  "Choose the closest match. Stool shape alone cannot diagnose a condition.":"Elige la opción más parecida. La forma de las heces por sí sola no permite hacer un diagnóstico.",
   "Last 7 days":"Últimos 7 días","Last 30 days":"Últimos 30 días","Last 90 days":"Últimos 90 días","All time":"Todo el historial",
   "Time range":"Periodo","Bowel movements":"Deposiciones","Frequency":"Frecuencia","Period":"Periodo","Bristol distribution":"Distribución de Bristol",
   "Mood comparison":"Comparación de ánimo","Mood":"Ánimo","Before":"Antes","After":"Después","Relief distribution":"Distribución del alivio",
