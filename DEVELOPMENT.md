@@ -1,6 +1,6 @@
 # PoopZen development handoff
 
-The development branch contains the PoopZen 1.3.0 source and static build configuration. The 1.3.0 production deployment is pending approval.
+The development branch contains the PoopZen 1.4.0 source and static build configuration.
 
 ## Completed features
 
@@ -9,6 +9,14 @@ The development branch contains the PoopZen 1.3.0 source and static build config
 - Daily overview, time-range Insights, journal search and filters, local wellbeing suggestions, and guided breathing, relaxation, and mindfulness.
 - JSON and CSV exports, version 1–3 JSON import with merge and confirmed replacement, duplicate ID detection, and confirmed deletion.
 - Local browser storage, privacy information, and a static Vercel build with no production dependencies.
+
+## 1.4.0 — Words of Shitdom
+
+A successful new bowel entry opens the reward dialog after the existing journal transaction. Continue immediately closes it and any due Gut Health Check follows. The previous session recap remains available inside the dialog. Edits, deletions, imports, and mood-only check-ins use their existing paths.
+
+The image and quote decks store only catalog IDs and shuffle progress under a separate local storage key. They exhaust independently and avoid the last selection when a new cycle starts. The image deck prefers a different category when one remains. Rendering references only the current WebP file. Sharing renders only catalog content in a canvas and uses browser sharing, PNG download, or Android's system share sheet. A missing image leaves the quote and Continue available.
+
+The source manifests in `wisdom/` list the image rights, hashes, sizes and bilingual descriptions, and the historical quote sources. The build generates the accessible credits page and packages the catalog and WebP files for both web and Android. The optimization uses metadata-free WebP, with a 960-pixel bounding box and a lower resolution on images that need it for a readable file at the chosen size.
 
 ## 1.3.0 — Beyond the Throne
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 — Words of Shitdom
+
+- Added 200 locally bundled images and 500 English and Spanish quotes, drawn from independent shuffle decks.
+- Show a reward immediately after a new manual or timed bowel movement, with an always-available Continue action.
+- Added share cards, local image and quote credits, and a native Android image share sheet.
+
 ## 1.3.0 — Beyond the Throne
 
 - Added optional bowel movement locations, editable custom labels, backup coverage, and Poop Geography statistics.

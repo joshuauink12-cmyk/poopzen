@@ -179,3 +179,26 @@ dialog{border:1px solid var(--line);border-radius:22px;width:min(510px,calc(100%
 #geography-title + label{display:block;margin-bottom:6px}
 [aria-labelledby="geography-title"] .breakdown span{overflow-wrap:anywhere;min-width:0}
 [aria-labelledby="geography-title"] .breakdown strong{white-space:nowrap}
+
+
+#recap-dialog[open]{display:flex;flex-direction:column;width:min(640px,calc(100% - 24px));padding:0;gap:0}
+.wisdom-content{min-height:0;overflow:auto;padding:20px 24px 12px}
+.wisdom-content h2{color:var(--muted);font-size:.8rem;letter-spacing:.13em;text-transform:uppercase;margin:0 0 15px}
+.wisdom-figure{margin:0}
+.wisdom-picture{display:grid;place-items:center;min-height:100px;border-radius:8px;overflow:hidden;background:var(--light)}
+.wisdom-picture img{display:block;width:100%;height:clamp(125px,36dvh,330px);object-fit:contain}
+.wisdom-picture [hidden]{display:none}
+.wisdom-figure figcaption{font-size:.72rem;color:var(--muted);margin:7px 0 0;overflow-wrap:anywhere}
+.wisdom-blockquote{margin:17px 0 14px;padding:0;border:0}
+.wisdom-blockquote p{font:clamp(1.42rem,4.7vw,2.1rem)/1.22 Georgia,serif;margin:0;overflow-wrap:anywhere}
+.wisdom-blockquote p::before{content:open-quote}
+.wisdom-blockquote p::after{content:close-quote}
+.wisdom-blockquote footer{font-size:.85rem;color:var(--muted);margin-top:7px;padding:0;text-align:left}
+.wisdom-debrief{font-size:.82rem;color:var(--muted)}
+.wisdom-debrief h3{margin:10px 0 4px;font-size:1rem}
+.wisdom-debrief p{margin:4px 0}
+.wisdom-actions{flex:none;padding:9px 24px 15px;border-top:1px solid var(--line)}
+.wisdom-actions .dialog-actions{margin-top:0;flex-wrap:wrap}
+#wisdom-status{color:var(--muted);font-size:.8rem;margin:0 0 5px}
+#wisdom-status:empty{display:none}
+@media (max-width:480px){.wisdom-content{padding:15px 15px 10px}.wisdom-actions{padding:8px 15px 12px}}

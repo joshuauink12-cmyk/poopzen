@@ -1,3 +1,4 @@
+import {openWisdom} from './wisdom.js';
 import {t, language, setLanguage} from './i18n.js';
 import {isPoop, localDay, decodeDuration, validateEntries, readBackup, mergeEntries, csv, csvColumns, gutAlert} from './data.js';
 import {locations} from './locations.js';
@@ -51,6 +52,7 @@ let activeEdit = null;
 let editorRevision = 0;
 let range = 7;
 let geographyRange = 7;
+let pendingGutAlert = false;
 const defaultFilters = () => ({query:'',date:'',mood:'',type:''});
 let filters = defaultFilters();
 let pendingImport = null;
@@ -209,7 +211,7 @@ function checkGutAlert(id) {
     const result = gutAlert(entries,Date.now(),prior,id);
     if (!result) return;
     localStorage.setItem(gutEpisodeKey,JSON.stringify({at:result.at,ids:result.ids}));
-    if (result.show) $('#gut-dialog').showModal();
+    return result.show;
   } catch { /* The journal save is already complete. */ }
 }
 
@@ -337,8 +339,8 @@ entryForm.addEventListener('submit', event => {
       const [title,copy] = recommendation(entry);
       $('#recap-title').textContent = title;
       $('#recap-copy').textContent = copy;
-      $('#recap-dialog').showModal();
-      checkGutAlert(id);
+      pendingGutAlert = checkGutAlert(id);
+      openWisdom();
     } else {
       $('#main').focus();
       notify(t(edit ? 'Entry updated.' : 'Entry saved.'));
@@ -741,7 +743,11 @@ document.addEventListener('change', event => {
 });
 
 document.querySelectorAll('i[data-icon]').forEach(element => { element.outerHTML = icon(element.dataset.icon); });
-$('#recap-dialog').addEventListener('close', () => $('#main').focus());
+$('#recap-dialog').addEventListener('close', () => {
+  $('#main').focus();
+  if (pendingGutAlert) $('#gut-dialog').showModal();
+  pendingGutAlert = false;
+});
 confirmDialog.addEventListener('close', () => { pendingImport = null; });
 document.addEventListener('poopzen-audio-error',event => notify(t(event.detail)));
 window.addEventListener('hashchange', () => {

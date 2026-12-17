@@ -12,12 +12,12 @@ const root = resolve(__dirname,'../dist');
 let server, browser, base;
 
 before(async () => {
-  const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.mp3':'audio/mpeg'};
+  const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.mp3':'audio/mpeg','.webp':'image/webp','.json':'application/json'};
   server = createServer(async (req,res) => {
     const name = req.url === '/' ? 'index.html' : req.url.slice(1);
     const path = resolve(root,name);
     try {
-      if (![root,resolve(root,'audio')].includes(dirname(path)) || !types[extname(name)]) throw Error('unknown asset');
+      if (![root,resolve(root,'audio'),resolve(root,'wisdom'),resolve(root,'wisdom/images')].includes(dirname(path)) || !types[extname(name)]) throw Error('unknown asset');
       const body = await readFile(path);
       for (const {key,value} of headers) res.setHeader(key,value);
       res.setHeader('content-type',types[extname(name)]);
@@ -100,8 +100,9 @@ test('timer, touch and keyboard mood regression, recoverable draft, required Bri
     assert.equal(await form.getByLabel('Notes').inputValue(),'<b>literal note</b>');
     assert.equal(await form.getByLabel('Seconds',{exact:true}).inputValue(),'50');
     await form.evaluate(element => {element.requestSubmit();element.requestSubmit();});
+    await page.locator('#recap-dialog summary').click();
     await page.getByRole('heading',{name:'The throne has spoken.'}).waitFor();
-    await button('Back to Earth').tap();
+    await page.locator('#recap-dialog').getByRole('button',{name:'Continue',exact:true}).tap();
     await nav('Journal').tap();
     await page.getByText('<b>literal note</b>',{exact:true}).waitFor();
     await button('Edit entry').tap();
@@ -127,7 +128,7 @@ test('manual logs, mood-only entries, validation, discard and confirmed deletion
     await page.getByText('Enter whole minutes and 0–59 seconds.').waitFor();
     await form.getByLabel('Seconds',{exact:true}).fill('0');
     await button('Save entry').click();
-    await button('Back to Earth').click();
+    await page.locator('#recap-dialog').getByRole('button',{name:'Continue',exact:true}).click();
     await manual();
     await form.getByLabel('Count as a bowel movement').uncheck();
     assert.equal(await form.getByRole('group',{name:'Bristol stool type'}).isVisible(),false);
@@ -480,7 +481,7 @@ test('enabled effects play on meditation transitions and journal saves, with com
       await page.locator('header').getByRole('button',{name:'Manual log',exact:true}).click();
       await form.getByRole('radio',{name:'Unable to identify',exact:true}).check();
       await button('Save entry').click();
-      await button('Back to Earth').click();
+      await page.locator('#recap-dialog').getByRole('button',{name:'Continue',exact:true}).click();
     };
     sound = cue('save');
     await entry();
@@ -1083,7 +1084,7 @@ test('manual and timed locations survive edits and backups, and geography respec
     await location.selectOption('home');
     await form.getByRole('radio',{name:'Unable to identify',exact:true}).check();
     await button('Save entry').click();
-    await button('Back to Earth').click();
+    await page.locator('#recap-dialog').getByRole('button',{name:'Continue',exact:true}).click();
     await button('Start a poop').click();
     await page.locator('#start-form').getByRole('radio',{name:'Good',exact:true}).check();
     await button('Start timer').click();
@@ -1099,9 +1100,9 @@ test('manual and timed locations survive edits and backups, and geography respec
     assert.equal(await form.getByLabel('Custom location').inputValue(),'<Pier>');
     await button('Save entry').click();
     const alert = page.getByRole('dialog',{name:'Gut Health Check'});
+    await page.locator('#recap-dialog').getByRole('button',{name:'Continue',exact:true}).click();
     await alert.getByText(/You've logged 3 or more bowel movements/).waitFor();
     await button('Got it').click();
-    await button('Back to Earth').click();
 
     await nav('Journal').click();
     const timed = page.getByRole('listitem').filter({hasText:'<Pier>'});
@@ -1182,4 +1183,116 @@ test('Android reminder is opt-in and reflects permission, language, resume and o
     await reminder.click();
     await page.waitForFunction(() => !window.reminderEnabled && !document.querySelector('#inactivity-enabled').disabled);
   },{viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+});
+
+test('Wisdom opens immediately for new bowel logs, survives reloads, handles missing images and excludes private share data', async () => {
+  await scenario(async ({page,button,nav,form}) => {
+    await page.addInitScript(() => {
+      const fillText = CanvasRenderingContext2D.prototype.fillText;
+      window.sharedCardText = [];
+      CanvasRenderingContext2D.prototype.fillText = function (text,...args) {
+        window.sharedCardText.push(text);
+        return fillText.call(this,text,...args);
+      };
+      Object.defineProperty(navigator,'canShare',{value:() => false,configurable:true});
+    });
+    await page.reload();
+    const reward = page.locator('#recap-dialog');
+    async function saveBowel(notes) {
+      await page.locator('header').getByRole('button',{name:'Manual log',exact:true}).click();
+      await form.getByRole('radio',{name:'Unable to identify',exact:true}).check();
+      await form.locator('#entry-notes').fill(notes);
+      await button('Save entry').click();
+      await reward.waitFor();
+    }
+    await saveBowel('PRIVATE-TEST-JOURNAL-ENTRY');
+    const original = {
+      img:await page.locator('#wisdom-image').getAttribute('src'),
+      quote:await page.locator('#wisdom-quote').textContent()
+    };
+    assert.ok(original.img && original.quote);
+    await page.locator('#wisdom-image').waitFor();
+    const done = reward.getByRole('button',{name:'Continue',exact:true});
+    assert.ok(await done.isEnabled());
+    const [download] = await Promise.all([page.waitForEvent('download'),reward.getByRole('button',{name:'Share this wisdom'}).click()]);
+    assert.equal(download.suggestedFilename(),'poopzen-wisdom.png');
+    assert.equal((await readFile(await download.path())).subarray(1,4).toString(),'PNG');
+    const text = (await page.evaluate(() => window.sharedCardText)).join(' ');
+    assert.ok(text.includes(original.quote));
+    assert.ok(!text.includes('PRIVATE-TEST-JOURNAL-ENTRY'));
+    await done.click();
+
+    await page.reload();
+    await page.route('**/wisdom/images/*.webp', route => route.fulfill({status:200,contentType:'image/webp',body:'invalid image'}));
+    await saveBowel('Second test entry');
+    assert.notEqual(await page.locator('#wisdom-image').getAttribute('src'),original.img);
+    assert.notEqual(await page.locator('#wisdom-quote').textContent(),original.quote);
+    await page.getByText('Image unavailable.',{exact:true}).waitFor();
+    await page.waitForFunction(() => {
+      const image = document.querySelector('#wisdom-image');
+      return image.complete && image.naturalWidth === 0 && image.hidden;
+    });
+    await done.click();
+    assert.ok(!await reward.isVisible());
+
+    await nav('Journal').click();
+    await page.locator('[data-action="edit"]').first().click();
+    await form.locator('#entry-notes').fill('Edited test entry');
+    await button('Save entry').click();
+    await page.getByText('Edited test entry',{exact:true}).waitFor();
+    assert.ok(!await reward.isVisible());
+    await nav('Settings').click();
+    await page.getByRole('heading',{name:'Settings',exact:true}).waitFor();
+    assert.equal(await page.locator('#page').getByText(/words of shitdom/i).count(),1); // The version label.
+  },{viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+});
+
+test('Spanish Wisdom in dark mode keeps Continue in view on a small screen and uses the Android share bridge', async () => {
+  await scenario(async ({page}) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('poopzen.language.v1','es');
+      localStorage.setItem('poopzen.theme.v1','dark');
+      localStorage.setItem('poopzen.wisdom-decks.v1',JSON.stringify({quotes:{queue:['q-101']}}));
+      window.Capacitor = {
+        getPlatform: () => 'android',
+        async nativePromise(plugin,method,data) {
+          if (plugin === 'WisdomShare') window.shareCall = {method,data};
+          return {};
+        }
+      };
+    });
+    await page.reload();
+    await page.locator('header [data-action="add"]').click();
+    await page.locator('#entry-form input[name="type"][value="0"]').check();
+    await page.locator('#entry-form [type="submit"]').click();
+    const reward = page.getByRole('dialog',{name:'Sabiduría de mierda'});
+    await reward.getByText('Lo pedí sin cebolla.').waitFor();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+    const next = reward.getByRole('button',{name:'Continuar',exact:true});
+    const box = await next.boundingBox();
+    assert.ok(box && box.y + box.height <= 568);
+    await reward.getByRole('button',{name:'Compartir esta sabiduría'}).click();
+    const call = await page.waitForFunction(() => window.shareCall).then(handle => handle.jsonValue());
+    assert.equal(call.method,'share');
+    assert.deepEqual(Object.keys(call.data),['png']);
+    assert.equal(Buffer.from(call.data.png,'base64').subarray(1,4).toString(),'PNG');
+    await next.click();
+    assert.equal(await reward.isVisible(),false);
+  },{viewport:{width:320,height:568},hasTouch:true,isMobile:true});
+});
+
+test('a failed wisdom catalog load leaves the journal, fallback reward and Continue working', async () => {
+  await scenario(async ({page,form,button}) => {
+    await page.route('**/wisdom-data.js',route => route.fulfill({
+      contentType:'text/javascript',body:'throw new Error("test catalog failure");'
+    }));
+    await page.reload();
+    await page.locator('header [data-action="add"]').click();
+    await form.getByRole('radio',{name:'Unable to identify',exact:true}).check();
+    await button('Save entry').click();
+    const reward = page.getByRole('dialog',{name:'Words of Shitdom'});
+    await reward.getByText('The minutes of this meeting are unavailable.',{exact:true}).waitFor();
+    await reward.getByRole('button',{name:'Continue',exact:true}).click();
+    assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).length,key),1);
+  });
 });
