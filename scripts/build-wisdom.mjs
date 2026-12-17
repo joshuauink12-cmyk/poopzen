@@ -12,7 +12,7 @@ export async function buildWisdom() {
     read('wisdom/images.json'),read('wisdom/quotes.json'),readFile(new URL('wisdom/credits.html',root),'utf8')
   ]);
   const imageCredits = images.map(({title,author,license,source,licenseUrl}) =>
-    `<li><a href="${escape(source)}">${escape(title)}</a> · ${escape(author)} · <a href="${escape(licenseUrl)}">${escape(license)}</a></li>`).join('\n');
+    `<li><a href="${escape(source)}">${escape(title)}</a> · ${escape(author)} · <a href="${escape(licenseUrl)}">${escape(license)}${license === 'Public domain' ? ' / <span lang="es">Dominio público</span>' : ''}</a></li>`).join('\n');
   const works = new Map(quotes.filter(quote => quote.source).map(quote => [quote.work,quote]));
   const quoteCredits = [...works.values()].map(({work,author,source}) =>
     `<li><a href="${escape(source)}">${escape(work)}</a> · ${escape(author)}</li>`).join('\n');

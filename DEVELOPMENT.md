@@ -55,9 +55,22 @@ The 1.1.0 regression suite has five data tests and seven Chromium tests. It chec
 
 Keep real journal records, browser profiles, exported backups, generated builds, and credentials outside Git. Test inputs can be synthetic literals generated in test code. Keep any generated journal records or exported test files in the test runner’s temporary storage. The production build copies only the app’s static assets into `dist/`.
 
-### Release hold — image rights
+### Image rights review for 1.4.0
 
-The repository includes final Commons tags, not the original classifier. Five public-domain labels conflicted with CC BY tags. The current conservative credits reflect the recorded tags only. Check the original file page, photographer, crop and reuse conditions for each before release. Replace Cleopatra with a verified CC0 or public-domain depiction. Resolve or replace the other ShareAlike items too. The catalog checks validate metadata consistency, not legal clearance. Run this separate release check after source review and removal of pending flags.
+Links below pin the Commons revisions inspected. The live file links, source SHA-1, packaged WebP SHA-256, license links and bilingual descriptions are in `wisdom/images.json`. All five substitutions keep their category. The deck maps both queued and last-seen IDs. The build distributes only resized WebP copies. For the three retained files, the downloaded originals matched the existing source hashes.
+
+| Reviewed file | Evidence and decision |
+| --- | --- |
+| [91281949 Caesar](https://commons.wikimedia.org/w/index.php?oldid=1238431061) | Ángel M. Felicísimo’s [original photograph](https://commons.wikimedia.org/w/index.php?oldid=1306005492) and the Commons crop carry [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The bust’s age does not remove the photographer’s rights. Keep the cropped title, photographer, source, license and conversion notice. |
+| [62549853 Cleopatra](https://commons.wikimedia.org/w/index.php?oldid=1102116003) | José Luiz’s photograph carries CC BY-SA 4.0. Replace with [67144751](https://commons.wikimedia.org/w/index.php?oldid=1293641164), John Sartain’s steel engraving of Cleopatra VII. Commons identifies a faithful reproduction of a public-domain 2D original, PD-Art and PD-old-100-expired. This is an artistic depiction. |
+| [117978368 Lamentation](https://commons.wikimedia.org/w/index.php?oldid=1131182825) | Giotto’s artwork is public domain. Gennadii Saus i Segura lists CC BY-SA 4.0 for the reproduction. Replace with [29521734](https://commons.wikimedia.org/w/index.php?oldid=1273552078), the Web Gallery of Art reproduction of the same fresco, marked PD-Art and expired copyright. |
+| [127245304 Ramos-Horta](https://commons.wikimedia.org/w/index.php?oldid=1264391586) | The timor-leste.gov.tl portrait lists a national government exception and CC BY-SA 4.0. Replace with [42812335](https://commons.wikimedia.org/w/index.php?oldid=1251657169), Alexander Gardner’s 1863 Lincoln portrait, public-domain scan of an expired work. |
+| [19005805 Ferret](https://commons.wikimedia.org/w/index.php?oldid=1304481540) | USFWS Mountain Prairie lists CC BY 2.0 alongside a US federal public-domain notice. Keep under CC BY 2.0 and include the requested J. Michael Lockhart / USFWS credit. |
+| [506856 Vendors](https://commons.wikimedia.org/w/index.php?oldid=1304813474) | Dschwen offers a choice. Select [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) independently of GFDL and migrated BY-SA 3.0. |
+| [231792 Clinton](https://commons.wikimedia.org/w/index.php?oldid=1318707302) | Bob McNeely’s official White House photo is US public domain with a personality-rights warning. Replace with [33527](https://commons.wikimedia.org/w/index.php?oldid=1301247422), Ulysses S. Grant, Library of Congress Brady-Handy collection, PD-Brady-Handy. |
+| [148344970 von der Leyen](https://commons.wikimedia.org/w/index.php?oldid=1160224355) | European People’s Party, CC BY 2.0 with a personality-rights warning. Replace with [6640482](https://commons.wikimedia.org/w/index.php?oldid=1139606406), Alexander Bassano’s 1882 Queen Victoria portrait, public-domain scan of an expired work. |
+
+The earlier public-domain labels conflicted with five recorded CC attribution tags. The original classifier is absent. Check the photograph and the subject separately when adding files. The check below catches pending reviews and selected ShareAlike licenses. It cannot certify worldwide rights. Commons notes that rules on faithful reproductions vary by jurisdiction. Public-figure cards explicitly disassociate the randomly selected quotation from the depicted person.
 
 ```sh
 node --input-type=module -e "import images from './wisdom/images.json' with {type:'json'}; const held = images.filter(i=>i.restrictions.includes('Pending') || i.license.includes('BY-SA')); console.log(held.map(i=>i.source)); if(held.length)process.exitCode=1"

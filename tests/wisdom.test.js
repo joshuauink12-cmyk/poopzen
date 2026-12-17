@@ -40,10 +40,7 @@ test('curated offline library has complete reuse records, valid WebP files and n
       const path = image.license.slice(3).toLowerCase().replace(' ','/');
       assert.equal(image.licenseUrl.replace(/\/$/,''),'https://creativecommons.org/licenses/'+path);
     }
-    if (image.license.includes('BY-SA')) {
-      assert.ok(['62549853','127245304','117978368'].includes(image.id));
-      assert.match(image.restrictions,/ShareAlike/);
-    } else assert.match(image.license,/^(Public domain|CC0|CC BY [\d.]+)$/);
+    assert.match(image.license,/^(Public domain|CC0|CC BY [\d.]+)$/);
     assert.match(image.licenseUrl,/^https:\/\//);
     assert.equal(image.attributionRequired,image.license.startsWith('CC BY'));
     assert.ok(Math.max(image.width,image.height) <= 960 && Math.min(image.width,image.height) > 0);
@@ -104,4 +101,29 @@ test('independent persistable decks exhaust each library before repeating and av
   const recovered = drawWisdom(images,quotes,{images:{queue:['missing']},quotes:{queue:null}},random);
   assert.ok(recovered.image && recovered.quote);
   assert.deepEqual(drawWisdom([],[],null).state,{images:{queue:[],last:null},quotes:{queue:[],last:null}});
+});
+
+test('replacement pictures inherit queue positions and cannot repeat the last draw', () => {
+  for (const [old,id] of [['62549853','67144751'],['117978368','29521734'],['127245304','42812335'],['231792','33527'],['148344970','6640482']]) {
+    const current = drawWisdom(images,quotes,{images:{queue:[old,id,'91281949']}});
+    assert.equal(current.image.id,id);
+    assert.deepEqual(current.state.images.queue,['91281949']);
+    const next = drawWisdom(images,quotes,{images:{last:old,queue:[id,'91281949']}});
+    assert.equal(next.image.id,'91281949');
+    assert.deepEqual(next.state.images.queue,[]);
+  }
+});
+
+test('reviewed image credits survive the production build', async () => {
+  const credits = await readFile(new URL('../dist/wisdom-credits.html',import.meta.url),'utf8');
+  const catalog = await import('../dist/wisdom-data.js');
+  for (const id of ['67144751','29521734','42812335','33527','6640482','91281949','19005805','506856']) {
+    const image = images.find(item=>item.id===id);
+    const line = credits.split('\n').find(row=>row.includes(image.source));
+    const built = catalog.images.find(item=>item.id===id);
+    for (const key of ['title','author','license','licenseUrl','source']) {
+      assert.equal(built[key],image[key]);
+      assert.ok(line.includes(image[key]),id+' '+key);
+    }
+  }
 });

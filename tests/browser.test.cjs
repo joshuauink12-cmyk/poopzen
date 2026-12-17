@@ -1259,7 +1259,13 @@ test('Spanish Wisdom in dark mode keeps Continue in view on a small screen and u
     await page.addInitScript(() => {
       localStorage.setItem('poopzen.language.v1','es');
       localStorage.setItem('poopzen.theme.v1','dark');
-      localStorage.setItem('poopzen.wisdom-decks.v1',JSON.stringify({quotes:{queue:['q-101']}}));
+      localStorage.setItem('poopzen.wisdom-decks.v1',JSON.stringify({images:{queue:['19005805']},quotes:{queue:['q-101']}}));
+      const paint = CanvasRenderingContext2D.prototype.fillText;
+      window.cardLines = [];
+      CanvasRenderingContext2D.prototype.fillText = function(text,...args) {
+        window.cardLines.push(text);
+        return paint.call(this,text,...args);
+      };
       window.Capacitor = {
         getPlatform: () => 'android',
         async nativePromise(plugin,method,data) {
@@ -1274,12 +1280,18 @@ test('Spanish Wisdom in dark mode keeps Continue in view on a small screen and u
     await page.locator('#entry-form [type="submit"]').click();
     const reward = page.getByRole('dialog',{name:'Sabiduría de mierda'});
     await reward.getByText('Lo pedí sin cebolla.').waitFor();
+    await reward.locator('#wisdom-image').waitFor();
+    await reward.getByText(/J. Michael Lockhart/).waitFor();
     assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     const next = reward.getByRole('button',{name:'Continuar',exact:true});
     const box = await next.boundingBox();
     assert.ok(box && box.y + box.height <= 568);
     await reward.getByRole('button',{name:'Compartir esta sabiduría'}).click();
     const call = await page.waitForFunction(() => window.shareCall).then(handle => handle.jsonValue());
+    const painted = await page.evaluate(()=>window.cardLines.join(''));
+    assert.ok(painted.includes('J. Michael Lockhart / USFWS'));
+    assert.ok(painted.includes('https://creativecommons.org/licenses/by/2.0/'));
+    assert.ok(painted.includes('Imagen redimensionada y convertida a WebP.'));
     assert.equal(call.method,'share');
     assert.deepEqual(Object.keys(call.data),['png']);
     assert.equal(Buffer.from(call.data.png,'base64').subarray(1,4).toString(),'PNG');
