@@ -51,6 +51,7 @@ picture.addEventListener('error', unavailableImage);
 
 function renderWisdom({image,quote}) {
   const src = image ? `wisdom/images/${image.id}.webp` : '';
+  const licenseName = image?.license === 'Public domain' ? t('Public domain') : image?.license;
   const credit = image ? [image.title,image.author].join(' · ') : '';
   const text = quote?.[language] ?? t('The minutes of this meeting are unavailable.');
   current = {
@@ -59,7 +60,8 @@ function renderWisdom({image,quote}) {
     author:quote?.author ?? '',
     credit,
     // Preserve the work's source and license in the share image without any journal context.
-    attribution: image ? [image.title,image.author,image.license,t('Resized and converted to WebP.'),image.source,image.licenseUrl] : []
+    attribution: image ? [image.title,image.author,licenseName,t('Resized and converted to WebP.'),image.source,image.licenseUrl,
+      ...(image.category === 'public-figures' ? [t('Image and quote paired at random. No endorsement implied.')] : [])] : []
   };
   quoteText.textContent = text;
   quoteAuthor.parentElement.hidden = !current.author;
@@ -68,10 +70,13 @@ function renderWisdom({image,quote}) {
   quoteAuthor.textContent = current.author;
   const license = dialog.querySelector('#wisdom-license');
   license.hidden = !image;
-  license.textContent = image?.license ?? '';
+  license.textContent = licenseName ?? '';
   if (image) license.href = image.licenseUrl;
   else license.removeAttribute('href');
-  dialog.querySelector('#wisdom-changes').textContent = image ? t('Resized and converted to WebP.') : '';
+  dialog.querySelector('#wisdom-changes').textContent = image ? [
+    t('Resized and converted to WebP.'),
+    image.category === 'public-figures' ? t('Image and quote paired at random. No endorsement implied.') : ''
+  ].join(' ').trim() : '';
   imageCredit.textContent = credit;
   imageCredit.hidden = !image;
   if (image) imageCredit.href = image.source;

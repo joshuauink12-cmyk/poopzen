@@ -23,8 +23,19 @@ function draw(library,deck,random,spaceCategories = false) {
   return {item:byId.get(id),state:{queue,last:id}};
 }
 
+// A replacement inherits the old picture's place, including the last draw.
+const replacements = new Map([
+  ['62549853','67144751'], ['117978368','29521734'], ['127245304','42812335'],
+  ['231792','33527'], ['148344970','6640482']
+]);
+const currentId = id => replacements.get(id) ?? id;
+
 export function drawWisdom(images,quotes,previous,random = Math.random) {
-  const image = draw(images,previous?.images,random,true);
+  const saved = previous?.images;
+  const image = draw(images,{
+    queue:Array.isArray(saved?.queue) ? saved.queue.map(currentId) : [],
+    last:currentId(saved?.last)
+  },random,true);
   // Quote categories do not influence either deck's order.
   const quote = draw(quotes,previous?.quotes,random);
   return {image:image.item,quote:quote.item,state:{images:image.state,quotes:quote.state}};
