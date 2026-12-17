@@ -43,6 +43,15 @@ public class OfflineAppTest {
             waitFor(scenario,"location.origin === 'https://localhost' && !!document.querySelector('#page h1')");
             evaluate(scenario,"fetch('./audio/inner-peace.mp3').then(r => r.arrayBuffer()).then(b => window.audioReady=b.byteLength>1000); true");
             waitFor(scenario,"window.audioReady === true && typeof Capacitor.nativePromise === 'function'");
+            evaluate(scenario, """
+                import('./wisdom-data.js').then(async ({images,quotes}) => {
+                    const response = await fetch('./wisdom/images/' + images[0].id + '.webp');
+                    const bytes = new Uint8Array(await response.arrayBuffer());
+                    window.wisdomReady = response.ok && images.length === 200 && quotes.length === 500
+                        && String.fromCharCode(...bytes.slice(8,12)) === 'WEBP';
+                }); true
+                """);
+            waitFor(scenario,"window.wisdomReady === true");
 
             String key = "poopzen.test." + java.util.UUID.randomUUID();
             try {

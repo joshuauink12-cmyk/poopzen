@@ -42,6 +42,15 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+        <provider
+            android:name=".WisdomShareProvider"
+            android:authorities="${applicationId}.wisdomshare"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/wisdom_share_paths" />
+        </provider>
     </application>
 
 </manifest>

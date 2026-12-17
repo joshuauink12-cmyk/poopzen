@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
         SplashScreen.installSplashScreen(this);
         registerPlugin(BackupFilesPlugin.class);
         registerPlugin(ReminderPlugin.class);
+        registerPlugin(WisdomSharePlugin.class);
         super.onCreate(savedInstanceState);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {

@@ -1,6 +1,6 @@
 # PoopZen for Android
 
-The Android project is on the `android-development` branch. It uses Capacitor 8, version name `1.3.0`, version code `2`, and the proposed application ID `com.poopzen.app`. Confirm that ID in Google Play Console before preparing a store release. The project's current minimum is Android 7.0 (API 24), with Android SDK 36 used to compile and target the app. Older phones still need an up-to-date Android System WebView.
+The Android project is on the `android-development` branch. It uses Capacitor 8, version name `1.4.0`, version code `3`, and the proposed application ID `com.poopzen.app`. Confirm that ID in Google Play Console before preparing a store release. The project's current minimum is Android 7.0 (API 24), with Android SDK 36 used to compile and target the app. Older phones still need an up-to-date Android System WebView.
 
 ## Open in Android Studio on Windows
 
@@ -47,7 +47,7 @@ Enable the 24-hour inactivity reminder in PoopZen Settings. On Android 13 and la
 
 When PoopZen leaves the screen, Android schedules a single local job with a 24-hour minimum delay. Opening PoopZen cancels the job and clears its notification. The reminder needs no network. Android may deliver it later during battery saving or Doze. Rebooting or force-stopping the app can cancel the job. Opening and leaving PoopZen again starts a fresh inactivity period.
 
-Run the connected tests on a clean emulator or test phone. The reminder test checks the opt-in, permission handling, 24-hour scheduling, Spanish notification text, and cancellation. For a real-device check, deny the permission and confirm the setting remains off. Allow it, leave the app, and verify that one notification arrives after at least 24 hours and opens PoopZen when tapped. Return before the delay on a second run to confirm that the old reminder is canceled. Confirm version code 2 is higher than any code already uploaded to Play Console before publishing.
+Run the connected tests on a clean emulator or test phone. The reminder test checks the opt-in, permission handling, 24-hour scheduling, Spanish notification text, and cancellation. For a real-device check, deny the permission and confirm the setting remains off. Allow it, leave the app, and verify that one notification arrives after at least 24 hours and opens PoopZen when tapped. Return before the delay on a second run to confirm that the old reminder is canceled. Confirm version code 3 is higher than any code already uploaded to Play Console before publishing.
 
 ### Developer-only 30-second test
 
@@ -56,3 +56,7 @@ From `android/`, run `./gradlew -PpoopzenQuickReminder=true :app:installDebug` (
 On an unlocked test device, open the test app, enable its inactivity reminder, allow notifications, then press Home. Keep the device awake. The OS can post the reminder after 30 seconds or later. Tap it to reopen PoopZen. Repeat and return before 30 seconds to verify cancellation. On a fresh test installation on Android 13 or later, deny the permission first and verify the setting stays off. Then allow it in Android Settings and try again. Uninstall the separate test app when finished.
 
 To automate the scheduler, cancellation, and notification tap on an unlocked emulator or phone, run `./gradlew -PpoopzenQuickReminder=true :app:connectedDebugAndroidTest`. The real-delivery test waits for Android to run the job and taps its notification in the system shade. It allows up to two minutes for delivery to account for OS scheduling. For device runs, use the separate test installation or a clean test device.
+
+## Words of Shitdom
+
+Every newly saved manual or timed bowel movement opens the reward dialog. Check both save paths in airplane mode, then use Continue to dismiss it. The Android share button opens the system share sheet with a PNG from the app's cache. Cancel the chooser and share again to a trusted local app. Verify that the recipient receives only the picture, quote, credits, and PoopZen watermark. On the next share, PoopZen removes its cached share cards that are older than one day.
