@@ -6,7 +6,7 @@ const dist = new URL('../dist/',import.meta.url);
 await rm(dist,{recursive:true,force:true});
 const audio = await readdir(new URL('../audio/',import.meta.url));
 for (const name of audio.filter(name => name.endsWith('.mp3'))) assets.push('audio/'+name);
-assets.push('audio/LICENSE.txt');
+assets.push('audio/LICENSE.txt','audio/manifest.json');
 await mkdir(new URL('audio/',dist),{recursive:true});
 await Promise.all(assets.map(name => copyFile(new URL('../'+name,import.meta.url),new URL(name,dist))));
 

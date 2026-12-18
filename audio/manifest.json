@@ -1,0 +1,462 @@
+[
+  {
+    "id": "bamboo-spirit",
+    "name": "Bamboo Spirit",
+    "sources": [
+      {
+        "creator": "Antti Luode",
+        "url": "https://commons.wikimedia.org/wiki/File:Do_you_Shakuhachi_(Antti_Luode).mp3",
+        "revision": "1207402770",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "attribution": "“Do you Shakuhachi” by Antti Luode. CC BY 3.0."
+      }
+    ],
+    "modifications": "Excerpted, filtered, loudness matched, peak limited, loop crossfaded and encoded to 32 kHz MP3.",
+    "seconds": 126.0,
+    "bytes": 1872116,
+    "sha256": "6938638ce887b130096989268f44aa752df057b856a0d877b03252bc06f9a312",
+    "lufs": -24.1,
+    "truePeakDBTP": -11.6,
+    "seamDeltaSigma": 1.92
+  },
+  {
+    "id": "brown-noise",
+    "name": "Brown Noise",
+    "sources": [
+      {
+        "creator": "PoopZen",
+        "url": "https://github.com/joshuauink12-cmyk/poopzen/blob/development/scripts/ambient.py",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "None required"
+      }
+    ],
+    "modifications": "Original synthesis, no third-party samples. Encoded to MP3.",
+    "seconds": 84.0,
+    "bytes": 977840,
+    "sha256": "e04f9308c0a73f725d0a78069b7adb3b2e8ac97bc57f863f69a8f833f76bfaf3",
+    "lufs": -24.0,
+    "truePeakDBTP": -11.7,
+    "seamDeltaSigma": 1.68
+  },
+  {
+    "id": "complete",
+    "name": "Completion chime",
+    "sources": [
+      {
+        "creator": "PoopZen",
+        "url": "https://github.com/joshuauink12-cmyk/poopzen/blob/development/scripts/generate-audio.py",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "None required"
+      }
+    ],
+    "modifications": "Original synthesis, no third-party samples. Encoded to MP3.",
+    "seconds": 1.6,
+    "bytes": 9332,
+    "sha256": "7adf9c6e8c01e7501ba15b9d3f8c426c7cb2ad8f9d582f6d2faf21008696701d",
+    "lufs": -19.4,
+    "truePeakDBTP": -9.9,
+    "seamDeltaSigma": 0.01
+  },
+  {
+    "id": "cozy-fire",
+    "name": "Cozy Fire",
+    "sources": [
+      {
+        "creator": "Glaneur de sons",
+        "url": "https://commons.wikimedia.org/wiki/File:Campfire_sound_ambience.ogg",
+        "revision": "846870625",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "attribution": "“Campfire sound ambience” by Glaneur de sons. CC BY 3.0.\nA campfire recording used as a fireplace-style soundscape."
+      }
+    ],
+    "modifications": "Excerpted, filtered, loudness matched, peak limited, loop crossfaded and encoded to 32 kHz MP3.",
+    "seconds": 53.0,
+    "bytes": 546668,
+    "sha256": "2d15b9bdebf20e528fca7d1b584096ecff619042bacd837ecc592f3f885f926a",
+    "lufs": -25.5,
+    "truePeakDBTP": -2.3,
+    "seamDeltaSigma": 0.06
+  },
+  {
+    "id": "deep-space",
+    "name": "Deep Space",
+    "sources": [
+      {
+        "creator": "PoopZen",
+        "url": "https://github.com/joshuauink12-cmyk/poopzen/blob/development/scripts/ambient.py",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "None required"
+      }
+    ],
+    "modifications": "Original synthesis, no third-party samples. Encoded to MP3.",
+    "seconds": 84.0,
+    "bytes": 486584,
+    "sha256": "5f8e07b339aa4993e1c1e15b3f1fcd6922051c2b4e7ae01bfaceb0de09d9d6f7",
+    "lufs": -24.0,
+    "truePeakDBTP": -14.8,
+    "seamDeltaSigma": 0.82
+  },
+  {
+    "id": "deep-zen",
+    "name": "Deep Zen",
+    "sources": [
+      {
+        "creator": "MusicLFiles",
+        "url": "https://commons.wikimedia.org/wiki/File:Placid_Ambient_by_MusicLFiles.ogg",
+        "revision": "1142868901",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "“Placid Ambient” by MusicLFiles. CC BY 4.0."
+      }
+    ],
+    "modifications": "Excerpted, filtered, loudness matched, peak limited, loop crossfaded and encoded to 32 kHz MP3.",
+    "seconds": 128.0,
+    "bytes": 1729484,
+    "sha256": "a4ad587ba0f4d454cd3eb1523180e93de3c3f9ce743fcf3b595f18faed311b65",
+    "lufs": -24.1,
+    "truePeakDBTP": -12.5,
+    "seamDeltaSigma": 1.14
+  },
+  {
+    "id": "exhale",
+    "name": "Exhale cue",
+    "sources": [
+      {
+        "creator": "PoopZen",
+        "url": "https://github.com/joshuauink12-cmyk/poopzen/blob/development/scripts/generate-audio.py",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "None required"
+      }
+    ],
+    "modifications": "Original synthesis, no third-party samples. Encoded to MP3.",
+    "seconds": 0.52,
+    "bytes": 3032,
+    "sha256": "725811b6c0ee487cd0942a3a9055a5d2bda04cc761f92c1dfd1b0f49054629dd",
+    "lufs": -22.3,
+    "truePeakDBTP": -14.8,
+    "seamDeltaSigma": 0.02
+  },
+  {
+    "id": "fart",
+    "name": "Comic cue",
+    "sources": [
+      {
+        "creator": "PoopZen",
+        "url": "https://github.com/joshuauink12-cmyk/poopzen/blob/development/scripts/generate-audio.py",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "None required"
+      }
+    ],
+    "modifications": "Original synthesis, no third-party samples. Encoded to MP3.",
+    "seconds": 0.62,
+    "bytes": 4040,
+    "sha256": "73feaddc13096d7317b2aae1a3bddf9d98bceff3d44f6f97d0089dee72fc8c30",
+    "lufs": -20.0,
+    "truePeakDBTP": -9.9,
+    "seamDeltaSigma": 0.03
+  },
+  {
+    "id": "forest-rain",
+    "name": "Forest Rain",
+    "sources": [
+      {
+        "creator": "Gravity Sound",
+        "url": "https://commons.wikimedia.org/wiki/File:Rain_on_leaves_(Gravity_Sound).wav",
+        "revision": "633835431",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "“Rain on leaves” by Gravity Sound. CC BY 4.0."
+      }
+    ],
+    "modifications": "Excerpted, filtered, loudness matched, peak limited, loop crossfaded and encoded to 32 kHz MP3.",
+    "seconds": 76.0,
+    "bytes": 685340,
+    "sha256": "fd1efe58625061996064d923439ad846c85678d25274618c5879108a2d4b0ee5",
+    "lufs": -24.0,
+    "truePeakDBTP": -10.8,
+    "seamDeltaSigma": 1.07
+  },
+  {
+    "id": "inhale",
+    "name": "Inhale cue",
+    "sources": [
+      {
+        "creator": "PoopZen",
+        "url": "https://github.com/joshuauink12-cmyk/poopzen/blob/development/scripts/generate-audio.py",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "None required"
+      }
+    ],
+    "modifications": "Original synthesis, no third-party samples. Encoded to MP3.",
+    "seconds": 0.52,
+    "bytes": 3212,
+    "sha256": "eb322031fc5f7248dd1401d0970ce2ab92eb95ec2d69f8a9fd1a839408de0b5e",
+    "lufs": -22.5,
+    "truePeakDBTP": -14.9,
+    "seamDeltaSigma": 0.04
+  },
+  {
+    "id": "inner-peace",
+    "name": "Inner Peace",
+    "sources": [
+      {
+        "creator": "Valera N. Trubin",
+        "url": "https://commons.wikimedia.org/wiki/File:The_sound_of_a_singing_bowl.wav",
+        "revision": "933052037",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Mix of “The sound of a singing bowl” by Valera N. Trubin (CC BY 4.0)\nand an excerpt of “Placid Ambient” by MusicLFiles (CC BY 4.0).\nThe bowl was faded, level-matched, and placed four times over the ambient bed."
+      },
+      {
+        "creator": "MusicLFiles",
+        "url": "https://commons.wikimedia.org/wiki/File:Placid_Ambient_by_MusicLFiles.ogg",
+        "revision": "1142868901",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Mix of “The sound of a singing bowl” by Valera N. Trubin (CC BY 4.0)\nand an excerpt of “Placid Ambient” by MusicLFiles (CC BY 4.0).\nThe bowl was faded, level-matched, and placed four times over the ambient bed."
+      }
+    ],
+    "modifications": "Excerpted, filtered, loudness matched, peak limited, loop crossfaded and encoded to 32 kHz MP3. Faded bowl layered four times over the ambient bed.",
+    "seconds": 90.0,
+    "bytes": 1216340,
+    "sha256": "04afc7f9ba7556afb0c378d7798e95647d450db4a4140798ede8c5058c669dd5",
+    "lufs": -24.1,
+    "truePeakDBTP": -12.9,
+    "seamDeltaSigma": 2.03
+  },
+  {
+    "id": "japanese-garden",
+    "name": "Japanese Garden",
+    "sources": [
+      {
+        "creator": "PoopZen",
+        "url": "https://github.com/joshuauink12-cmyk/poopzen/blob/development/scripts/ambient.py",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "None required"
+      }
+    ],
+    "modifications": "Original synthesis, no third-party samples. Encoded to MP3.",
+    "seconds": 84.0,
+    "bytes": 1299284,
+    "sha256": "fcb28574a191dd17b7c613a80ad365bfa43bf1958e2fda26c4cf044455a5f3ad",
+    "lufs": -24.0,
+    "truePeakDBTP": -11.2,
+    "seamDeltaSigma": 0.88
+  },
+  {
+    "id": "let-it-flow",
+    "name": "Let It Flow",
+    "sources": [
+      {
+        "creator": "Luftrum",
+        "url": "https://commons.wikimedia.org/wiki/File:Oceanwavescrushing.ogg",
+        "revision": "1129833281",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "attribution": "“Oceanwavescrushing” by Luftrum. CC BY 3.0."
+      }
+    ],
+    "modifications": "Excerpted, filtered, loudness matched, peak limited, loop crossfaded and encoded to 32 kHz MP3.",
+    "seconds": 110.0,
+    "bytes": 1630052,
+    "sha256": "70ea5cadec4a52419e1b9fff596aee497bfd836d9f5d843fc990b35fa658e371",
+    "lufs": -24.1,
+    "truePeakDBTP": -10.3,
+    "seamDeltaSigma": 0.31
+  },
+  {
+    "id": "midnight-storm",
+    "name": "Midnight Storm",
+    "sources": [
+      {
+        "creator": "stephan",
+        "url": "https://commons.wikimedia.org/wiki/File:Thunderstorm_after_hot_summer_day_17_minutes_01_of_04.ogg",
+        "revision": "1256240752",
+        "license": "Public domain",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Thunderstorm_after_hot_summer_day_17_minutes_01_of_04.ogg#Licensing",
+        "attribution": "None required"
+      }
+    ],
+    "modifications": "Excerpted, filtered, loudness matched, peak limited, loop crossfaded and encoded to 32 kHz MP3. Thunder attenuated.",
+    "seconds": 143.999125,
+    "bytes": 1933172,
+    "sha256": "b894c1e2dd635adf2869fb1783b33ff90261fffc6953eb94f81689d956a3ab07",
+    "lufs": -25.1,
+    "truePeakDBTP": -9.8,
+    "seamDeltaSigma": 0.76
+  },
+  {
+    "id": "natural-release",
+    "name": "Natural Release",
+    "sources": [
+      {
+        "creator": "DivyaCM",
+        "url": "https://commons.wikimedia.org/wiki/File:Dawn_chorus_at_Glencairnie_big_bungalow_Craigmore_DM.ogg",
+        "revision": "1166126536",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "“Dawn chorus at Glencairnie big bungalow Craigmore DM” by DivyaCM. CC BY 4.0."
+      }
+    ],
+    "modifications": "Excerpted, filtered, loudness matched, peak limited, loop crossfaded and encoded to 32 kHz MP3.",
+    "seconds": 120.0,
+    "bytes": 1120724,
+    "sha256": "f34a0bd8bad3d72006ab2057683260f9a680d216df8a5f9b4bab196fd73bb79d",
+    "lufs": -24.1,
+    "truePeakDBTP": -10.3,
+    "seamDeltaSigma": 0.35
+  },
+  {
+    "id": "rainy-window",
+    "name": "Rainy Window",
+    "sources": [
+      {
+        "creator": "cori",
+        "url": "https://commons.wikimedia.org/wiki/File:Rain_against_the_window.ogg",
+        "revision": "897888791",
+        "license": "Public domain",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Rain_against_the_window.ogg#Licensing",
+        "attribution": "None required"
+      }
+    ],
+    "modifications": "Excerpted, filtered, loudness matched, peak limited, loop crossfaded and encoded to 32 kHz MP3. Mono duplicated.",
+    "seconds": 73.0,
+    "bytes": 681596,
+    "sha256": "9063ec78e86551090d0731c96743d09f0ce8e6d60dfbeeb76b186f3bf774573c",
+    "lufs": -24.2,
+    "truePeakDBTP": -10.3,
+    "seamDeltaSigma": 0.47
+  },
+  {
+    "id": "sacred-rain",
+    "name": "Gentle Rain",
+    "sources": [
+      {
+        "creator": "Gravity Sound",
+        "url": "https://commons.wikimedia.org/wiki/File:Rain_drops_(Gravity_Sound).wav",
+        "revision": "633835425",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "“Rain drops” by Gravity Sound. CC BY 4.0."
+      }
+    ],
+    "modifications": "Excerpted, filtered, loudness matched, peak limited, loop crossfaded and encoded to 32 kHz MP3.",
+    "seconds": 70.0,
+    "bytes": 1112228,
+    "sha256": "9a59cb89b5592841cc34c5642f85e74c7f2bf25c11e075d5e83ceac418c8f8f7",
+    "lufs": -24.2,
+    "truePeakDBTP": -11.8,
+    "seamDeltaSigma": 1.04
+  },
+  {
+    "id": "sacred-river",
+    "name": "Sacred River",
+    "sources": [
+      {
+        "creator": "jackthemurray",
+        "url": "https://commons.wikimedia.org/wiki/File:433589_jackthemurray_stream-river-water-up-close.wav",
+        "revision": "768226425",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "None required"
+      }
+    ],
+    "modifications": "Excerpted, filtered, loudness matched, peak limited, loop crossfaded and encoded to 32 kHz MP3.",
+    "seconds": 63.88934375,
+    "bytes": 1170476,
+    "sha256": "5e1ad60dc0f21e78257a74c5ce406ca82f6085df8998168ceae45082c32d5a14",
+    "lufs": -24.2,
+    "truePeakDBTP": -5.6,
+    "seamDeltaSigma": 0.41
+  },
+  {
+    "id": "save",
+    "name": "Save droplet",
+    "sources": [
+      {
+        "creator": "PoopZen",
+        "url": "https://github.com/joshuauink12-cmyk/poopzen/blob/development/scripts/prepare-recordings.py",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "None required"
+      }
+    ],
+    "modifications": "Original synthesis, no third-party samples. Encoded to MP3.",
+    "seconds": 0.46,
+    "bytes": 3032,
+    "sha256": "414d4c9dd34c126fe65df1244a22cff4d490ec3cd06622d494a4c78c22fdd892",
+    "lufs": -27.9,
+    "truePeakDBTP": -17.5,
+    "seamDeltaSigma": 0.34
+  },
+  {
+    "id": "soft-wind",
+    "name": "Soft Wind",
+    "sources": [
+      {
+        "creator": "PoopZen",
+        "url": "https://github.com/joshuauink12-cmyk/poopzen/blob/development/scripts/ambient.py",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "None required"
+      }
+    ],
+    "modifications": "Original synthesis, no third-party samples. Encoded to MP3.",
+    "seconds": 84.0,
+    "bytes": 1027196,
+    "sha256": "000b8c410090c44f083111fd7892f6197b4e186fb4f30ee7c5d35adab64b8559",
+    "lufs": -24.0,
+    "truePeakDBTP": -11.0,
+    "seamDeltaSigma": 0.68
+  },
+  {
+    "id": "start",
+    "name": "Opening bell",
+    "sources": [
+      {
+        "creator": "PoopZen",
+        "url": "https://github.com/joshuauink12-cmyk/poopzen/blob/development/scripts/generate-audio.py",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "None required"
+      }
+    ],
+    "modifications": "Original synthesis, no third-party samples. Encoded to MP3.",
+    "seconds": 1.1,
+    "bytes": 7280,
+    "sha256": "66630e0b3b71133526162a968ff8dccae99340ad8b773dc701c6405e2183e6f3",
+    "lufs": -20.0,
+    "truePeakDBTP": -10.8,
+    "seamDeltaSigma": 0.0
+  },
+  {
+    "id": "throne-symphony",
+    "name": "Throne Symphony",
+    "sources": [
+      {
+        "creator": "Kevin MacLeod",
+        "url": "https://commons.wikimedia.org/wiki/File:Relaxing_Piano_Music_(ISRC_USUAN1500075).mp3",
+        "revision": "1086676947",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "attribution": "“Relaxing Piano Music” by Kevin MacLeod. CC BY 3.0."
+      }
+    ],
+    "modifications": "Excerpted, filtered, loudness matched, peak limited, loop crossfaded and encoded to 32 kHz MP3.",
+    "seconds": 118.0,
+    "bytes": 1454660,
+    "sha256": "54d6297f44859f3f2a5c5e84078fc5a5ba3b3e85cac81c28f031dd29eed7b2d7",
+    "lufs": -24.1,
+    "truePeakDBTP": -10.9,
+    "seamDeltaSigma": 0.3
+  }
+]

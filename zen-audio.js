@@ -3,7 +3,8 @@ import {t} from './i18n.js';
 const collections = {
   'Rain Collection': {'sacred-rain':'Gentle Rain','rainy-window':'Rainy Window','forest-rain':'Forest Rain','midnight-storm':'Midnight Storm'},
   'Nature Collection': {'natural-release':'Natural Release','let-it-flow':'Let It Flow','sacred-river':'Sacred River','cozy-fire':'Cozy Fire'},
-  'Zen Collection': {'inner-peace':'Inner Peace','throne-symphony':'Throne Symphony','bamboo-spirit':'Bamboo Spirit','deep-zen':'Deep Zen'}
+  'Zen Collection': {'inner-peace':'Inner Peace','throne-symphony':'Throne Symphony','bamboo-spirit':'Bamboo Spirit','deep-zen':'Deep Zen'},
+  'Stillness': {'japanese-garden':'Japanese Garden','deep-space':'Deep Space','brown-noise':'Brown Noise','soft-wind':'Soft Wind'}
 };
 const tracks = Object.assign({},...Object.values(collections));
 const storageKey = 'poopzen.audio.v1';
@@ -96,7 +97,11 @@ function context() {
   effectBus.connect(audio.destination);
   audio.addEventListener('statechange', () => {
     if (audio.state === 'interrupted' && (state === 'playing' || state === 'loading')) {
-      if (owner === 'meditation') resumeMeditationMusic = true;
+      if (owner === 'meditation') {
+        resumeMeditationMusic = true;
+        document.dispatchEvent(new Event('zen-interrupted'));
+      }
+      if (state === 'paused') return;
       pauseMusic();
     }
   });
@@ -137,6 +142,10 @@ function getBuffer(name,ctx) {
       throw reason;
     });
     buffers.set(name,download);
+    // Stale downloads must not accumulate when rapidly browsing or stopping.
+    if (Object.hasOwn(tracks,name)) download.then(() => {
+      if (![playingTrack,background?.track,preview?.saved.track].includes(name)) buffers.delete(name);
+    },() => {});
   }
   return buffers.get(name);
 }
@@ -297,7 +306,7 @@ export function startMeditationAudio(track,quick = false) {
   stopAmbient();
   owner = 'meditation';
   meditationQuick = quick;
-  meditationSilent = track === 'silent';
+  meditationSilent = track === 'silent' || !soundtrackEnabled();
   playingTrack = track && track !== 'silent' ? track : preferences.track;
   resumeMeditationMusic = false;
   meditationPaused = false;
@@ -350,6 +359,13 @@ export function sessionAudioView() {
     <label for="active-meditation-track">${t('Meditation soundtrack')}</label>
     <select id="active-meditation-track" data-audio="sessionTrack"><option value="silent">${t('Silence')}</option>${options(playingTrack,true)}</select>
     ${slider('musicVolume','active-meditation-volume','Meditation volume')}
+    <div class="zen-actions">${transport('mute','Mute audio')}<span class="hint" id="zen-audio-status" role="status"></span></div>
+    <p id="zen-audio-error" role="status"></p>
+    <details class="zen-audio-settings"><summary>${t('Audio cues')}</summary>
+      ${toggle('effects','Meditation and journal sounds')}
+      ${slider('effectVolume','session-cue-volume','Sound effects volume')}
+      ${toggle('startEffect','Start bell')}${toggle('breathingEffect','Breathing cues')}${toggle('completeEffect','Completion chime')}
+    </details>
   </div>`;
 }
 
@@ -366,7 +382,7 @@ export function globalAudioView() {
 
 export function audioView() {
   return `<section class="card zen-audio" data-audio-scope="zen" aria-labelledby="zen-audio-title">
-    <div class="section-header"><div><h2 id="zen-audio-title">${t('Zen audio')}</h2>
+    <div class="section-header"><div><h2 id="zen-audio-title" tabindex="-1">${t('Soundscapes')}</h2>
       <p>${t('Optional soundscapes and cues. Play a soundscape with or without a meditation.')}</p></div></div>
     <label for="zen-audio-track">${t('Soundscape')}</label>
     <select id="zen-audio-track" data-audio="track">${options(preferences.track,true)}</select>
@@ -396,7 +412,12 @@ export function audioView() {
 
 export function syncControls() {
   const activeTrack = document.getElementById('active-meditation-track');
-  if (activeTrack && owner === 'meditation') activeTrack.value = meditationSilent ? 'silent' : playingTrack;
+  if (activeTrack && owner === 'meditation') {
+    activeTrack.value = meditationSilent ? 'silent' : playingTrack;
+    document.getElementById('zen-audio-status').textContent = t(statusText[state]);
+    document.getElementById('zen-audio-error').textContent = t(error);
+    document.querySelector('.session-audio-controls [data-audio="mute"]').setAttribute('aria-pressed',String(preferences.muted));
+  }
   for (const panel of document.querySelectorAll('[data-audio-scope]')) {
     const global = panel.dataset.audioScope === 'global';
     const active = ['playing','loading'].includes(state);
@@ -421,7 +442,7 @@ export function selectMeditationTrack(track) {
   if (menu) menu.value = track;
   save();
   if (owner === 'meditation') {
-    const leavingSilence = meditationSilent && soundtrackEnabled();
+    const leavingSilence = meditationSilent;
     meditationSilent = false;
     offset = 0;
     if (['playing','loading'].includes(state) || (leavingSilence && !meditationPaused)) playMusic(track);
@@ -458,7 +479,7 @@ document.addEventListener('click', event => {
   const button = event.target.closest('button[data-audio]');
   if (!button) return;
   const action = button.dataset.audio;
-  const global = button.closest('[data-audio-scope]').dataset.audioScope === 'global';
+  const global = button.closest('[data-audio-scope]')?.dataset.audioScope === 'global';
   if (action === 'play') {
     endPreview();
     if (owner === 'meditation') meditationSilent = false;
@@ -525,6 +546,7 @@ document.addEventListener('change', event => {
   }
   if (event.target.type === 'checkbox') {
     preferences[field] = event.target.checked;
+    if (!event.target.checked && ['effects','breathingEffect'].includes(field)) cancelZenCues();
     if (event.target.checked) prepareAudio('save');
   }
   save();
