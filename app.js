@@ -1,3 +1,6 @@
+import {hallSettings,hallView,flush,setRegistering} from './hall.js';
+import {snapshot,track,migrate,restoreHall} from './hall-store.js';
+import {hallKey,validateHall} from './hall-engine.js';
 import {openWisdom, prepareWisdom} from './wisdom.js';
 import {t, language, setLanguage} from './i18n.js';
 import {isPoop, localDay, decodeDuration, validateEntries, readBackup, mergeEntries, csv, csvColumns, gutAlert} from './data.js';
@@ -14,8 +17,9 @@ const themeKey = 'poopzen.theme.v1';
 const languageKey = 'poopzen.language.v1';
 const gutPreferenceKey = 'poopzen.gut-alert-enabled.v1';
 const gutEpisodeKey = 'poopzen.gut-alert-episode.v1';
-const pages = ['dashboard','journal','insights','zen','settings'];
+const pages = ['dashboard','journal','insights','zen','hall','settings'];
 const icons = {
+  cup:'<path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v6m-5 0h10"/>',
   zen: '<path d="M12 20C3 20 3 12 3 10c4 0 7 2 9 6 2-4 5-6 9-6 0 2 0 10-9 10Zm-4-8c0-4 2-7 4-9 2 2 4 5 4 9"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   book: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6"/>',
@@ -116,7 +120,8 @@ function persist(change) {
 function notify(message) {
   clearTimeout(statusTimer);
   $('#status').textContent = message;
-  statusTimer = setTimeout(() => { $('#status').textContent = ''; }, 4500);
+  flush();
+  statusTimer = setTimeout(() => { $('#status').textContent = ''; flush(); }, 4500);
 }
 
 function localDateTime(date) {
@@ -136,6 +141,7 @@ function updateClock() {
 }
 
 function render() {
+  setRegistering(Boolean(session));
   const hash = location.hash.slice(1);
   const page = pages.includes(hash) ? hash : 'dashboard';
   $('#today').textContent = dateFormat(new Date(),{weekday:'long',month:'long',day:'numeric'});
@@ -143,12 +149,15 @@ function render() {
     if (link.dataset.page === page) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   });
+  if(['hall','insights','settings'].includes(page)&&$('#page').dataset.route!==page) track(page);
+  $('#page').dataset.route=page;
   const views = {
+    hall:hallView,
     dashboard: () => dashboard(entries,session),
     journal: () => journal(entries,filters,icon),
     insights: () => insights(entries,range,geographyRange),
     zen: zenView,
-    settings: () => settings(document.documentElement.dataset.theme === 'dark',gutEnabled(),isAndroid ? reminderEnabled : null)
+    settings: () => settings(document.documentElement.dataset.theme === 'dark',gutEnabled(),isAndroid ? reminderEnabled : null)+hallSettings()
   };
   const error = storageError ? `<p class="card" role="alert">${t('PoopZen could not read your saved entries. Check whether browser storage is available.')}</p>` : '';
   $('#page').innerHTML = error + views[page]();
@@ -164,6 +173,7 @@ function render() {
   syncControls();
   updateClock();
   updateZen(completeZen);
+  flush();
 }
 
 function completeZen(message) {
@@ -350,6 +360,7 @@ entryForm.addEventListener('submit', event => {
       session = null;
       try { localStorage.removeItem(sessionKey); } catch { /* Saved ID prevents restoring a stale timer. */ }
     }
+    track('entry',{row:{...entry,timed:Boolean(active)},edit:Boolean(edit)});
     entryDialog.close();
     render();
     playCue('save',poop && !edit);
@@ -410,6 +421,7 @@ function toggleTheme() {
   try {
     localStorage.setItem(themeKey, document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
     applyTheme();
+    if(document.documentElement.dataset.theme==='dark') track('dark');
     render();
     $('[data-action="theme"]')?.focus();
   } catch {
@@ -425,7 +437,7 @@ function openConfirmation(kind,id = null) {
     delete:['Delete this entry?','This entry will be permanently removed.'],
     clear:['Delete all entries?','This permanently removes the journal and any active session from this browser.'],
     'clear-meditations':['Delete meditation history?','This removes completed meditation sessions and their moods from this browser.'],
-    replace:['Replace journal?',pendingImport?.meditations ?
+    replace:['Replace journal?',pendingImport?.achievements ? 'This replaces the journal, meditation history and Hall of Shit with the backup.' : pendingImport?.meditations ?
       'This replaces saved journal entries and meditation history with the selected backup.' :
       'This replaces all saved entries with the selected backup.']
   };
@@ -438,8 +450,9 @@ function openConfirmation(kind,id = null) {
   confirmDialog.querySelector('[data-action="close"]').focus();
 }
 
-function importBackup({journal:incoming,meditations},replace) {
-  const previous = meditations ? localStorage.getItem(key) : null;
+function importBackup({journal:incoming,meditations,achievements},replace) {
+  const keys=[key,'poopzen.meditations.v1',hallKey];
+  const previous=keys.map(k=>localStorage.getItem(k));
   let added = 0;
   persist(saved => {
     const current = replace ? [] : saved;
@@ -448,14 +461,16 @@ function importBackup({journal:incoming,meditations},replace) {
     return next;
   });
   let addedMeditations = 0;
-  if (meditations) {
-    try { addedMeditations = mergeMeditations(meditations,replace); }
-    catch (error) {
-      if (previous === null) localStorage.removeItem(key);
-      else localStorage.setItem(key,previous);
-      reload();
-      throw error;
-    }
+  try {
+    if(meditations) addedMeditations=mergeMeditations(meditations,replace);
+    restoreHall(achievements,replace,entries,meditationRecords());
+  } catch(error) {
+    keys.forEach((k,i)=>{
+      if(previous[i]===null) localStorage.removeItem(k);
+      else if(localStorage.getItem(k)!==previous[i]) localStorage.setItem(k,previous[i]);
+    });
+    reload();
+    throw error;
   }
   reload();
   const journalMessage = `${t('Entries imported')}: ${added}. ${t('Duplicates skipped')}: ${incoming.length-added}.`;
@@ -535,7 +550,7 @@ $('#import-form').addEventListener('submit', async event => {
       if (!isCurrent()) return;
       const journal = readBackup(text);
       const backup = JSON.parse(text);
-      incoming = {journal,meditations:Object.hasOwn(backup,'meditations') ? validateMeditations(backup.meditations) : null};
+      incoming = {journal,achievements:Object.hasOwn(backup,'achievements')?validateHall(backup.achievements):null,meditations:Object.hasOwn(backup,'meditations') ? validateMeditations(backup.meditations) : null};
     } catch {
       if (isCurrent()) error.textContent = t('This backup is invalid or unsupported. Your journal was not changed.');
       return;
@@ -580,13 +595,14 @@ function exportEntries(format) {
     const saved = readEntries();
     const meditations = meditationRecords();
     const content = format === 'csv' ? csv(saved,csvColumns.map(t),meditations,t) :
-      JSON.stringify({version:3,entries:saved,meditations},null,2);
+      JSON.stringify({version:3,entries:saved,meditations,achievements:snapshot()},null,2);
     const mime = format === 'csv' ? 'text/csv;charset=utf-8' : 'application/json';
     const fileContent = (format === 'csv' ? '\uFEFF' : '') + content;
     const url = URL.createObjectURL(new Blob([fileContent],{type:mime}));
     clearExport();
     preparedExport = {url,content,fileContent,filename:`poopzen-${localDay(new Date())}.${format}`};
     showExport();
+    track(format==='csv'?'csv':'export');
     // Use the attached link and keep its blob available for browsers and previews that
     // ignore scripted downloads or need more time before opening the file.
     if (isAndroid) saveAndroidExport();
@@ -638,6 +654,7 @@ async function copyExport() {
   const field = $('#export-text');
   try {
     await navigator.clipboard.writeText(field.value);
+    track('copy');
     notify(t('Export text copied.'));
   } catch {
     field.focus();
@@ -738,6 +755,7 @@ function applyLanguage() {
 $('#language').addEventListener('change', event => {
   try {
     localStorage.setItem(languageKey,event.target.value);
+    if(language!==event.target.value) track('language');
     applyLanguage();
     render();
   } catch {
@@ -797,6 +815,11 @@ document.addEventListener('close', () => {
 },true);
 
 window.addEventListener('storage', event => {
+  if(event.key===hallKey){
+    if(location.hash==='#hall') render();
+    if(!event.newValue||!snapshot().alerts) document.dispatchEvent(new Event('hall-clear'));
+    return;
+  }
   if (![key,sessionKey,themeKey,languageKey,gutPreferenceKey,null].includes(event.key)) return;
   if (event.key === languageKey || event.key === null) {
     // Rebuilding translated radio groups would erase an in-progress form.
@@ -810,6 +833,7 @@ window.addEventListener('storage', event => {
 applyTheme();
 applyLanguage();
 reload();
+if(!storageError) migrate(entries);
 render();
 let renderedDay = localDay(new Date());
 setInterval(() => {

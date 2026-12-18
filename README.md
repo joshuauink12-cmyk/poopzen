@@ -92,3 +92,13 @@ After the repository changes are approved and pushed, import the repository in V
 - **1.0.0 — The First Drop** introduces the journal, timers, moods, relief, and duration tracking.
 
 See [CHANGELOG.md](CHANGELOG.md) for details. The [development handoff](DEVELOPMENT.md) records the fixes, verification coverage, and work still pending.
+
+## Hall of Shit
+
+Open **Hall of Shit** from the sidebar or the link beside the mobile logo. Select any medal for its details. The collection follows ordinary activity. Never change when you go to the bathroom, sleep or breathe to collect a medal. The 30 secret entries hide their artwork and rules in the interface. The offline source is readable.
+
+Notices are in-app only. Settings lets you hide them or opt into a quiet version of the save cue with effects enabled. **Retrospective** means the journal or saved practice history supplies evidence but no unlock timestamp. The Hall does not infer previous gallery visits from shuffled queues. Currently loaded cards and successfully started soundscapes count going forward. A share records a handoff or download request, not confirmation of delivery.
+
+JSON backups include the Hall. CSV stays unchanged. Merge combines IDs and keeps the earliest known dates and local notice choices. For anonymous counters it takes the greater snapshot or the total proven by merged records, whichever is higher. Separate unlogged activities on different devices cannot be distinguished from duplicate backups. Replace restores the supplied collection and preferences. Older backups without the Hall preserve it and add any retrospective evidence. Unknown trophy IDs are ignored. Deleting entries or meditation history keeps unlocked trophies. Clearing all site or app data removes the Hall too.
+
+Active practices request screen wakefulness where supported. Pausing, stopping, leaving or finishing releases it. You can still lock the screen. Browser support and power policies vary.

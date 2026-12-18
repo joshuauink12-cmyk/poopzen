@@ -1,6 +1,7 @@
 const es = {
   "Backup file saved.":"Archivo de respaldo guardado.",
   "Could not save the file. You can try again or copy the backup text.":"No se pudo guardar el archivo. Puedes volver a intentarlo o copiar el texto de la copia.",
+  "This replaces the journal, meditation history and Hall of Shit with the backup.":"Esto sustituye el diario, el historial de meditación y Hall of Shit por los de la copia.",
   "Duration":"Duración",
   "Spoken guidance":"Guía de voz","Synthetic voice":"Voz sintética",
   "Female voice":"Voz femenina","Male voice":"Voz masculina","No narration":"Sin narración",

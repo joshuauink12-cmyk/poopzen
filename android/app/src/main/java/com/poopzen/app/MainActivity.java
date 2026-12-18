@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
+        registerPlugin(PracticeScreenPlugin.class);
         registerPlugin(BackupFilesPlugin.class);
         registerPlugin(ReminderPlugin.class);
         registerPlugin(WisdomSharePlugin.class);
@@ -58,6 +59,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onPause() {
+        getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (getBridge() != null) {
             getBridge().getWebView().evaluateJavascript(
                 "window.dispatchEvent(new Event('poopzen-native-pause'))", null

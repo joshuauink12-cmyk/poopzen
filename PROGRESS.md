@@ -1,0 +1,17 @@
+# PoopZen 1.4.0 · Hall of Shit
+
+## Completed
+Started from verified development 4aee6f5 and android-development 5214e7d. Shared checkpoints cover the catalog, engine, UI, local activity, wake lock, imports, notifications and tests. The Android branch retains the native file picker, reminders, sharing and interruption handling and adds the permission-free PracticeScreen bridge.
+
+The 100 bilingual trophies are distributed 35 / 25 / 20 / 15 / 5 from Common to Legendary. The 30 concealed trophies are distributed 4 / 9 / 9 / 7 / 1. All conditions have positive fixtures. Local secrets are concealed by the interface and remain readable in the source. Existing scripts, audio, images and shuffled reward content are unchanged.
+
+## Verification
+- Web production build and 66 tests passed. WebKit mobile Hall smoke and Chromium mobile/desktop checks passed. Axe found no violations in the tested English light and Spanish dark collections. The privacy smoke checked all 30 secrets, a full browser data reset and external requests.
+- Android branch regression suite passed all 68 tests. Capacitor sync, unsigned APKs, release AAB, standard and isolated reminder JVM runs passed. Instrumentation compiled only. Both npm audits reported zero vulnerabilities.
+- Release APK 48,309,319 bytes (+22,794). Debug APK 49,286,920 bytes. Release AAB 47,684,164 bytes. Each archive matched the built app and the original media hashes.
+- Backups retain version 3. Merges union discovery IDs and preserve the higher anonymous counter or proven record count to prevent duplicate imports. Independent anonymous activities cannot be added exactly across devices. Clearing the entire app or site storage resets local trophies. Individual journal and history deletion do not.
+
+## Continuation
+No shared implementation or asset generation is pending. Verify branch heads with git ls-remote before starting any further work. Keep main, signing identity, production deployment and Google Play untouched without new authorization. The owner catalog, screenshots and review files are in the delivery bundle outside the deployed application.
+
+Next run the connected tests on a clean test phone, then test upgrades on a separate backed-up profile. Follow ANDROID.md on android-development for screen timeout, background interruptions, audio, file exchange, sharing and reminder checks. Confirm the Play version-code history before publishing. Release approval is separate.

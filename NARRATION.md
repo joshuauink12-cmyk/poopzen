@@ -10,7 +10,7 @@ The existing monotonic session clock drives text, animation and spoken prompts. 
 
 The Web Audio transport shares the app's AudioContext. It loads the current prompt and can prepare the next within 1.5 seconds of its start. The cache holds at most five decoded speech buffers and is cleared when leaving or changing voices. A generation counter rejects late loads. Pausing remembers the source's playback offset. Resuming reuses the buffer. A new source cannot extend into the next instruction. A failed or excessively delayed prompt leaves the visual practice running and shows a localized message. The next prompt can play normally. A voice change during a longer instruction can repeat that instruction if there is room. Ambient gain falls by 8 dB over 120 ms and returns over 750 ms after the voice ends. The user's ambient and speech levels stay independent.
 
-On Android the existing native pause and visibility hooks freeze playback on backgrounding or lock. Resume is explicit. No wake lock, microphone, background service or additional permission is used. Keep the screen awake for uninterrupted guidance. On the web, browser suspension and timer throttling can interrupt guidance. Web sessions are intended for foreground use.
+On Android the existing native pause and visibility hooks freeze playback on backgrounding or lock. Resume is explicit. During active practice the app requests a lit screen where supported. It adds no microphone, background service or permission. Manually locking the device can interrupt guidance. On the web, browser suspension and timer throttling can interrupt guidance. Web sessions are intended for foreground use.
 
 ## Source and redistribution record
 

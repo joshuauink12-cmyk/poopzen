@@ -60,3 +60,8 @@ To automate the scheduler, cancellation, and notification tap on an unlocked emu
 ## Words of Shitdom
 
 Every newly saved manual or timed bowel movement opens the reward dialog. Check both save paths in airplane mode, then use Continue to dismiss it. The Android share button opens the system share sheet with a PNG from the app's cache. Cancel the chooser and share again to a trusted local app. Verify that the recipient receives only the picture, quote, credits, and PoopZen watermark. On the next share, PoopZen removes its cached share cards that are older than one day.
+
+### Hall and foreground practice checks
+The PracticeScreen bridge sets FLAG_KEEP_SCREEN_ON only while an explicitly started practice is active in the resumed activity. Pausing, completion, leaving the player and native onPause clear it. This window flag requires no permission, does not unlock a phone and does not provide background playback.
+
+Use a short screen timeout on a physical test phone. Confirm normal timeout on the dashboard and in setup. Start a guided practice with narration, then a quick exercise, and wait past the timeout. Check that the display stays lit during each practice and sleeps normally after pause, stop or completion. Check Home, Back, a call or audio interruption, manual lock and return. Confirm that returning requires explicit resume. Check notice deferral during speech and the wisdom card. Repeat offline in both languages and test a JSON round trip in the native file picker.
