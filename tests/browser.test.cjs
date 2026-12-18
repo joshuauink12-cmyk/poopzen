@@ -454,8 +454,11 @@ test('enabled effects play on meditation transitions and journal saves, with com
         return start.apply(this,args);
       };
     });
+    // Install before loading the app so intervals and performance.now share a
+    // clock. Network/decode latency must not push cues past their phase.
+    await page.clock.install({time:new Date('2026-03-01T10:00:00Z')});
     await page.reload();
-    await page.clock.install();
+    await page.clock.pauseAt(new Date('2026-03-01T10:01:00Z'));
     const media = [];
     page.on('request',req => {
       if (req.url().includes('/audio/')) media.push(req.url().split('/').pop());
@@ -468,15 +471,18 @@ test('enabled effects play on meditation transitions and journal saves, with com
 
     await button('Start · Relaxing Breathing').click();
     assert.equal((await sound).ok(),true);
+    await page.waitForFunction(()=>window.cueDurations.includes('1.10'),null,{polling:50});
     sound = cue('exhale');
     await page.clock.fastForward(4250);
     assert.equal((await sound).ok(),true);
+    await page.waitForFunction(()=>window.cueDurations.includes('0.52'),null,{polling:50});
     sound = cue('inhale');
     await page.clock.fastForward(6000);
     assert.equal((await sound).ok(),true);
     sound = cue('complete');
     await page.clock.fastForward(53000);
     assert.equal((await sound).ok(),true);
+    await page.clock.resume();
     const entry = async () => {
       await page.locator('header').getByRole('button',{name:'Manual log',exact:true}).click();
       await form.getByRole('radio',{name:'Unable to identify',exact:true}).check();
@@ -1263,7 +1269,9 @@ test('catalog waits for a new registration and Bristol precedes optional moods',
 
 test('breath phases use session time through freeze, navigation, interruption, restart and motion changes',async()=>{
   await scenario(async({page,button,nav})=>{
-    await page.clock.install();
+    await page.clock.install({time:new Date('2026-03-01T10:00:00Z')});
+    await page.reload();
+    await page.clock.pauseAt(new Date('2026-03-01T10:01:00Z'));
     await nav('Zen Corner').click();
     await page.locator('#length-box').selectOption('3');
     await page.locator('#zen-holds').check();
