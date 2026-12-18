@@ -1,4 +1,5 @@
 const es = {
+  "This replaces the journal, meditation history and Hall of Shit with the backup.":"Esto sustituye el diario, el historial de meditación y Hall of Shit por los de la copia.",
   "Duration":"Duración",
   "Spoken guidance":"Guía de voz","Synthetic voice":"Voz sintética",
   "Female voice":"Voz femenina","Male voice":"Voz masculina","No narration":"Sin narración",

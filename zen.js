@@ -1,3 +1,5 @@
+import {keepAwake} from './wake.js';
+import {track as award} from './hall-store.js';
 import {t} from './i18n.js';
 import {dateFormat, durationText} from './views.js';
 import {voiceEnabled, voiceView, updateNarration, audioView, cancelZenCues, playCue, startMeditationAudio, pauseMeditationAudio,
@@ -141,6 +143,7 @@ function launch(practice,track,initialMood) {
   after = '';
   exercise = {practice,track,initialMood,started:performance.now(),elapsed:0,lastCue:practice.pace?.[0]===0 ? 0 : null};
   selected = null;
+  keepAwake(true);
   startMeditationAudio(track,!practice.title);
   if (!voiceEnabled()) playCue('start');
 }
@@ -151,6 +154,7 @@ export function zenAction(action,id) {
     selected = find(action === 'zen-select' ? id : recommendations[recommendation]);
     if (exercise) {
       cancelZenCues();
+      keepAwake(false);
       finishMeditationAudio();
       exercise = null;
     }
@@ -183,11 +187,13 @@ export function zenAction(action,id) {
   if (action === 'zen-toggle' && exercise) {
     if (exercise.started == null) {
       exercise.started = now;
+      keepAwake(true);
       resumeMeditationAudio();
     } else {
       cancelZenCues();
       exercise.elapsed += now-exercise.started;
       exercise.started = null;
+      keepAwake(false);
       pauseMeditationAudio();
     }
     return '[data-action="zen-toggle"]';
@@ -200,6 +206,7 @@ export function zenAction(action,id) {
     const focus = selected?.id || exercise?.practice.id;
     selected = null;
     cancelZenCues();
+    keepAwake(false);
     finishMeditationAudio();
     exercise = null;
     return focus ? `[data-exercise="${focus}"]` : 'h1';
@@ -230,6 +237,8 @@ export function updateZen(onComplete) {
   const exact = (exercise.elapsed + (started == null ? 0 : performance.now()-started))/1000;
   const elapsed = Math.floor(exact);
   if (elapsed >= practice.seconds) {
+    keepAwake(false);
+    award(practice.title?'guided':'quick',{id:practice.id,seconds:practice.seconds});
     if (practice.title) {
       const id = crypto.randomUUID();
       result = {id,practice,saved:false};

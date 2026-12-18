@@ -1,3 +1,4 @@
+import {track} from './hall-store.js';
 import {drawWisdom, wisdomKey} from './wisdom-decks.js';
 import {language, t} from './i18n.js';
 
@@ -44,6 +45,7 @@ function unavailableImage() {
 
 picture.addEventListener('load', () => {
   if (!picture.naturalWidth || !current?.src) return;
+  if(dialog.open && picture.getAttribute('src')===current.src) track('images',{id:current.imageId});
   picture.hidden = false;
   placeholder.hidden = true;
 });
@@ -55,7 +57,7 @@ function renderWisdom({image,quote}) {
   const credit = image ? [image.title,image.author].join(' · ') : '';
   const text = quote?.[language] ?? t('The minutes of this meeting are unavailable.');
   current = {
-    src,
+    src,imageId:image?.id,
     text,
     author:quote?.author ?? '',
     credit,
@@ -63,6 +65,7 @@ function renderWisdom({image,quote}) {
     attribution: image ? [image.title,image.author,licenseName,t('Resized and converted to WebP.'),image.source,image.licenseUrl,
       ...(image.category === 'public-figures' ? [t('Image and quote paired at random. No endorsement implied.')] : [])] : []
   };
+  if(quote) track('quotes',{id:quote.id});
   quoteText.textContent = text;
   quoteAuthor.parentElement.hidden = !current.author;
   if (quote?.source) quoteAuthor.href = quote.source;
@@ -89,6 +92,8 @@ function renderWisdom({image,quote}) {
   if (src) picture.src = src;
 }
 
+const credits=dialog.querySelector('details');
+credits.addEventListener('toggle',()=>{if(dialog.open&&credits.open) track('credits');});
 export function openWisdom() {
   renderWisdom(nextWisdom());
   dialog.querySelector('details').open = false;
@@ -198,6 +203,7 @@ async function shareWisdom() {
     const native = window.Capacitor;
     if (native?.getPlatform?.() === 'android' && typeof native.nativePromise === 'function') {
       await native.nativePromise('WisdomShare','share',{png:canvas.toDataURL('image/png').split(',')[1]});
+      track('share');
       return;
     }
     const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
@@ -207,12 +213,14 @@ async function shareWisdom() {
     if (navigator.canShare?.({files:[file]}) && navigator.share) {
       try {
         await navigator.share({files:[file]});
+        track('share');
         return;
       } catch (error) {
         if (error.name === 'AbortError') return;
       }
     }
     downloadImage(blob);
+    track('share');
   } catch {
     if (current === card) shareStatus.textContent = t('Could not share this image.');
   } finally {

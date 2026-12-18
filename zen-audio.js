@@ -1,3 +1,4 @@
+import {track as award} from './hall-store.js';
 import {language,t} from './i18n.js';
 import {createNarrator,voices} from './narration.js';
 
@@ -209,6 +210,7 @@ async function playMusic(track = playingTrack) {
     gain.gain.linearRampToValueAtTime(1,now+fadeSeconds);
     const startOffset = offset % buffer.duration;
     node.start(now,startOffset);
+    award('sounds',{id:track});
     source = {node,gain,track,startAt:now,startOffset};
     state = 'playing';
   } catch {
@@ -615,6 +617,7 @@ document.addEventListener('change', event => {
   }
   if (event.target.type === 'checkbox') {
     preferences[field] = event.target.checked;
+    if(field==='fart'&&preferences.fart) award('fart');
     if (!event.target.checked && ['effects','breathingEffect'].includes(field)) cancelZenCues();
     if (event.target.checked) prepareAudio(owner === 'meditation' ? 'meditation' : 'save');
   }
