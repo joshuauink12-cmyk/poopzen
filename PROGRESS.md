@@ -1,12 +1,17 @@
-# Hall of Shit · 1.4.0
-Baseline confirmed on GitHub at 4aee6f5 and 5214e7d. Shared work on development. Preserve all recordings. Original brief in /workspace/attachments/31e*/Pasted text.txt.
-Journal, calendar and geography drafted (33). Next append practices, audio, gallery and surprises to hall-catalog.js, close template, implement engine, UI, tests, builds and push both branches. No assets changed.
+# PoopZen 1.4.0 · Hall of Shit
 
-Catalog complete (100 illustrations, 30 secrets). Engine, progress and snapshot validation drafted. Next wire hall-store, UI, app events and wake lock. Test fixtures pending. Use /tmp/webkit-env for npm test and /tmp/zenbuild on Android with unsigned debug override. Verify with /tmp/zenpackages.py. Push only after verification.
+## Completed
+Started from verified development 4aee6f5 and android-development 5214e7d. Shared checkpoints cover the catalog, engine, UI, local activity, wake lock, imports, notifications and tests. The Android branch retains the native file picker, reminders, sharing and interruption handling and adds the permission-free PracticeScreen bridge.
 
-Wired shared Hall collection, local storage, settings, JSON, privacy and session wake lock. Four engine tests pass including all 100 exact boundaries. Initial regression log /tmp/hweb predates the fix for count-one conditions. Next add integration coverage, screenshots, owner catalog, final web suite and Android integration. Keep development web dist separate for preview before changing branches.
+The 100 bilingual trophies are distributed 35 / 25 / 20 / 15 / 5 from Common to Legendary. The 30 concealed trophies are distributed 4 / 9 / 9 / 7 / 1. All conditions have positive fixtures. Local secrets are concealed by the interface and remain readable in the source. Existing scripts, audio, images and shuffled reward content are unchanged.
 
-Focused mobile, backup, migration, wake-lock, malformed state, discovery, notification and timing tests passed. Earlier browser timing test advanced its fake clock before the Journal route committed. Awaited route before advancing it. Added opt-in audio coverage. Run full web verification with source /tmp/webkit-env then npm test. Recheck Android variant after merge.
+## Verification
+- Web production build and 66 tests passed. WebKit mobile Hall smoke and Chromium mobile/desktop checks passed. Axe found no violations in the tested English light and Spanish dark collections. The privacy smoke checked all 30 secrets, a full browser data reset and external requests.
+- Android branch regression suite passed all 68 tests. Capacitor sync, unsigned APKs, release AAB, standard and isolated reminder JVM runs passed. Instrumentation compiled only. Both npm audits reported zero vulnerabilities.
+- Release APK 48,309,319 bytes (+22,794). Debug APK 49,286,920 bytes. Release AAB 47,684,164 bytes. Each archive matched the built app and the original media hashes.
+- Backups retain version 3. Merges union discovery IDs and preserve the higher anonymous counter or proven record count to prevent duplicate imports. Independent anonymous activities cannot be added exactly across devices. Clearing the entire app or site storage resets local trophies. Individual journal and history deletion do not.
 
-Web verification complete. Full npm test with Chromium and WebKit backups 66/66, npm audit 0 vulnerabilities, axe clean for English light and Spanish dark Hall. Catalog, notices and screenshots saved in /workspace/shared/downloads/Hall. Updated private preview /workspace/newzenpreview on port 3000. No recording or wisdom changes.
-Continue on android-development by merging development, applying /workspace/hall-android.py once for the native window flag and bridge assertion, running /workspace/hall-android.sh then checking the logs and packages. After successful verification commit and push development and android-development only. Device testing remains manual.
+## Continuation
+No shared implementation or asset generation is pending. Verify branch heads with git ls-remote before starting any further work. Keep main, signing identity, production deployment and Google Play untouched without new authorization. The owner catalog, screenshots and review files are in the delivery bundle outside the deployed application.
+
+Next run the connected tests on a clean test phone, then test upgrades on a separate backed-up profile. Follow ANDROID.md on android-development for screen timeout, background interruptions, audio, file exchange, sharing and reminder checks. Confirm the Play version-code history before publishing. Release approval is separate.
