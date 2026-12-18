@@ -268,3 +268,13 @@ dialog{border:1px solid var(--line);border-radius:22px;width:min(510px,calc(100%
 main:has(.zen-library,.zen-session) .global-audio-controls {position:static}
 main:has(.zen-library,.zen-session) .topbar {flex-wrap:wrap}
 @media(max-width:650px){.zen-transport {bottom:calc(64px + var(--android-bottom,env(safe-area-inset-bottom)))}}
+
+.voice-panel {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:4px 20px;align-items:end;padding:10px 16px 14px;border:1px solid var(--line);border-radius:16px;margin:18px 0;background:var(--white)}
+.voice-panel legend {color:var(--green);padding-inline:6px;font-size:1rem}
+.voice-panel div {min-width:0}
+.voice-panel label {display:block;font-weight:650;font-size:.92rem}
+.voice-panel p {grid-column:1/-1}
+.voice-panel p:empty {display:none}
+.voice-panel select,.voice-panel input[type=range]:not([type=checkbox]) {min-height:44px;margin:4px 0}
+.voice-panel input[type=range]:not([type=checkbox]) {padding:0;accent-color:var(--green);border:none;background:none}
+.session-audio-controls .voice-panel {margin-top:0}

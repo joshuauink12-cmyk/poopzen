@@ -1,4 +1,5 @@
-import {t} from './i18n.js';
+import {language,t} from './i18n.js';
+import {createNarrator,voices} from './narration.js';
 
 const collections = {
   'Rain Collection': {'sacred-rain':'Gentle Rain','rainy-window':'Rainy Window','forest-rain':'Forest Rain','midnight-storm':'Midnight Storm'},
@@ -8,7 +9,7 @@ const collections = {
 };
 const tracks = Object.assign({},...Object.values(collections));
 const storageKey = 'poopzen.audio.v1';
-const defaults = {track:'inner-peace',globalTrack:'inner-peace',globalVolume:15,musicVolume:25,effectVolume:45,
+const defaults = {voice:'off',voiceVolume:80,track:'inner-peace',globalTrack:'inner-peace',globalVolume:15,musicVolume:25,effectVolume:45,
   effects:false,startEffect:true,completeEffect:true,breathingEffect:true,saveEffect:true,fart:false,muted:false,quickSoundtrack:true,guidedSoundtrack:true};
 const fadeSeconds = .28;
 const buffers = new Map();
@@ -38,6 +39,7 @@ function readPreferences() {
   for (const [field,initial] of Object.entries(defaults)) {
     const value = saved?.[field];
     if (typeof value !== typeof initial) continue;
+    if (field==='voice' && !['off','female','male'].includes(value)) continue;
     if (['track','globalTrack'].includes(field) && !Object.hasOwn(tracks,value)) continue;
     if (typeof value === 'number' && (!Number.isFinite(value) || value < 0 || value > 100)) continue;
     result[field] = value;
@@ -62,10 +64,31 @@ function ramp(param, target, time, duration = fadeSeconds) {
   param.linearRampToValueAtTime(target,time+duration);
 }
 
-function levels() {
+let ducked = false;
+let speechError = false;
+export const voiceEnabled = () => preferences.voice!=='off' && !preferences.muted && preferences.voiceVolume>0;
+const narrator = createNarrator({
+  wake,
+  duck(value) {
+    ducked = value;
+    levels(value ? .12 : .75);
+  },
+  report(value) {
+    speechError = value;
+    syncControls();
+  }
+});
+
+export function updateNarration(practice,time) {
+  if (owner !== 'meditation' || meditationPaused || !voiceEnabled()) return;
+  narrator.sync(practice,time,voices[language][preferences.voice],preferences.voiceVolume/100);
+}
+
+function levels(duration=.08) {
   if (!audio) return;
   const now = audio.currentTime;
-  ramp(musicBus.gain,preferences.muted ? 0 : volume(),now,.08);
+  ramp(musicBus.gain,preferences.muted ? 0 : volume()*(ducked ? 10**(-8/20) : 1),now,duration);
+  narrator.volume(voiceEnabled() ? preferences.voiceVolume/100 : 0);
   ramp(effectBus.gain,preferences.muted ? 0 : preferences.effectVolume/100,now,.08);
 }
 
@@ -96,13 +119,11 @@ function context() {
   musicBus.connect(audio.destination);
   effectBus.connect(audio.destination);
   audio.addEventListener('statechange', () => {
-    if (audio.state === 'interrupted' && (state === 'playing' || state === 'loading')) {
+    if (audio.state === 'interrupted' || audio.state === 'suspended') {
       if (owner === 'meditation') {
-        resumeMeditationMusic = true;
         document.dispatchEvent(new Event('zen-interrupted'));
       }
-      if (state === 'paused') return;
-      pauseMusic();
+      if (['playing','loading'].includes(state)) pauseMusic();
     }
   });
   return audio;
@@ -124,7 +145,8 @@ async function wake() {
 export function prepareAudio(kind) {
   const enabled = kind === 'save' ? preferences.saveEffect || preferences.fart :
     preferences.startEffect || preferences.breathingEffect || preferences.completeEffect;
-  if (!preferences.effects || preferences.muted || !preferences.effectVolume || !enabled) return;
+  if (!(kind === 'meditation' && voiceEnabled()) &&
+      (!preferences.effects || preferences.muted || !preferences.effectVolume || !enabled)) return;
   // Call from the user gesture, before journal writes or timers schedule their effects.
   activation = wake().catch(() => {
     reportError();
@@ -301,6 +323,8 @@ let meditationSilent = false;
 let meditationQuick = false;
 const soundtrackEnabled = () => meditationQuick ? preferences.quickSoundtrack : preferences.guidedSoundtrack;
 export function startMeditationAudio(track,quick = false) {
+  narrator.stop();
+  speechError = false;
   endPreview();
   if (!background) background = snapshot();
   stopAmbient();
@@ -315,6 +339,7 @@ export function startMeditationAudio(track,quick = false) {
 }
 
 export function pauseMeditationAudio() {
+  narrator.pause();
   endPreview();
   meditationPaused = true;
   resumeMeditationMusic = owner === 'meditation' && !meditationSilent &&
@@ -329,6 +354,8 @@ export function resumeMeditationAudio() {
 }
 
 export function finishMeditationAudio() {
+  narrator.stop();
+  speechError = false;
   endPreview();
   meditationPaused = false;
   if (!background) return;
@@ -354,8 +381,20 @@ const slider = (field,id,label) =>
 const toggle = (field,label) =>
   `<label class="poop-check"><input type="checkbox" data-audio="${field}" ${preferences[field] ? 'checked' : ''}>${t(label)}</label>`;
 
+export function voiceView() {
+  const choices = {off:'No narration',female:'Female voice',male:'Male voice'};
+  return `<fieldset class="voice-panel"><legend>${t('Spoken guidance')}</legend>
+    <div><label for="zen-voice">${t('Synthetic voice')}</label>
+    <select id="zen-voice" data-audio="voice">${Object.entries(choices).map(([id,name]) =>
+      `<option value="${id}" ${preferences.voice===id?'selected':''}>${t(name)}</option>`).join('')}</select></div>
+    <div>${slider('voiceVolume','zen-voice-volume','Narration volume')}</div>
+    <p class="hint">${t('Uses the app language. Spoken directions replace matching sound cues.')}</p>
+    <p class="audio-error" id="voice-error" role="status"></p></fieldset>`;
+}
+
 export function sessionAudioView() {
   return `<div class="session-audio-controls">
+    ${voiceView()}
     <label for="active-meditation-track">${t('Meditation soundtrack')}</label>
     <select id="active-meditation-track" data-audio="sessionTrack"><option value="silent">${t('Silence')}</option>${options(playingTrack,true)}</select>
     ${slider('musicVolume','active-meditation-volume','Meditation volume')}
@@ -411,6 +450,9 @@ export function audioView() {
 }
 
 export function syncControls() {
+  const warning = document.getElementById('voice-error');
+  const message = speechError ? t('Voice clip unavailable. Follow the text while the session continues.') : '';
+  if (warning && warning.textContent!==message) warning.textContent = message;
   const activeTrack = document.getElementById('active-meditation-track');
   if (activeTrack && owner === 'meditation') {
     activeTrack.value = meditationSilent ? 'silent' : playingTrack;
@@ -501,6 +543,7 @@ document.addEventListener('click', event => {
   if (action === 'stop') { if (preview) endPreview(); else stopAmbient(); }
   if (action === 'mute') {
     preferences.muted = !preferences.muted;
+    if (preferences.muted) narrator.stop();
     error = '';
     save();
     levels();
@@ -531,8 +574,9 @@ document.addEventListener('click', event => {
 
 document.addEventListener('input', event => {
   const {audio:field} = event.target.dataset;
-  if (['musicVolume','globalVolume','effectVolume'].includes(field)) {
+  if (['musicVolume','globalVolume','effectVolume','voiceVolume'].includes(field)) {
     preferences[field] = Number(event.target.value);
+    if (field==='voiceVolume' && !preferences.voiceVolume) narrator.stop();
     for (const slider of document.querySelectorAll(`input[data-audio="${field}"]`)) {
       if (slider !== event.target) slider.value = event.target.value;
     }
@@ -542,6 +586,19 @@ document.addEventListener('input', event => {
 
 document.addEventListener('change', event => {
   const {audio:field} = event.target.dataset;
+  if (field === 'voice') {
+    if (!['off','female','male'].includes(event.target.value)) return;
+    preferences.voice = event.target.value;
+    narrator.stop();
+    speechError = false;
+    if (owner==='meditation' && !meditationPaused && voiceEnabled()) {
+      cancelZenCues();
+      prepareAudio('meditation');
+    }
+    save();
+    syncControls();
+    return;
+  }
   if (field === 'sessionTrack') {
     endPreview();
     if (event.target.value === 'silent') {
@@ -565,4 +622,4 @@ document.addEventListener('change', event => {
 });
 
 // Transport state stays in memory. A fresh page requires an explicit Play gesture.
-window.addEventListener('pagehide',() => { endPreview(false); stopAmbient(); cancelZenCues(); });
+window.addEventListener('pagehide',() => { narrator.stop(); endPreview(false); stopAmbient(); cancelZenCues(); });

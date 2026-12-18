@@ -1,5 +1,10 @@
 const es = {
   "Duration":"Duración",
+  "Spoken guidance":"Guía de voz","Synthetic voice":"Voz sintética",
+  "Female voice":"Voz femenina","Male voice":"Voz masculina","No narration":"Sin narración",
+  "Narration volume":"Volumen de la narración",
+  "Uses the app language. Spoken directions replace matching sound cues.":"Usa el idioma de la aplicación. La voz sustituye las señales sonoras correspondientes.",
+  "Voice clip unavailable. Follow the text while the session continues.":"Este audio de voz no está disponible. Sigue las instrucciones en pantalla mientras continúa la sesión.",
   "Stillness":"Quietud","Japanese Garden":"Jardín japonés","Soft Wind":"Brisa suave",
   "Brown Noise":"Ruido marrón","Deep Space":"Espacio profundo","Soundscapes":"Paisajes sonoros",
   "Audio cues":"Señales sonoras","Guided meditations":"Meditaciones guiadas","Quick exercises":"Ejercicios rápidos",

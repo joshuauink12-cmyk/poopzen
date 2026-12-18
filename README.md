@@ -46,6 +46,8 @@ Manual verification:
 
 ## Audio
 
+**Spoken guidance** is optional for all eight meditations and six quick exercises. Select a female or male synthetic voice in Zen Corner. It follows the app language. Choose No narration for the original visual and optional cue experience. The player remembers the voice and its volume locally. Android includes all recordings offline. Keep the app in the foreground with the screen awake. See [narration sources and replacement guide](NARRATION.md).
+
 Use **Background music** in the header to choose a soundtrack and play it across PoopZen. New profiles start silent, with Inner Peace selected and background volume set to 15%. After a fresh page load, press Play to resume your preferred soundtrack.
 
 In **Zen Corner**, choose a category to preview a soundscape. The player can also play independently of a meditation. Zen volume starts at 25% on new profiles. **Advanced audio settings** includes automatic meditation playback, individual cue controls, and the separate fart opt-in. The master effects switch silences every cue while ambient playback continues. Guided meditations play their recommended track when you press Begin. Select a different track, choose Silence, or turn off guided soundtrack playback in Advanced audio settings. Track and volume controls are also available while the meditation is running. The player restores the previous background state and position after a meditation.

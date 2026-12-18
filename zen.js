@@ -1,6 +1,6 @@
 import {t} from './i18n.js';
 import {dateFormat, durationText} from './views.js';
-import {audioView, cancelZenCues, playCue, startMeditationAudio, pauseMeditationAudio,
+import {voiceEnabled, voiceView, updateNarration, audioView, cancelZenCues, playCue, startMeditationAudio, pauseMeditationAudio,
   resumeMeditationAudio, finishMeditationAudio, sessionAudioView, soundscapeOptions} from './zen-audio.js';
 import {quick, quickSession, phaseAt, localized, practices, moods, recommendations, meditationRecords,
   mergeMeditations, updateMeditationMood} from './meditation.js';
@@ -82,6 +82,7 @@ function library() {
       <img src="mascot.svg" width="82" height="82" alt=""></div>
     <div class="zen-jump">${[['guided','Guided meditations'],['quick','Quick exercises'],['audio-title','Soundscapes']].map(([key,label]) =>
       `<button class="secondary" data-jump="zen-${key}">${t(label)}</button>`).join('')}</div>
+    ${voiceView()}
     <h2 tabindex="-1" id="zen-guided">${t('Guided meditations')}</h2>
     <div class="zen-grid">${practices.map((practice,i) => `<article class="card zen-choice">
       ${symbol(i)}<div><h3>${title(practice)}</h3><p class="hint">${localized(practice.summary)}</p></div>
@@ -124,6 +125,7 @@ export function zenView() {
     ${selected && !exercise ? `<section class="card zen-session" aria-labelledby="zen-setup-title">
       <h1 id="zen-setup-title" tabindex="-1">${title(selected)}</h1>
       <p>${localized(selected.summary)} · ${selected.seconds/60} min</p>${safety()}
+      ${voiceView()}
       ${moodSelect('zen-before','How do you feel before the meditation?')}
       <label for="zen-session-track">${t('Meditation soundtrack')}</label>
       <select id="zen-session-track"><option value="silent" ${setupTrack === 'silent' ? 'selected' : ''}>${t('Silence')}</option>${soundscapeOptions(setupTrack)}</select>
@@ -140,7 +142,7 @@ function launch(practice,track,initialMood) {
   exercise = {practice,track,initialMood,started:performance.now(),elapsed:0,lastCue:practice.pace?.[0]===0 ? 0 : null};
   selected = null;
   startMeditationAudio(track,!practice.title);
-  playCue('start');
+  if (!voiceEnabled()) playCue('start');
 }
 
 export function zenAction(action,id) {
@@ -244,6 +246,7 @@ export function updateZen(onComplete) {
     onComplete(t('Practice complete.'));
     return;
   }
+  if (started != null) updateNarration(practice,exact);
   const cue = document.querySelector('.zen-cue');
   if (!cue) return;
   if (cue.dataset.second === String(elapsed) && cue.dataset.reduced === String(reduceMotion.matches)) return;
@@ -259,7 +262,7 @@ export function updateZen(onComplete) {
   if (started != null && exercise.lastCue !== token) {
     exercise.lastCue = token;
     cancelZenCues();
-    if (phase && phase.position < .75 && ['in','out'].includes(name)) playCue(name==='in'?'inhale':'exhale');
+    if (!voiceEnabled() && phase && phase.position < .75 && ['in','out'].includes(name)) playCue(name==='in'?'inhale':'exhale');
   }
   const motion = Boolean(phase && orb.animate && !reduceMotion.matches);
   if (orb.dataset.phase !== name || orb.dataset.motion !== String(motion) || orb.dataset.token !== String(token)) {

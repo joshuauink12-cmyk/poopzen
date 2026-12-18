@@ -17,7 +17,8 @@ before(async () => {
     const name = req.url === '/' ? 'index.html' : req.url.slice(1);
     const path = resolve(root,name);
     try {
-      if (![root,resolve(root,'audio'),resolve(root,'wisdom'),resolve(root,'wisdom/images')].includes(dirname(path)) || !types[extname(name)]) throw Error('unknown asset');
+      const speech = /^narration\/(af_heart|am_michael|ef_dora|em_alex)\/[a-z0-9-]+\.mp3$/.test(name);
+      if ((!speech && ![root,resolve(root,'audio'),resolve(root,'wisdom'),resolve(root,'wisdom/images')].includes(dirname(path))) || !types[extname(name)]) throw Error('unknown asset');
       const body = await readFile(path);
       for (const {key,value} of headers) res.setHeader(key,value);
       res.setHeader('content-type',types[extname(name)]);
@@ -1342,5 +1343,166 @@ test('muted session defers decoding until explicit unmute and respects paused tr
     assert.deepEqual(audio,['soft-wind.mp3']);
     await button('Stop').click();
     await page.locator('#zen-audio-status').getByText('Audio stopped').waitFor();
+  });
+});
+
+async function observeSpeech(page) {
+  await page.addInitScript(()=>{
+    window.clips = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    const stop = AudioBufferSourceNode.prototype.stop;
+    const connect = AudioNode.prototype.connect;
+    const nodes = new WeakMap();
+    AudioNode.prototype.connect = function(target,...args) {
+      if (this instanceof GainNode && target instanceof AudioDestinationNode) {
+        window.buses ??= [];
+        window.buses.push(this);
+      }
+      return connect.call(this,target,...args);
+    };
+    AudioBufferSourceNode.prototype.start = function(at,offset,duration) {
+      if (!this.loop) {
+        const record = {offset,duration};
+        nodes.set(this,record);
+        window.clips.push(record);
+        this.addEventListener('ended',()=>record.ended=true);
+      }
+      return start.apply(this,arguments);
+    };
+    AudioBufferSourceNode.prototype.stop = function(){
+      if (nodes.has(this)) nodes.get(this).stopped = true;
+      return stop.apply(this,arguments);
+    };
+  });
+  await page.reload();
+}
+
+test('speech is opt-in, ducks ambience and preserves the spoken offset across transport and navigation',async()=>{
+  await scenario(async({page,nav,button})=>{
+    await observeSpeech(page);
+    const requests=[];
+    page.on('request',req=>{ if (req.url().includes('/narration/')) requests.push(req.url()); });
+    await nav('Zen Corner').click();
+    const voice = page.locator('#zen-voice');
+    assert.equal(await voice.inputValue(),'off');
+    await voice.selectOption('female');
+    await page.locator('#zen-voice-volume').focus();
+    await page.keyboard.press('End');
+    await page.keyboard.press('ArrowLeft');
+    await page.reload();
+    assert.equal(await voice.inputValue(),'female');
+    assert.equal(await page.locator('#zen-voice-volume').inputValue(),'99');
+    await button('Choose meditation · Let That Shit Go').click();
+    assert.deepEqual(requests,[]);
+    await button('Begin meditation').click();
+    await page.waitForFunction(()=>window.clips.length===1 && window.buses[0].gain.value<.11);
+    assert.ok(requests[0].endsWith('/af_heart/let-go-0.mp3'));
+    assert.equal(await page.locator('#active-meditation-volume').inputValue(),'25');
+    assert.ok(await page.evaluate(()=>Math.abs(buses[2].gain.value-.99)<.002));
+    await button('Pause').click();
+    assert.ok(await page.evaluate(()=>clips[0].stopped));
+    await page.waitForFunction(()=>Math.abs(buses[0].gain.value-.25)<.001);
+    await button('Resume').click();
+    await page.waitForFunction(()=>clips.length===2);
+    assert.ok(await page.evaluate(()=>clips[1].offset>0));
+    await button('Restart').click();
+    await page.waitForFunction(()=>clips.length===3);
+    assert.ok(await page.evaluate(()=>clips[1].stopped && clips[2].offset===0));
+    await nav('Journal').click();
+    assert.ok(await page.evaluate(()=>clips[2].stopped));
+    await nav('Zen Corner').click();
+    await button('Resume').click();
+    await page.waitForFunction(()=>clips.length===4);
+    await button('Stop').click();
+    assert.ok(await page.evaluate(()=>clips.every(c=>c.stopped)));
+  });
+});
+
+test('Spanish spoken phases follow holds, replace conflicting cues, and stop on voice opt-out',async()=>{
+  await scenario(async({page})=>{
+    await observeSpeech(page);
+    await page.clock.install({time:new Date('2026-03-01T10:00:00Z')});
+    await page.goto(base+'#zen');
+    await page.reload();
+    await page.clock.pauseAt(new Date('2026-03-01T10:01:00Z'));
+    await page.locator('#language').selectOption('es');
+    await page.locator('#zen-voice').selectOption('male');
+    await page.locator('.zen-audio-settings summary').click();
+    await page.locator('[data-audio=effects]').check();
+    await page.locator('#zen-holds').check();
+    const paths=[];
+    page.on('request',req=>paths.push(new URL(req.url()).pathname));
+    await page.locator('[data-exercise=box]').click();
+    for (const [i,name] of ['in','hold','out','hold'].entries()) {
+      if (i) await page.clock.fastForward(4000);
+      await page.waitForFunction(n=>clips.length===n,i+1,{polling:50});
+      assert.ok(paths.includes('/narration/em_alex/'+name+'.mp3'));
+      assert.ok(await page.evaluate(()=>clips.slice(0,-1).every(c=>c.stopped||c.ended)));
+    }
+    assert.ok(!paths.some(path=>/\/(inhale|exhale|start)\.mp3$/.test(path)));
+    await page.locator('#zen-voice').selectOption('off');
+    assert.ok(await page.evaluate(()=>clips.at(-1).stopped));
+    await page.locator('[data-action=zen-stop]').click();
+  },{viewport:{width:360,height:720},reducedMotion:'reduce'});
+});
+
+test('corrupt and missing speech leave the clock usable and late decoding cannot restart a stopped session',async()=>{
+  await scenario(async({page,nav,button})=>{
+    await observeSpeech(page);
+    await nav('Zen Corner').click();
+    await page.locator('#zen-voice').selectOption('female');
+    const url='**/narration/af_heart/in.mp3';
+    for (const response of [{status:200,body:'invalid mp3'},{status:204}]) {
+      await page.route(url,r=>r.fulfill(response));
+      await button('Start · Relaxing Breathing').click();
+      await page.locator('#voice-error').getByText(/Voice clip unavailable/).waitFor();
+      await button('Pause').click();
+      await button('Stop').click();
+      await page.unroute(url);
+    }
+    let release;
+    const pending = new Promise(resolve=>{ release=resolve; });
+    await page.route(url,async r=>{ await pending; await r.continue(); });
+    const requested=page.waitForRequest(url);
+    await button('Start · Relaxing Breathing').click();
+    await requested;
+    await button('Stop').click();
+    const loaded=page.waitForResponse(url);
+    release();
+    await loaded;
+    await page.waitForTimeout(300);
+    assert.deepEqual(await page.evaluate(()=>clips),[]);
+  });
+});
+
+test('offline local asset handler supplies voice-only playback and live language changes',async()=>{
+  await scenario(async({page,context,nav})=>{
+    await observeSpeech(page);
+    await nav('Zen Corner').click();
+    await page.locator('#zen-voice').selectOption('female');
+    await page.locator('[data-exercise=let-go]').click();
+    await page.locator('#zen-session-track').selectOption('silent');
+    // Simulate Capacitor's local asset handler with the network disconnected.
+    const paths=[];
+    await page.route('**/narration/*/let-go-0.mp3',async route=>{
+      const path = new URL(route.request().url()).pathname;
+      paths.push(path);
+      await route.fulfill({path:root+path,contentType:'audio/mpeg'});
+    });
+    await page.route(base+'mascot.svg',route=>route.fulfill({path:resolve(root,'mascot.svg')}));
+    await page.route(base+'icon.svg',route=>route.fulfill({path:resolve(root,'icon.svg')}));
+    await context.setOffline(true);
+    await page.locator('[data-action=zen-begin]').click();
+    await page.waitForFunction(()=>clips.length===1);
+    await page.locator('#language').selectOption('es');
+    await page.waitForFunction(()=>clips.length===2);
+    await page.locator('#zen-voice').selectOption('male');
+    await page.waitForFunction(()=>clips.length===3);
+    await page.locator('#language').selectOption('en');
+    await page.waitForFunction(()=>clips.length===4);
+    assert.deepEqual(paths,['af_heart','ef_dora','em_alex','am_michael'].map(id=>'/narration/'+id+'/let-go-0.mp3'));
+    assert.ok(await page.evaluate(()=>clips.slice(0,3).every(c=>c.stopped)));
+    await page.locator('[data-action=zen-stop]').click();
+    assert.ok(await page.evaluate(()=>clips[3].stopped));
   });
 });
