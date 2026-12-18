@@ -1,0 +1,3 @@
+# Hall of Shit · 1.4.0
+Baseline confirmed on GitHub at 4aee6f5 and 5214e7d. Shared work on development. Preserve all recordings. Original brief in /workspace/attachments/31e*/Pasted text.txt.
+Journal, calendar and geography drafted (33). Next append practices, audio, gallery and surprises to hall-catalog.js, close template, implement engine, UI, tests, builds and push both branches. No assets changed.
