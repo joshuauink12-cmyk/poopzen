@@ -194,7 +194,7 @@ dialog{border:1px solid var(--line);border-radius:22px;width:min(510px,calc(100%
 .finds{font-size:.79rem;letter-spacing:.02em;color:var(--muted);text-align:center;margin:0 0 10px}
 .art-info,.wisdom-debrief{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);overflow-wrap:anywhere}
 .art-info summary,.wisdom-debrief summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600;color:var(--green)}
-.art-info a{text-decoration:underline;text-underline-offset:.2em}
+.art-info a:not([hidden]){display:block;min-height:44px;padding-block:10px;text-decoration:underline;text-underline-offset:.2em}
 .art-info[open],.wisdom-debrief[open]{padding-bottom:12px}
 .wisdom-debrief h3{margin:8px 0 4px;font-size:1rem}
 .wisdom-debrief p,.art-info p{margin:5px 0}

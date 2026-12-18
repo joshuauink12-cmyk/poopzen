@@ -313,9 +313,8 @@ entryForm.addEventListener('submit', event => {
       session = null;
       try { localStorage.removeItem(sessionKey); } catch { /* Saved ID prevents restoring a stale timer. */ }
     }
-    track('entry',{row:{...entry,timed:Boolean(active)},edit:Boolean(edit)});
     entryDialog.close();
-    render();
+    track('entry',{row:{...entry,timed:Boolean(active)},edit:Boolean(edit)});
     if(!poop || edit) playCue('save');
     if (poop && !edit) {
       const [title,copy] = recommendation(entry);
@@ -323,7 +322,10 @@ entryForm.addEventListener('submit', event => {
       $('#recap-copy').textContent = copy;
       pendingGutAlert = checkGutAlert(id);
       openWisdom();
+      // Render only once the modal owns focus so Hall notices stay queued.
+      render();
     } else {
+      render();
       $('#main').focus();
       notify(t(edit ? 'Entry updated.' : 'Entry saved.'));
     }

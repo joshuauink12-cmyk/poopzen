@@ -266,7 +266,7 @@ export function cancelZenCues() {
   zenSources.clear();
 }
 
-let rewardGeneration=0, rewardSource, quietUntil=0;
+let rewardGeneration=0, rewardSource, quietUntil=0, pendingSave=false;
 export function cancelReward(){
   rewardGeneration++;
   if(!rewardSource) return;
@@ -287,7 +287,12 @@ export async function revealFeedback(dialog){
   if(preferences.rewardTouch && native?.getPlatform?.()==='android' && native.nativePromise){
     try{Promise.resolve(native.nativePromise('RewardTouch','tick',{})).catch(()=>{});}catch{/* optional */}
   }
-  if(!preferences.rewardTone) return playCue('save',true);
+  if(!preferences.rewardTone){
+    pendingSave=true;
+    try{await playCue('save',true);}
+    finally{pendingSave=false;}
+    return;
+  }
   if(!preferences.effects||preferences.muted||!preferences.effectVolume||!audio) return;
   const token=rewardGeneration, since=performance.now();
   const live=()=>token===rewardGeneration&&dialog.open&&!document.hidden&&performance.now()-since<900;
@@ -311,7 +316,7 @@ export async function revealFeedback(dialog){
 }
 
 export function playHallCue(available) {
-  if(!soundEnabled('save') || preferences.muted || !preferences.effectVolume) return;
+  if(pendingSave || !soundEnabled('save') || preferences.muted || !preferences.effectVolume) return;
   if(!audio && !navigator.userActivation?.hasBeenActive) return;
   prepareAudio('save');
   playCue('save',false,()=>available()&&!rewardSource);
@@ -343,6 +348,7 @@ export async function playCue(name,withFart = false,hallReady = null) {
       node.onended = () => { zenSources.delete(node); node.disconnect(); gain.disconnect(); };
       node.start(start);
       start += buffer.duration + .06;
+      if(withFart) quietUntil=start;
     });
   } catch {
     if (current()) reportError();
