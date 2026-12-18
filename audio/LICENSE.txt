@@ -1,4 +1,4 @@
-PoopZen 1.2.0 audio credits
+PoopZen 1.4.0 audio credits
 
 Each source retains its stated license. CC BY redistribution requires the
 credit, source, applicable license, and notice of changes below.
@@ -6,7 +6,7 @@ CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 
-All soundscapes were excerpted, filtered, matched using integrated loudness with soft peak limiting,
+Third-party recordings were excerpted, filtered, matched using integrated loudness with soft peak limiting,
 prepared with a loop crossfade, and encoded as 32 kHz MP3. The exact mastering
 parameters are in scripts/prepare-recordings.py. Sources were checked against
 the Wikimedia Commons file records. The two PDSounds recordings are credited
@@ -87,3 +87,10 @@ mastering script generates the new save cue.
 Source filenames for reproducing the mastering pass: gentle.wav, window.ogg,
 forest.wav, thunder.ogg, chorus.ogg, ocean.ogg, stream.wav, fire.ogg, bowl.wav,
 kevin.mp3, flute.mp3, and deep.ogg, as referenced by the mastering script.
+
+Original PoopZen soundscapes — CC0 1.0
+Japanese Garden (japanese-garden.mp3), Deep Space (deep-space.mp3),
+Brown Noise (brown-noise.mp3), Soft Wind (soft-wind.mp3).
+Original compositions and synthesis in scripts/ambient.py, no samples.
+Periodic stereo signals, level matched and encoded to 32 kHz MP3.
+See manifest.json for file sizes, source revisions, measurements and hashes.

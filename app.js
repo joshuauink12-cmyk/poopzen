@@ -167,7 +167,7 @@ function render() {
 }
 
 function completeZen(message) {
-  if ($('#zen-summary')) render();
+  if ($('#zen-summary')) { render(); $('#page h1')?.focus(); }
   notify(message);
 }
 
@@ -686,6 +686,7 @@ document.addEventListener('click', event => {
     case 'zen-restart':
     case 'zen-done':
     case 'zen-start':
+    case 'zen-next':
     case 'zen-toggle':
     case 'zen-stop': {
       if (['zen-begin','zen-restart','zen-start','zen-toggle'].includes(button.dataset.action)) prepareAudio('meditation');
@@ -775,9 +776,13 @@ $('#recap-dialog').addEventListener('close', () => {
   pendingGutAlert = false;
 });
 confirmDialog.addEventListener('close', () => { pendingImport = null; });
+document.addEventListener('zen-interrupted',() => { if (pauseZenForBackground()) render(); });
 document.addEventListener('poopzen-audio-error',event => notify(t(event.detail)));
 window.addEventListener('hashchange', () => {
-  if (location.hash !== '#zen') endPreview();
+  if (location.hash !== '#zen') {
+    endPreview();
+    pauseZenForBackground();
+  }
   render();
   $('#main').focus();
   window.scrollTo(0,0);

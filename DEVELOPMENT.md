@@ -75,3 +75,11 @@ The earlier public-domain labels conflicted with five recorded CC attribution ta
 ```sh
 node --input-type=module -e "import images from './wisdom/images.json' with {type:'json'}; const held = images.filter(i=>i.restrictions.includes('Pending') || i.license.includes('BY-SA')); console.log(held.map(i=>i.source)); if(held.length)process.exitCode=1"
 ```
+
+## Zen Corner · 1.4.0
+
+- Keep script steps in ascending absolute seconds, beginning at zero. Each bilingual prompt remains available until the next timestamp, leaving quiet practice time. There is no narration. Keep practice IDs stable and retain accepted legacy durations when changing a session. Quick exercises use proportional offsets and do not write history.
+- The player derives elapsed time from a monotonic start and accumulated active milliseconds. Rendering follows the existing app timer, with second-level updates and a phase-local Web Animation seeking to the same position. Changes in motion preference are checked independently. Box breathing starts without holds and returns to natural breathing for any incomplete cycle. The grounding skip control advances the exercise clock to the next sense. Pause for extra time.
+- A session temporarily owns the existing Web Audio transport. Stopping or finishing restores the saved background position. Leaving the Zen route pauses the practice. Return to resume or stop it. A new page remains silent. Keep the start, breath and completion cues optional and separate from the music gain.
+- Use Python 3, NumPy and FFmpeg with libmp3lame to rebuild only the four original soundscapes with `python3 scripts/ambient.py`. Do not run the legacy cue generator against the current library as it also writes old soundscapes. The manifest uses decoded seconds, exact bytes, SHA-256, integrated EBU R128 LUFS and true peak dBTP. Seam delta is the largest absolute channel step across the join divided by the standard deviation of adjacent sample differences over both channels at 32 kHz. These are engineering checks. Listen through multiple joins on devices before public release.
+- The Wikimedia revision fields identify the file pages checked for the recording credits. The music credits apply to those particular files. Neither a composer's name nor a composition's age establishes reuse rights.
