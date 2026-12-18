@@ -1,4 +1,5 @@
 const es = {
+  "Duration":"Duración",
   "Stillness":"Quietud","Japanese Garden":"Jardín japonés","Soft Wind":"Brisa suave",
   "Brown Noise":"Ruido marrón","Deep Space":"Espacio profundo","Soundscapes":"Paisajes sonoros",
   "Audio cues":"Señales sonoras","Guided meditations":"Meditaciones guiadas","Quick exercises":"Ejercicios rápidos",

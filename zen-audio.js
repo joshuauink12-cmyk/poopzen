@@ -310,7 +310,7 @@ export function startMeditationAudio(track,quick = false) {
   playingTrack = track && track !== 'silent' ? track : preferences.track;
   resumeMeditationMusic = false;
   meditationPaused = false;
-  if (soundtrackEnabled() && !meditationSilent && !preferences.muted) playMusic();
+  if (!meditationSilent && !preferences.muted) playMusic();
   else syncControls();
 }
 
@@ -431,7 +431,12 @@ export function syncControls() {
     if (status.textContent !== message) status.textContent = message;
     const errorNode = panel.querySelector('[data-audio-error]');
     if (errorNode.textContent !== t(error)) errorNode.textContent = t(error);
-    if (!global) panel.querySelector('#zen-audio-track').value = owner === 'meditation' ? playingTrack : preferences.track;
+    if (!global) {
+      panel.querySelector('#zen-audio-track').value = preferences.track;
+      for (const button of panel.querySelectorAll('[data-track]')) {
+        button.setAttribute('aria-pressed',String(Boolean(preview && playingTrack === button.dataset.track)));
+      }
+    }
   }
 }
 
@@ -500,7 +505,13 @@ document.addEventListener('click', event => {
     save();
     levels();
     syncControls();
-    if (!preferences.muted) prepareAudio('save');
+    if (!preferences.muted) {
+      prepareAudio(owner === 'meditation' ? 'meditation' : 'save');
+      if (owner === 'meditation' && !meditationSilent && state === 'stopped') {
+        if (meditationPaused) resumeMeditationMusic = true;
+        else playMusic();
+      }
+    }
   }
   if (action === 'previous' || action === 'next') {
     const list = Object.keys(tracks);
@@ -508,6 +519,7 @@ document.addEventListener('click', event => {
     changeTrack('track',list[(index + (action === 'next' ? 1 : list.length-1)) % list.length]);
   }
   if (action === 'preview') {
+    if (preview && playingTrack === button.dataset.track) return endPreview();
     const saved = preview?.saved ?? snapshot();
     endPreview(false);
     owner = 'preview';
@@ -547,7 +559,7 @@ document.addEventListener('change', event => {
   if (event.target.type === 'checkbox') {
     preferences[field] = event.target.checked;
     if (!event.target.checked && ['effects','breathingEffect'].includes(field)) cancelZenCues();
-    if (event.target.checked) prepareAudio('save');
+    if (event.target.checked) prepareAudio(owner === 'meditation' ? 'meditation' : 'save');
   }
   save();
 });

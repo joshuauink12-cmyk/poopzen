@@ -67,10 +67,6 @@ dialog{border:1px solid var(--line);border-radius:22px;width:min(510px,calc(100%
 .frequency-scroll{max-height:350px;overflow:auto}
 .settings-actions,.zen-actions{display:flex;gap:8px;flex-wrap:wrap}
 .settings-card p+p{margin-top:8px}
-.zen-orb{margin:22px auto;width:90px;aspect-ratio:1;border-radius:50%;background:#a6c58e;box-shadow:0 0 0 12px var(--light)}
-.zen-orb[data-phase="in"]{transform:scale(1.16)}
-.zen-orb[data-phase="out"]{transform:scale(.88)}
-.zen-orb{transition:transform 4s ease}
 @media(prefers-reduced-motion:no-preference){.hero-art img{animation:mascot-breathe 6s ease-in-out infinite}@keyframes mascot-breathe{50%{transform:translateY(-4px) scale(1.035)}}}
 @media(prefers-reduced-motion:reduce){.zen-orb{transition:none;transform:none!important}}
 @media(max-width:850px){.hero-copy{width:67%}.hero-art{max-width:33%}}
@@ -119,7 +115,6 @@ dialog{border:1px solid var(--line);border-radius:22px;width:min(510px,calc(100%
 .cue-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:0 8px}
 .zen-session,.zen-history{margin-top:16px}
 .zen-session .zen-orb{display:grid;place-items:center;overflow:hidden}
-.zen-session .zen-orb img{object-fit:contain}
 .zen-cue{max-width:60ch;margin:12px 0;min-height:3em}
 #zen-progress{display:block;width:100%;height:13px;margin:9px 0 14px;accent-color:var(--green)}
 .zen-totals{display:flex;flex-wrap:wrap;gap:14px 24px;margin:12px 0}
@@ -210,3 +205,66 @@ dialog{border:1px solid var(--line);border-radius:22px;width:min(510px,calc(100%
   .wisdom-actions button{padding-inline:10px}
 }
 .page-heading h1{font-size:clamp(min(2.35rem,15vw),5vw,4rem);overflow-wrap:anywhere}
+
+/* Zen Corner */
+.zen-library,.zen-session {overflow-wrap:anywhere}
+.zen-library button,.zen-session button {white-space:normal;min-height:44px}
+.zen-banner {display:flex;align-items:center;justify-content:space-between;gap:12px;background:#204738;color:#f8faef;border-radius:22px;padding:clamp(20px,3vw,36px)}
+.zen-banner h1,.zen-session h1 {font:400 clamp(2.2rem,4vw,3.8rem)/1.08 Georgia,serif;letter-spacing:-.04em}
+.zen-banner img {width:clamp(52px,10vw,94px);height:auto}
+.zen-banner p {margin-top:8px;color:#e1ebdd}
+.zen-jump {display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 24px}
+.zen-jump button {flex:1 1 8rem}
+.zen-library h2 {scroll-margin-top:16px}
+#zen-quick {margin:30px 0 6px}
+.zen-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:12px;margin:14px 0}
+.zen-choice,.zen-short {padding:18px;border-radius:16px}
+.zen-choice {position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}
+.zen-choice:hover,.zen-choice:focus-within {border-color:var(--green)}
+.zen-choice svg {background:var(--light);color:var(--green);width:48px;padding:11px;border-radius:50%}
+.zen-choice:nth-child(4n+2) svg {background:#e2eef1;color:#345a6a}
+.zen-choice:nth-child(4n+3) svg {background:#f6ead7;color:#755536}
+.zen-choice:nth-child(4n) svg {background:#ece8f5;color:#58507b}
+.zen-grid h3 {font-size:1.08rem;line-height:1.25;letter-spacing:-.025em}
+.zen-choice .hint {margin-top:4px}
+.zen-choice button {border:none;background:none;color:var(--green);font-weight:700;font-size:.86rem;padding:0}
+.zen-choice button:after {content:"";position:absolute;inset:0;border-radius:16px}
+.zen-choice:focus-within {outline:2px solid var(--green)}
+.zen-suggest,.zen-short .zen-actions {display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.zen-suggest {padding:16px;background:var(--light);border-radius:16px;font-weight:600}
+.zen-suggest select,.zen-short select {width:auto;max-width:100%;margin:0;min-height:44px}
+.zen-suggest p:empty {display:none}
+.zen-short {display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.zen-short .poop-check,.zen-session .poop-check {display:flex;align-items:center;gap:10px;min-height:44px}
+.zen-short input {height:20px;width:20px;flex:none;accent-color:var(--green)}
+.zen-library .audio-library {grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))}
+.zen-library .audio-library li {flex-wrap:wrap}
+.zen-session {max-width:680px;margin:0 auto;padding:clamp(16px,3vw,34px)}
+.zen-session h1 {font-size:clamp(1.9rem,4vw,2.7rem);margin:8px 0 16px}
+.zen-session p+label,.zen-session select+label {display:block;margin-top:12px}
+.zen-session button.primary {margin-top:12px}
+.zen-player {text-align:center}
+.zen-player .eyebrow,.zen-clock {color:var(--muted)}
+.zen-orb {width:clamp(84px,15vh,148px);aspect-ratio:1;border-radius:50%;margin:38px auto;background:#cbe3b6;color:#204738;box-shadow:0 0 0 10px var(--light),0 0 0 11px var(--line),0 0 0 21px var(--light)}
+.zen-orb svg {width:44%}
+.zen-cue {margin:14px auto;max-width:43ch;font-size:clamp(1.05rem,2vw,1.25rem);min-height:4.7em;text-wrap:pretty}
+.zen-clock {display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.91rem;margin-top:14px;font-variant-numeric:tabular-nums}
+.zen-clock b {color:var(--ink)}
+.zen-transport {position:sticky;bottom:0;background:var(--white);padding:8px 0;z-index:1}
+.zen-transport button {flex:1;margin:0!important}
+.zen-player .session-audio-controls {text-align:start;margin:18px auto 0;border-top:1px solid var(--line);padding-top:14px;max-width:none}
+.session-audio-controls .zen-actions {align-items:center;margin-bottom:12px}
+.session-audio-controls [aria-pressed=true] {background:var(--light);border-color:var(--green)}
+.session-audio-controls summary {cursor:pointer;padding:12px 0;font-weight:650}
+@media(max-width:650px){
+ .zen-choice {padding:14px;gap:10px}
+ .zen-choice svg {width:36px;padding:7px}
+ .zen-transport {bottom:76px}
+ .zen-transport button {padding:8px}
+ .zen-jump button {flex:1 1 4rem;padding:8px 4px;font-size:.82rem}
+ .zen-library .zen-audio {padding:14px}
+}
+/* An expanded background panel must never cover a practice or its transport. */
+main:has(.zen-library,.zen-session) .global-audio-controls {position:static}
+main:has(.zen-library,.zen-session) .topbar {flex-wrap:wrap}
+@media(max-width:650px){.zen-transport {bottom:calc(64px + var(--android-bottom,env(safe-area-inset-bottom)))}}
