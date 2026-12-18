@@ -1292,6 +1292,7 @@ test('breath phases use session time through freeze, navigation, interruption, r
     await page.clock.fastForward(4000);
     await page.locator('.zen-orb[data-phase=empty]').waitFor();
     await nav('Journal').click();
+    await page.locator('#page[data-route=journal]').waitFor();
     await page.clock.fastForward(5000);
     await nav('Zen Corner').click();
     await button('Resume').click();
@@ -1504,5 +1505,155 @@ test('offline local asset handler supplies voice-only playback and live language
     assert.ok(await page.evaluate(()=>clips.slice(0,3).every(c=>c.stopped)));
     await page.locator('[data-action=zen-stop]').click();
     assert.ok(await page.evaluate(()=>clips[3].stopped));
+  });
+});
+
+const hallKey='poopzen.hall.v1';
+const readHall=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),hallKey);
+test('Hall migrates once, keeps secrets out of markup, filters and persists across themes and languages',async()=>{
+  await scenario(async({page})=>{
+    await page.evaluate(({key,hallKey,meditationKey,sample})=>{
+      localStorage.setItem(hallKey,'{broken');
+      localStorage.setItem(key,JSON.stringify(sample.entries));
+      localStorage.setItem(meditationKey,JSON.stringify(sample.meditations));
+    },{key,hallKey,meditationKey,sample:completeBackup()});
+    await page.reload();
+    await page.locator('#hall-notice').getByText('From your history').waitFor();
+    const old=await readHall(page);
+    assert.equal(old.unlocked['journal:1'],null);
+    assert.equal(old.unlocked['let-go'],null);
+    await page.reload();
+    assert.deepEqual(await readHall(page),old);
+    assert.equal(await page.locator('#hall-notice').innerText(),'');
+    await page.locator('.hall-pocket').click();
+    await page.waitForSelector('.trophy');
+    assert.equal(await page.locator('.trophy').count(),100);
+    assert.doesNotMatch(await page.locator('.hall').innerHTML(),/Banano|banano|Napoleon|developer/);
+    await page.selectOption('[data-hall-filter=rarity]','4');
+    assert.equal(await page.locator('.trophy').count(),5);
+    await page.selectOption('[data-hall-filter=status]','1');
+    assert.equal(await page.locator('.trophy').count(),0);
+    await page.selectOption('[data-hall-filter=status]','0');
+    await page.selectOption('#language','es');
+    await page.locator('.trophy summary').first().press('Enter');
+    await page.getByText('Logro secreto',{exact:true}).waitFor();
+    await page.evaluate(()=>{localStorage.setItem('poopzen.theme.v1','dark')});
+    await page.reload();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert.equal(await page.locator('#hall-notice').innerText(),'');
+  },{viewport:{width:320,height:680},reducedMotion:'reduce'});
+});
+
+test('Hall defers notices until Wisdom closes, keeps discoveries and restores achievement JSON',async()=>{
+  await scenario(async({page,form,nav,button})=>{
+    await page.locator('header [data-action=add]').click();
+    await form.getByRole('radio',{name:/The Zen Master/}).check();
+    await form.locator('textarea').fill('Banano! Queso.');
+    await button('Save entry').click();
+    await page.waitForSelector('#wisdom-image:not([hidden])');
+    const saved=await readHall(page);
+    assert.ok(saved.unlocked.banano&&saved.unlocked.cheese);
+    assert.equal(saved.quotes.length,1);
+    assert.equal(saved.images.length,1);
+    assert.equal(await page.locator('#hall-notice').innerText(),'');
+    await page.locator('#recap-dialog').getByRole('button',{name:'Continue',exact:true}).click();
+    await page.waitForSelector('#hall-notice strong');
+    await nav('Settings').click();
+    await page.locator('[data-hall-pref=sound]').check();
+    await page.locator('[data-hall-pref=alerts]').uncheck();
+    await button('Export JSON').click();
+    const data=JSON.parse(await page.locator('#export-text').inputValue());
+    assert.equal(data.achievements.unlocked.banano,saved.unlocked.banano);
+    assert.equal(data.achievements.alerts,false);
+    assert.equal(data.achievements.sound,true);
+    assert.equal(await page.locator('#hall-notice').innerText(),'');
+    await page.evaluate(k=>localStorage.removeItem(k),hallKey);
+    for(const mode of ['replace','merge','merge']){
+      await button('Import JSON backup').click();
+      await page.fill('#backup-text',JSON.stringify(data));
+      await page.selectOption('#import-mode',mode);
+      await button('Import backup').click();
+      if(mode==='replace') await page.locator('#confirm-submit').click();
+      await page.waitForSelector('dialog[open]',{state:'detached'});
+      const restored=await readHall(page);
+      assert.equal(restored.unlocked.banano,saved.unlocked.banano);
+      assert.deepEqual(restored.images,saved.images);
+      assert.deepEqual(restored.quotes,saved.quotes);
+      assert.equal(restored.journal,1);
+    }
+    await button('Delete all entries').click();
+    await page.locator('#confirm-submit').click();
+    await page.waitForSelector('dialog[open]',{state:'detached'});
+    assert.equal((await readHall(page)).unlocked.banano,saved.unlocked.banano);
+  });
+});
+
+test('Hall queues soundscape discoveries during practice and wake locks follow active sessions only',async()=>{
+  await scenario(async({page,nav,button})=>{
+    await page.addInitScript(()=>{
+      window.held=0;
+      Object.defineProperty(navigator,'wakeLock',{value:{request:async type=>{
+        if(type!=='screen') throw Error(type);
+        held++;
+        return Object.assign(new EventTarget(),{release:async()=>held--});
+      }}});
+    });
+    await page.reload();
+    await nav('Zen Corner').click();
+    assert.equal(await page.evaluate(()=>held),0);
+    await page.locator('[data-exercise=box]').click();
+    await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).sounds.length===1,hallKey);
+    assert.equal(await page.evaluate(()=>held),1);
+    assert.equal(await page.locator('#hall-notice').innerText(),'');
+    await button('Pause').click();
+    assert.equal(await page.evaluate(()=>held),0);
+    await button('Resume').click();
+    assert.equal(await page.evaluate(()=>held),1);
+    await button('Stop').click();
+    assert.equal(await page.evaluate(()=>held),0);
+    await page.waitForSelector('#hall-notice strong');
+    await page.locator('[data-exercise=let-go]').click();
+    await button('Begin meditation').click();
+    assert.equal(await page.evaluate(()=>held),1);
+    await nav('Journal').click();
+    assert.equal(await page.evaluate(()=>held),0);
+  });
+});
+
+test('Hall practices complete without wake lock support and release late grants after exit',async()=>{
+  await scenario(async({page,nav,button})=>{
+    await page.clock.install();
+    await nav('Zen Corner').click();
+    await page.evaluate(()=>Object.defineProperty(navigator,'wakeLock',{configurable:true,value:undefined}));
+    await page.locator('[data-exercise=box]').click();
+    await page.clock.fastForward(61000);
+    await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).quick.includes('box'),hallKey);
+    await page.evaluate(()=>Object.defineProperty(navigator,'wakeLock',{value:{request:()=>new Promise(resolve=>{
+      window.grant=()=>resolve({release:async()=>window.released=true});
+    })}}));
+    await page.locator('[data-exercise=box]').click();
+    await button('Stop').click();
+    await page.evaluate(()=>grant());
+    assert.equal(await page.evaluate(()=>released),true);
+  });
+});
+
+test('Hall sound needs opt-in and enabled effects, with no tracking loss when alerts are off',async()=>{
+  await scenario(async({page,nav})=>{
+    await observeSpeech(page);
+    await nav('Settings').click();
+    await page.locator('[data-hall-pref=sound]').check();
+    await page.evaluate(()=>localStorage.setItem('poopzen.audio.v1',JSON.stringify({effects:true,saveEffect:true})));
+    await page.reload();
+    await nav('Hall of Shit').click();
+    await page.waitForFunction(()=>clips.length===1);
+    await nav('Settings').click();
+    await page.locator('[data-hall-pref=alerts]').uncheck();
+    await nav('Insights').click();
+    await page.waitForSelector('#page[data-route=insights]');
+    assert.ok((await readHall(page)).unlocked.insights);
+    assert.equal(await page.locator('#hall-notice').innerText(),'');
+    assert.equal(await page.evaluate(()=>clips.length),1);
   });
 });

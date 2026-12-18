@@ -1,4 +1,4 @@
-import {hallSettings,hallView,flush} from './hall.js';
+import {hallSettings,hallView,flush,setRegistering} from './hall.js';
 import {snapshot,track,migrate,restoreHall} from './hall-store.js';
 import {hallKey,validateHall} from './hall-engine.js';
 import {openWisdom, prepareWisdom} from './wisdom.js';
@@ -113,7 +113,8 @@ function persist(change) {
 function notify(message) {
   clearTimeout(statusTimer);
   $('#status').textContent = message;
-  statusTimer = setTimeout(() => { $('#status').textContent = ''; }, 4500);
+  flush();
+  statusTimer = setTimeout(() => { $('#status').textContent = ''; flush(); }, 4500);
 }
 
 function localDateTime(date) {
@@ -133,6 +134,7 @@ function updateClock() {
 }
 
 function render() {
+  setRegistering(Boolean(session));
   const hash = location.hash.slice(1);
   const page = pages.includes(hash) ? hash : 'dashboard';
   $('#today').textContent = dateFormat(new Date(),{weekday:'long',month:'long',day:'numeric'});

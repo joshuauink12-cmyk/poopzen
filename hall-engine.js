@@ -156,6 +156,7 @@ export function evaluate(s,event,now=new Date()){
       if(type==='dark'&&night(now.getHours())) hit('bat');
   }
   for(const [key,max] of Object.entries(limits)) s[key]=Math.min(s[key],max);
+  if(historic) for(const key of ['places','guided','quick','sounds','images']) s[key].forEach(hit);
   for(const a of catalog) if(a.metric!==a.id&&progress(s,a)>=a.target) hit(a.id);
   if(s.images.includes('146336274')&&s.sounds.includes('deep-space')) hit('orbit');
   if(s.images.includes('1456754')&&collections.rain.every(id=>s.sounds.includes(id))) hit('puddle');

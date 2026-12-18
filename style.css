@@ -283,7 +283,9 @@ main:has(.zen-library,.zen-session) .topbar {flex-wrap:wrap}
 .hall-pocket {display:none}
 @media(max-width:650px){
  .sidebar nav [data-page=hall]{display:none}
- .hall-pocket{display:flex;align-items:center;min-height:44px;font-weight:700;color:var(--green);font-size:.875rem;position:absolute;right:16px;top:8px;max-width:38%;text-align:right}
+ .sidebar:has(.hall-pocket){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
+ .sidebar .brand span{overflow-wrap:anywhere}
+ .hall-pocket{display:flex;align-items:center;min-height:44px;font-weight:700;color:var(--green);font-size:.875rem;max-width:7em;text-align:right}
 }
 .hall-banner{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:radial-gradient(ellipse at 98% 140%,#49744e,transparent 65%),#183d30;color:#fff;border-radius:var(--radius);padding:clamp(18px,4vw,36px)}
 .hall-banner .eyebrow{color:#d7ebb1}

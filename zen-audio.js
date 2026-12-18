@@ -263,14 +263,21 @@ export function cancelZenCues() {
   zenSources.clear();
 }
 
-export async function playCue(name,withFart = false) {
+export function playHallCue(available) {
+  if(!soundEnabled('save') || preferences.muted || !preferences.effectVolume) return;
+  if(!audio && !navigator.userActivation?.hasBeenActive) return;
+  prepareAudio('save');
+  playCue('save',false,available);
+}
+
+export async function playCue(name,withFart = false,hallReady = null) {
   if (!preferences.effects || preferences.muted || !preferences.effectVolume || !audio) return;
   const hints = soundEnabled(name) ? [name] : [];
   if (withFart && preferences.fart) hints.push('fart');
   if (!hints.length) return;
-  const zenCue = name !== 'save';
+  const zenCue = name !== 'save' || Boolean(hallReady);
   const generation = cueGeneration;
-  const current = () => !zenCue || (generation === cueGeneration && location.hash === '#zen');
+  const current = () => !zenCue || (generation === cueGeneration && (hallReady ? hallReady() : location.hash === '#zen'));
   try {
     if (audio.state !== 'running') await activation;
     if (audio.state !== 'running' || !current()) return;
@@ -283,6 +290,7 @@ export async function playCue(name,withFart = false) {
       const node = audio.createBufferSource();
       const gain = audio.createGain();
       node.buffer = buffer;
+      if(hallReady) gain.gain.value=.45;
       node.connect(gain).connect(effectBus);
       if (zenCue) zenSources.set(node,gain);
       node.onended = () => { zenSources.delete(node); node.disconnect(); gain.disconnect(); };

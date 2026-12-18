@@ -2,7 +2,7 @@ import {catalog,categories,tiers} from './hall-catalog.js';
 import {progress} from './hall-engine.js';
 import {language,locale} from './i18n.js';
 import {snapshot,preference} from './hall-store.js';
-import {playCue} from './zen-audio.js';
+import {playHallCue} from './zen-audio.js';
 
 const l=(en,es)=>language==='es'?es:en;
 const text=pair=>l(...pair);
@@ -63,8 +63,10 @@ function clear(){
   $('#hall-notice').replaceChildren();
 }
 function reset(){queue=[];clear();}
+let registering=false;
+export function setRegistering(value){registering=value;}
 function busy(){
-  return document.hidden||document.querySelector('dialog[open],.zen-player,#session-clock');
+  return registering||document.hidden||document.querySelector('dialog[open],.zen-player,#status:not(:empty)');
 }
 export function flush(){
   if(!queue.length&&!current) return;
@@ -82,7 +84,7 @@ export function flush(){
   const title=summary?`${ids.length} ${l('achievements','logros')}`:text(a.name);
   const message=summary?l('View your collection in Hall of Shit.','Mira tu colección en Hall of Shit.'):text(a.description);
   $('#hall-notice').innerHTML=`<div class="tier${a.rarity}">${badge(a.icon,a.rarity)}<span><small>${history?l('From your history','De tu historial'):summary?'Hall of Shit':text(tiers[a.rarity])+' · '+state(true)}</small><strong>${title}</strong>${message}</span></div>`;
-  if(!current.shown&&!history&&prefs.sound&&location.hash!=='#zen') playCue('save');
+  if(!current.shown&&!history&&prefs.sound&&location.hash!=='#zen') playHallCue(()=>!busy()&&snapshot().sound&&snapshot().alerts);
   current.shown=true;
   timer=setTimeout(()=>{clear();flush();},4200);
 }
