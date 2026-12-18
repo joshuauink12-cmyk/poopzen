@@ -1,7 +1,7 @@
 import {language} from './i18n.js';
 
 export const practices = [
-  {id:'let-go',title:['Let That Shit Go','Suelta esa mierda'],seconds:120,legacy:60,track:'sacred-rain',summary:['Unwind your jaw and shoulders', 'Relaja la mandíbula y los hombros'],pace:[30,100],steps:[
+  {id:'let-go',title:['Let That Shit Go','Suelta esa mierda'],seconds:120,legacy:60,track:'sacred-rain',summary:['Unwind your jaw and shoulders', 'Relaja la mandíbula y los hombros'],pace:[30,100],spokenCycles:[90],steps:[
     [0,'Find a comfortable seat away from the bathroom. There’s nothing you need to get right.','Busca un asiento cómodo fuera del baño. No tienes que hacer nada a la perfección.'],
     [20,'Let your hands rest. Notice where the chair is already doing the work for you.','Deja descansar las manos. Nota cómo la silla ya te sostiene.'],
     [30,'If the rhythm feels easy, follow the circle. Otherwise, breathe at your own pace.','Si te resulta cómodo, sigue el círculo. Si lo prefieres, respira a tu ritmo.'],
@@ -43,7 +43,7 @@ export const practices = [
     [535,'Listen for the room around you. If you like, move your fingers or toes gently.','Escucha los sonidos que te rodean. Si quieres, mueve suavemente los dedos de las manos o los pies.'],
     [575,'Finish when you are ready. Carry that easier pace into the next small thing.','Termina cuando estés listo. Lleva ese ritmo más tranquilo a lo siguiente que hagas.']
   ]},
-  {id:'sacred-release',title:['The Sacred Release','La liberación sagrada'],seconds:180,legacy:120,track:'sacred-river',summary:['Follow a comfortable breath', 'Respira a tu ritmo'],pace:[50,150],steps:[
+  {id:'sacred-release',title:['The Sacred Release','La liberación sagrada'],seconds:180,legacy:120,track:'sacred-river',summary:['Follow a comfortable breath', 'Respira a tu ritmo'],pace:[50,150],spokenCycles:[60,90,100,130,140],steps:[
     [0,'Find a position that lets you breathe easily. Breathe as you normally would.','Busca una posición en la que respires con facilidad. Respira como lo haces normalmente.'],
     [17,'Notice where you can feel one breath most clearly. It might be the air at your nose or the movement of your chest.','Nota dónde sientes mejor una respiración. Puede ser el aire en la nariz o el movimiento del pecho.'],
     [40,'Let each out-breath finish in its own time. There’s no need to match the picture or sound.','Deja que cada espiración termine a su ritmo. No hace falta seguir la imagen ni el sonido.'],

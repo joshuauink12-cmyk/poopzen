@@ -1,0 +1,4896 @@
+{
+  "model": "hexgrad Kokoro-82M v1.0",
+  "modelCard": "https://huggingface.co/hexgrad/Kokoro-82M/blob/f3ff3571791e39611d31c381e3a41a3af07b4987/README.md",
+  "voiceTable": "https://huggingface.co/hexgrad/Kokoro-82M/blob/f3ff3571791e39611d31c381e3a41a3af07b4987/VOICES.md",
+  "graph": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/onnx/model.onnx",
+  "graphCard": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+  "graphSha256": "8fbea51ea711f2af382e88c833d9e288c6dc82ce5e98421ea61c058ce21a34cb",
+  "license": "Apache-2.0",
+  "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+  "rights": "Both model repositories declare Apache-2.0. Voice packs use the original repository declaration. No separate per-voice license, output-specific restrictions or required credit for rendered MP3s found. No independent speaker releases verified. See NARRATION.md.",
+  "credit": "Synthetic speech generated locally with Kokoro-82M v1.0 by hexgrad.",
+  "generation": "Full precision ONNX Runtime CPU 1.32.0. US English and Latin American Spanish phoneme input. Trimmed with edge padding and fades, 65 Hz high-pass, -19 LUFS mono target before smoothed peak limiting, 24 kHz mono MP3 at 48 kb/s.",
+  "speakers": {
+    "af_heart": {
+      "language": "en",
+      "choice": "female",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M/blob/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/af_heart.pt",
+      "sha256": "0ab5709b8ffab19bfd849cd11d98f75b60af7733253ad0d67b12382a102cb4ff",
+      "speed": 0.78,
+      "license": "Apache-2.0 (repository declaration)",
+      "files": {
+        "in": {
+          "path": "narration/af_heart/in.mp3",
+          "seconds": 1.13,
+          "bytes": 7436,
+          "sha256": "2f36b618ccb0e5d1fdc6a223d58f606c4f233514eb04dd05b15924f70a8fd364"
+        },
+        "out": {
+          "path": "narration/af_heart/out.mp3",
+          "seconds": 1.18,
+          "bytes": 7724,
+          "sha256": "58059cd4b54c72b488d95f9e0e85766727cc18e81ac7d4d7f37ba41ba28fe0f1"
+        },
+        "hold": {
+          "path": "narration/af_heart/hold.mp3",
+          "seconds": 1.78,
+          "bytes": 11324,
+          "sha256": "14afc6e5710a9afb689a49e688017b1a07c28350f8b50e9a10d0c2e49b976099"
+        },
+        "free": {
+          "path": "narration/af_heart/free.mp3",
+          "seconds": 1.93,
+          "bytes": 12188,
+          "sha256": "fba8d0524c6cc230ee0286de18548442f66f445b125ba08f75d3e219f9e0cd86"
+        },
+        "done": {
+          "path": "narration/af_heart/done.mp3",
+          "seconds": 2.15,
+          "bytes": 13484,
+          "sha256": "c9262bcd0f578b8eaeebdc589eaed10367888f48c798d0e722e82c33e36fa6a9"
+        },
+        "let-go-0": {
+          "path": "narration/af_heart/let-go-0.mp3",
+          "seconds": 5.77,
+          "bytes": 35228,
+          "sha256": "05f5851c23915c48ec1b96f8b65d96cf60f280edfa54c88c67d706e968449d99"
+        },
+        "let-go-1": {
+          "path": "narration/af_heart/let-go-1.mp3",
+          "seconds": 5.31,
+          "bytes": 32492,
+          "sha256": "5005f2eedc216c1b93da8f42b0c874749bbebbd03ae4962e5aaaf78e4f49d167"
+        },
+        "let-go-2": {
+          "path": "narration/af_heart/let-go-2.mp3",
+          "seconds": 6.1,
+          "bytes": 37244,
+          "sha256": "384661a2ba6d77b23bd6f1fbebbf11ae84dff3b7aaa346888483dcca52c42d11"
+        },
+        "let-go-3": {
+          "path": "narration/af_heart/let-go-3.mp3",
+          "seconds": 6.73,
+          "bytes": 40988,
+          "sha256": "ce1b999267e8e3edf7c7ee51932e1b946809f154d90dbde04bd16eca9d651c38"
+        },
+        "let-go-4": {
+          "path": "narration/af_heart/let-go-4.mp3",
+          "seconds": 6.03,
+          "bytes": 36812,
+          "sha256": "b2b7ea890a9664c2ded22306ebce5bc94c195fa63413d742a386b8e2edf5a43e"
+        },
+        "let-go-5": {
+          "path": "narration/af_heart/let-go-5.mp3",
+          "seconds": 4.46,
+          "bytes": 27308,
+          "sha256": "75b7b5d697d47c419ce91ca6b925500c16ea5a6b99ca8fd15dd8bee69a39b4e6"
+        },
+        "let-go-6": {
+          "path": "narration/af_heart/let-go-6.mp3",
+          "seconds": 4.7,
+          "bytes": 28748,
+          "sha256": "8eefd58a59f3608d872b2537c33a24fbded7ca628f83e0424636417f8ab3d0d7"
+        },
+        "emotional-flush-0": {
+          "path": "narration/af_heart/emotional-flush-0.mp3",
+          "seconds": 5.69,
+          "bytes": 34796,
+          "sha256": "656832e62c237ce75179ba7cbe0910cc7955f86b1ea468475811dccc0984815a"
+        },
+        "emotional-flush-1": {
+          "path": "narration/af_heart/emotional-flush-1.mp3",
+          "seconds": 6.22,
+          "bytes": 37964,
+          "sha256": "61cf831613205816eddc1ffad90cfe17b179d72bd108c6dc7ef4be7a801e8ff0"
+        },
+        "emotional-flush-2": {
+          "path": "narration/af_heart/emotional-flush-2.mp3",
+          "seconds": 8.29,
+          "bytes": 50348,
+          "sha256": "c9e895527d863cd3eed689398ee3dfde21171e5f209ee58dedc60c7415562286"
+        },
+        "emotional-flush-3": {
+          "path": "narration/af_heart/emotional-flush-3.mp3",
+          "seconds": 5.44,
+          "bytes": 33212,
+          "sha256": "be4f77982a9a1bbc206ae20f2a07fd27d6aa8eef807b4b22bc818a94e2ad4676"
+        },
+        "emotional-flush-4": {
+          "path": "narration/af_heart/emotional-flush-4.mp3",
+          "seconds": 6.43,
+          "bytes": 39116,
+          "sha256": "a430f671541f219f5ae2707bbbd02c12efe7737488dca193ca5fd684fac8f9a2"
+        },
+        "emotional-flush-5": {
+          "path": "narration/af_heart/emotional-flush-5.mp3",
+          "seconds": 6.43,
+          "bytes": 39116,
+          "sha256": "ff4d0c3ff12df657b2c538dabcd7a1985d128a29f4933f4aab8db7ef154d156c"
+        },
+        "emotional-flush-6": {
+          "path": "narration/af_heart/emotional-flush-6.mp3",
+          "seconds": 6.55,
+          "bytes": 39836,
+          "sha256": "ef5fe58df62449fa41a043d30c5743070f8be397b01e2d587a65f71ae055e765"
+        },
+        "emotional-flush-7": {
+          "path": "narration/af_heart/emotional-flush-7.mp3",
+          "seconds": 4.4,
+          "bytes": 27020,
+          "sha256": "a4acb4b3b9e7ea0e2e50273beaedd3ab0b828372f9ca8d3e9526973a0408e1b9"
+        },
+        "return-to-earth-0": {
+          "path": "narration/af_heart/return-to-earth-0.mp3",
+          "seconds": 6.76,
+          "bytes": 41132,
+          "sha256": "279baedf98e199d73323fca9fa2d8b9a31cd5967cdab6ad4d8ba5ef59b7b7b2d"
+        },
+        "return-to-earth-1": {
+          "path": "narration/af_heart/return-to-earth-1.mp3",
+          "seconds": 5.19,
+          "bytes": 31772,
+          "sha256": "f4e40267a0b165c7c6ccb5de614557fd532b3fc7ff983333774426f89dcb12bb"
+        },
+        "return-to-earth-2": {
+          "path": "narration/af_heart/return-to-earth-2.mp3",
+          "seconds": 6.84,
+          "bytes": 41564,
+          "sha256": "c71b167307dd25a82b31360fd8fc23ec921e9ed7aff08cd86c01bf9c1962e8ec"
+        },
+        "return-to-earth-3": {
+          "path": "narration/af_heart/return-to-earth-3.mp3",
+          "seconds": 5.97,
+          "bytes": 36380,
+          "sha256": "2537120a650a1e56839c8e451dddf3b287555d4f7f85b5c0ba9982256ed30dca"
+        },
+        "return-to-earth-4": {
+          "path": "narration/af_heart/return-to-earth-4.mp3",
+          "seconds": 6.72,
+          "bytes": 40844,
+          "sha256": "7a314cf765cec728dbbf7e98e600f074dc8050143d48354b8efba8582e5f29bd"
+        },
+        "return-to-earth-5": {
+          "path": "narration/af_heart/return-to-earth-5.mp3",
+          "seconds": 5.29,
+          "bytes": 32348,
+          "sha256": "861f06733b710d832b3e5fd16ff5d826eb4b573441d11359774121988c23df3a"
+        },
+        "return-to-earth-6": {
+          "path": "narration/af_heart/return-to-earth-6.mp3",
+          "seconds": 5.53,
+          "bytes": 33788,
+          "sha256": "3f3ed67b1ba2d16d5a980e09f01ca9861e7c1d4f3248f8c49d4c42293a3d5122"
+        },
+        "return-to-earth-7": {
+          "path": "narration/af_heart/return-to-earth-7.mp3",
+          "seconds": 5.54,
+          "bytes": 33788,
+          "sha256": "ab87e38be2da7a83eaa019adbee6dd02efab739b7d4b8fd935e1c122cb367fcf"
+        },
+        "inner-poop-peace-0": {
+          "path": "narration/af_heart/inner-poop-peace-0.mp3",
+          "seconds": 8.34,
+          "bytes": 50636,
+          "sha256": "d43660eb2dfb5d354f82a420e024f38dbf6f5021137b6f78fe9cbf8a0274d206"
+        },
+        "inner-poop-peace-1": {
+          "path": "narration/af_heart/inner-poop-peace-1.mp3",
+          "seconds": 5.37,
+          "bytes": 32780,
+          "sha256": "3ca8b263d70d49db98c792a27c77cd72598f929cf2d6d697def2d0d2387657ba"
+        },
+        "inner-poop-peace-2": {
+          "path": "narration/af_heart/inner-poop-peace-2.mp3",
+          "seconds": 5.89,
+          "bytes": 35948,
+          "sha256": "85b4afe925ba639cae2118b853746683c97102283dbf23bb7cb53a5f551fe696"
+        },
+        "inner-poop-peace-3": {
+          "path": "narration/af_heart/inner-poop-peace-3.mp3",
+          "seconds": 7.76,
+          "bytes": 47180,
+          "sha256": "132bcb55eb5625f9449e795fea588fb5d41cc09c8ebbea40d8e07f7f0c1e979b"
+        },
+        "inner-poop-peace-4": {
+          "path": "narration/af_heart/inner-poop-peace-4.mp3",
+          "seconds": 6.59,
+          "bytes": 40124,
+          "sha256": "bf20c7c86968a098e050e301ebeaeec31dae5b73e292c67469424871b00c3133"
+        },
+        "inner-poop-peace-5": {
+          "path": "narration/af_heart/inner-poop-peace-5.mp3",
+          "seconds": 5.93,
+          "bytes": 36236,
+          "sha256": "176a0dad92538e4f87d1e1f9b6ad219e4c050c9bfe088ba0540a17f111c45f5d"
+        },
+        "inner-poop-peace-6": {
+          "path": "narration/af_heart/inner-poop-peace-6.mp3",
+          "seconds": 5.68,
+          "bytes": 34652,
+          "sha256": "f8c593aab4a1a74bca9861dfb96151d764f2505a04184e336862288dc9e28937"
+        },
+        "inner-poop-peace-7": {
+          "path": "narration/af_heart/inner-poop-peace-7.mp3",
+          "seconds": 5.68,
+          "bytes": 34652,
+          "sha256": "8b9c7174f9a38d7aee567e336d5cb2bdd6908b7921af1d2ee070a25eb422f0cd"
+        },
+        "inner-poop-peace-8": {
+          "path": "narration/af_heart/inner-poop-peace-8.mp3",
+          "seconds": 6.59,
+          "bytes": 40124,
+          "sha256": "32e98de20f96bb7b78d3ea876d6080de6055f56f479511adef69f67b2318fb0c"
+        },
+        "inner-poop-peace-9": {
+          "path": "narration/af_heart/inner-poop-peace-9.mp3",
+          "seconds": 6.12,
+          "bytes": 37244,
+          "sha256": "a3f9d3e073aa276b8b5f05294a8c3abf6810ad304cf6c1d1e6ada720209382a1"
+        },
+        "inner-poop-peace-10": {
+          "path": "narration/af_heart/inner-poop-peace-10.mp3",
+          "seconds": 5.49,
+          "bytes": 33500,
+          "sha256": "e714c144ace49b3dd74955de369a72886e6fc3cc129091c88d081c38cacf22a9"
+        },
+        "sacred-release-0": {
+          "path": "narration/af_heart/sacred-release-0.mp3",
+          "seconds": 5.58,
+          "bytes": 34076,
+          "sha256": "a03f43c9f067651675c02eebced70899dcfd083c0103853fc1f05448b33122bf"
+        },
+        "sacred-release-1": {
+          "path": "narration/af_heart/sacred-release-1.mp3",
+          "seconds": 8.34,
+          "bytes": 50636,
+          "sha256": "c25a72ce095a375b592047dbda660b5b03f0304ec103ebbcc52b0b55c8c983a1"
+        },
+        "sacred-release-2": {
+          "path": "narration/af_heart/sacred-release-2.mp3",
+          "seconds": 6.48,
+          "bytes": 39404,
+          "sha256": "45130a320124a070661d75265ff98a8ef60936a0ce0bb8f190d4848965b72398"
+        },
+        "sacred-release-3": {
+          "path": "narration/af_heart/sacred-release-3.mp3",
+          "seconds": 5.95,
+          "bytes": 36236,
+          "sha256": "969f2179fd73f55e4c6dee61fda6121a055fc2396a5746492489c3bffd67f888"
+        },
+        "sacred-release-4": {
+          "path": "narration/af_heart/sacred-release-4.mp3",
+          "seconds": 6.71,
+          "bytes": 40844,
+          "sha256": "285cea55e3a78dad44624c765d5108969e3f32d607d9c01276ad6806a78dda63"
+        },
+        "sacred-release-5": {
+          "path": "narration/af_heart/sacred-release-5.mp3",
+          "seconds": 4.82,
+          "bytes": 29468,
+          "sha256": "3f0907f216f57db3cc9aa845425da55ed4c5204360da2dc1b8b3cf5e7eabafb7"
+        },
+        "quiet-0": {
+          "path": "narration/af_heart/quiet-0.mp3",
+          "seconds": 4.45,
+          "bytes": 27308,
+          "sha256": "592730962d81a06b2c3659e8847aa05079b0b05f5bf6472d8dc8ae5b3df06b0e"
+        },
+        "quiet-1": {
+          "path": "narration/af_heart/quiet-1.mp3",
+          "seconds": 5.48,
+          "bytes": 33500,
+          "sha256": "a3bd81ede43e87b0a71e420bbab32e0f0dc3133db0c7dfdacd67a9790f114dd3"
+        },
+        "quiet-2": {
+          "path": "narration/af_heart/quiet-2.mp3",
+          "seconds": 6.48,
+          "bytes": 39404,
+          "sha256": "3d290d1e9b416359850bb5ef4d3097395115f1e1cb960a800aeec0b7fb311097"
+        },
+        "quiet-3": {
+          "path": "narration/af_heart/quiet-3.mp3",
+          "seconds": 5.96,
+          "bytes": 36380,
+          "sha256": "a7a97739746e5e32ec4c43e9d5426f588781bb195bb531d6481cd6789601b4f9"
+        },
+        "quiet-4": {
+          "path": "narration/af_heart/quiet-4.mp3",
+          "seconds": 6.12,
+          "bytes": 37244,
+          "sha256": "d26b4e709b67d46592662725adf47e8f9070199529c69871cadf67e52e50c754"
+        },
+        "quiet-5": {
+          "path": "narration/af_heart/quiet-5.mp3",
+          "seconds": 5.64,
+          "bytes": 34364,
+          "sha256": "8cf7d3be69595e7eba0bd591d6435f42d37fe73ef790e267f2fccd02e6ee7f89"
+        },
+        "quiet-6": {
+          "path": "narration/af_heart/quiet-6.mp3",
+          "seconds": 4.48,
+          "bytes": 27452,
+          "sha256": "1ecbc1c7e0fda4ddbe65a6a5479fae90d0db42f9edc04c3e945d4d402362d75e"
+        },
+        "quiet-7": {
+          "path": "narration/af_heart/quiet-7.mp3",
+          "seconds": 5.65,
+          "bytes": 34508,
+          "sha256": "1d45f0aa715a1302cd6f6de95a5e3c3f78da837da174aceaaba051b70fccd8fd"
+        },
+        "nothing-0": {
+          "path": "narration/af_heart/nothing-0.mp3",
+          "seconds": 6.12,
+          "bytes": 37244,
+          "sha256": "0f9c56267566ac7b65404b70885247e3818a9f73c26f66d5e2517a7a6899d779"
+        },
+        "nothing-1": {
+          "path": "narration/af_heart/nothing-1.mp3",
+          "seconds": 5.91,
+          "bytes": 36092,
+          "sha256": "6573e446e1687059c487c68b6492722ca87d05df43955d1f76b34f5393686578"
+        },
+        "nothing-2": {
+          "path": "narration/af_heart/nothing-2.mp3",
+          "seconds": 6.23,
+          "bytes": 37964,
+          "sha256": "142351c3876ac0d596febe9e72112633a1a0ff10087de2999add4859d88ab547"
+        },
+        "nothing-3": {
+          "path": "narration/af_heart/nothing-3.mp3",
+          "seconds": 4.65,
+          "bytes": 28460,
+          "sha256": "92cee97c26829a951aa0a894476ba7c6a5e36aaffda72dbc47ca968e8392e26d"
+        },
+        "nothing-4": {
+          "path": "narration/af_heart/nothing-4.mp3",
+          "seconds": 5.43,
+          "bytes": 33212,
+          "sha256": "4ccb6a2b55d042b91c5dd79c3d4905faebb9c6af94a58d0a5ba3853ae4c0b546"
+        },
+        "nothing-5": {
+          "path": "narration/af_heart/nothing-5.mp3",
+          "seconds": 6.1,
+          "bytes": 37244,
+          "sha256": "bb1f219dc9f9aa5ad7b93b8cc950960eb1cc95458136ca61445d8a3b506d1f94"
+        },
+        "nothing-6": {
+          "path": "narration/af_heart/nothing-6.mp3",
+          "seconds": 5.25,
+          "bytes": 32060,
+          "sha256": "2aa10cf2c0a60efa9ff44f9ae0d2e20f8dc04623b64077e852fef422d2146de0"
+        },
+        "nothing-7": {
+          "path": "narration/af_heart/nothing-7.mp3",
+          "seconds": 5.43,
+          "bytes": 33212,
+          "sha256": "cb47d138258182245101fa798bd39af2d2bceddcf49cfc0c7bbab5da7ddf3482"
+        },
+        "nothing-8": {
+          "path": "narration/af_heart/nothing-8.mp3",
+          "seconds": 5.72,
+          "bytes": 34940,
+          "sha256": "4da7803e7ecaeac96076a08e29446ce69833078d703c8a3846a6716154145d7d"
+        },
+        "midnight-0": {
+          "path": "narration/af_heart/midnight-0.mp3",
+          "seconds": 6.37,
+          "bytes": 38828,
+          "sha256": "ec4e032310255480deb78937cf2c3aa027904aa0dc8ffd777d1fa497e4411788"
+        },
+        "midnight-1": {
+          "path": "narration/af_heart/midnight-1.mp3",
+          "seconds": 6.52,
+          "bytes": 39692,
+          "sha256": "60a36c833bc9cb08e01ddf131e658ce968dc0a70b7ceb47c1b4dcaf98a09b37b"
+        },
+        "midnight-2": {
+          "path": "narration/af_heart/midnight-2.mp3",
+          "seconds": 7,
+          "bytes": 42572,
+          "sha256": "e086b0a573957cd341208c02f8ba7f643226ebdf757f5ea3d064acb2950bf6f3"
+        },
+        "midnight-3": {
+          "path": "narration/af_heart/midnight-3.mp3",
+          "seconds": 7.53,
+          "bytes": 45740,
+          "sha256": "f3e106a747b5fca6b2791d5c89f9d41e5530a566168d468ca5db06b8b6a2d8c8"
+        },
+        "midnight-4": {
+          "path": "narration/af_heart/midnight-4.mp3",
+          "seconds": 6.97,
+          "bytes": 42428,
+          "sha256": "3ea1d0194e8a4e28d9e458bc824fdc4f16ccdc13c175263162a5bf569d7c1e2b"
+        },
+        "midnight-5": {
+          "path": "narration/af_heart/midnight-5.mp3",
+          "seconds": 5.84,
+          "bytes": 35660,
+          "sha256": "f153e5494582386066d11c039c71844ce7452dd85d41bd61cd32cd9554b276a6"
+        },
+        "midnight-6": {
+          "path": "narration/af_heart/midnight-6.mp3",
+          "seconds": 6.31,
+          "bytes": 38396,
+          "sha256": "fb0181bf28577e1426ca68cbecd320cbc7585206724c750292bedf29222e5d08"
+        },
+        "midnight-7": {
+          "path": "narration/af_heart/midnight-7.mp3",
+          "seconds": 6.41,
+          "bytes": 39116,
+          "sha256": "9411cfdac8cef4b84a192153a3a8086ca2e48fb7c48569a05bcf4b79466e0e45"
+        },
+        "midnight-8": {
+          "path": "narration/af_heart/midnight-8.mp3",
+          "seconds": 5.37,
+          "bytes": 32780,
+          "sha256": "6f0bd3c13cfd991750b8fea0dd2c0aec71b37d7906c678dfa1ba5e7b84b1edaf"
+        },
+        "midnight-9": {
+          "path": "narration/af_heart/midnight-9.mp3",
+          "seconds": 6.04,
+          "bytes": 36812,
+          "sha256": "76ed76f504449e317618238c85049025d3aaad5a86274a717ce14da6c87e9e49"
+        },
+        "quick-mindfulness-0": {
+          "path": "narration/af_heart/quick-mindfulness-0.mp3",
+          "seconds": 4.56,
+          "bytes": 27884,
+          "sha256": "af1f5bd38d89dd60d4dde140c2505cd9e970ef6ce8e9b4930e01f7b103d8e2b0"
+        },
+        "quick-mindfulness-1": {
+          "path": "narration/af_heart/quick-mindfulness-1.mp3",
+          "seconds": 2.63,
+          "bytes": 16364,
+          "sha256": "cf9c324957afadb37c8dc05d980aea7de06de6a00096c10bf519dfed8aa8200b"
+        },
+        "quick-mindfulness-2": {
+          "path": "narration/af_heart/quick-mindfulness-2.mp3",
+          "seconds": 5.23,
+          "bytes": 31916,
+          "sha256": "d50ec7709159f87adc21f4a62b983c133511ed09d09778c456228752f3934c96"
+        },
+        "quick-mindfulness-3": {
+          "path": "narration/af_heart/quick-mindfulness-3.mp3",
+          "seconds": 2.29,
+          "bytes": 14348,
+          "sha256": "2c7a7908b51513e550f2c3e3086504bac247ce9cdd213e2a102b124a465b624c"
+        },
+        "quick-relaxation-0": {
+          "path": "narration/af_heart/quick-relaxation-0.mp3",
+          "seconds": 3.67,
+          "bytes": 22556,
+          "sha256": "cb58cccb936f944922ed2657162efca82f9f9c0c93177a05a6ba8f97379cc64d"
+        },
+        "quick-relaxation-1": {
+          "path": "narration/af_heart/quick-relaxation-1.mp3",
+          "seconds": 5.65,
+          "bytes": 34508,
+          "sha256": "fe15c4ad5a395b06185aa2b9fd56e60d8b4590754baede02262c1bfd1f5de02e"
+        },
+        "quick-relaxation-2": {
+          "path": "narration/af_heart/quick-relaxation-2.mp3",
+          "seconds": 5.57,
+          "bytes": 34076,
+          "sha256": "ed3766cb7edf7c4819d309ee9213dc08dd7962be42a52d85d94e96aa137fde67"
+        },
+        "quick-relaxation-3": {
+          "path": "narration/af_heart/quick-relaxation-3.mp3",
+          "seconds": 5.81,
+          "bytes": 35516,
+          "sha256": "1ab70193ef00dc33dbfbdf7542414320e62df09ebe998409e6667246d646a48a"
+        },
+        "quick-relaxation-4": {
+          "path": "narration/af_heart/quick-relaxation-4.mp3",
+          "seconds": 4.73,
+          "bytes": 29036,
+          "sha256": "91d3bb1b4d2af0b20d8c32df7a8f7cfe30085bf29db21d32f798c46caa2a6acf"
+        },
+        "quick-relaxation-5": {
+          "path": "narration/af_heart/quick-relaxation-5.mp3",
+          "seconds": 5.07,
+          "bytes": 31052,
+          "sha256": "21632f625a3e86e530f9a77ac3aa86b396e2af776527e9b242fd3bd9df3b5a0b"
+        },
+        "ground-0": {
+          "path": "narration/af_heart/ground-0.mp3",
+          "seconds": 5.15,
+          "bytes": 31484,
+          "sha256": "0a80f8ca13808f96eaa1e7405fccd6e9070358f21dcc9fe54c7d32099f0c666e"
+        },
+        "ground-1": {
+          "path": "narration/af_heart/ground-1.mp3",
+          "seconds": 5.4,
+          "bytes": 32924,
+          "sha256": "3d4fb1f3e1ac6bc346deafa7896b273a671cd1ef0cf0165665b520d6ecc46203"
+        },
+        "ground-2": {
+          "path": "narration/af_heart/ground-2.mp3",
+          "seconds": 4.19,
+          "bytes": 25724,
+          "sha256": "1cc906b3dae366fc576798e5919735135600b141af4429fe92f8c0088ea82df8"
+        },
+        "ground-3": {
+          "path": "narration/af_heart/ground-3.mp3",
+          "seconds": 4.02,
+          "bytes": 24716,
+          "sha256": "030cbe9655f5d65114595adb6ef6d7b175299d2399dd8b61eaa80f43810fc74c"
+        },
+        "ground-4": {
+          "path": "narration/af_heart/ground-4.mp3",
+          "seconds": 5.48,
+          "bytes": 33500,
+          "sha256": "b42803b2c294f13d032de004916c2477e5be06d2df1ac11b2af3010877873528"
+        },
+        "scan-0": {
+          "path": "narration/af_heart/scan-0.mp3",
+          "seconds": 4.77,
+          "bytes": 29180,
+          "sha256": "d429207d16dc4692d3665e5dc1d9de86ff81ee121ca26abc435b6c68d9568007"
+        },
+        "scan-1": {
+          "path": "narration/af_heart/scan-1.mp3",
+          "seconds": 4.63,
+          "bytes": 28316,
+          "sha256": "2a5d2477f862597ee1c1bb3ef0a8fd6c9142cd41693f5f1cd0582dfad15dd66b"
+        },
+        "scan-2": {
+          "path": "narration/af_heart/scan-2.mp3",
+          "seconds": 4.17,
+          "bytes": 25580,
+          "sha256": "ae24cb4bc797ce555853d659ec35004c949209a37ca54ad0fe02cdfd9dc0c921"
+        },
+        "scan-3": {
+          "path": "narration/af_heart/scan-3.mp3",
+          "seconds": 4.65,
+          "bytes": 28460,
+          "sha256": "c60cf6441af24ab08869f9f45b9199ce968ac71df03a8f88622cc4197eb05587"
+        },
+        "scan-4": {
+          "path": "narration/af_heart/scan-4.mp3",
+          "seconds": 4.11,
+          "bytes": 25292,
+          "sha256": "8845090eb910af3811f7b8777bf2c14a76df7d9b6b59f2c70373b08f6ece6cb7"
+        },
+        "scan-5": {
+          "path": "narration/af_heart/scan-5.mp3",
+          "seconds": 5.36,
+          "bytes": 32780,
+          "sha256": "3d9a044aba1370a13d08b707ad829bbecd9be5bc0355186efd6b9eea2657fb33"
+        },
+        "scan-6": {
+          "path": "narration/af_heart/scan-6.mp3",
+          "seconds": 5.44,
+          "bytes": 33212,
+          "sha256": "c61ca010e0141a7a091acb030acd7fed1888a4dd758a627d859258e7c64a2efc"
+        }
+      }
+    },
+    "am_michael": {
+      "language": "en",
+      "choice": "male",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M/blob/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/am_michael.pt",
+      "sha256": "9a443b79a4b22489a5b0ab7c651a0bcd1a30bef675c28333f06971abbd47bd37",
+      "speed": 0.81,
+      "license": "Apache-2.0 (repository declaration)",
+      "files": {
+        "in": {
+          "path": "narration/am_michael/in.mp3",
+          "seconds": 1.16,
+          "bytes": 7580,
+          "sha256": "c15a4b94cf6d50775aee7f459f929a8bb9075f2f40417277358c4acf2b0a095a"
+        },
+        "out": {
+          "path": "narration/am_michael/out.mp3",
+          "seconds": 1.16,
+          "bytes": 7580,
+          "sha256": "18f99d352483f5b1f2c576b749f149523fe34313d33660b0dd8a5140456846a9"
+        },
+        "hold": {
+          "path": "narration/am_michael/hold.mp3",
+          "seconds": 1.64,
+          "bytes": 10460,
+          "sha256": "cfd684924a9d005c7d6407f0d5eb6d279fd9240a20fa729aae2216eec99d6f9c"
+        },
+        "free": {
+          "path": "narration/am_michael/free.mp3",
+          "seconds": 2.03,
+          "bytes": 12764,
+          "sha256": "ef7dfc6e1ce64a2b4dcc695794c305cd2a85612beb801adb58e429e0b0a5d117"
+        },
+        "done": {
+          "path": "narration/am_michael/done.mp3",
+          "seconds": 2.07,
+          "bytes": 13052,
+          "sha256": "feb625894936a427a373108076a6a1ac5be7609a57ace36d99e6c200e2ec849c"
+        },
+        "let-go-0": {
+          "path": "narration/am_michael/let-go-0.mp3",
+          "seconds": 5.64,
+          "bytes": 34364,
+          "sha256": "1b0782590583bba09f9e2af12a31784728cb8862609161bf316cbfe5f079b18b"
+        },
+        "let-go-1": {
+          "path": "narration/am_michael/let-go-1.mp3",
+          "seconds": 5.62,
+          "bytes": 34364,
+          "sha256": "3bc0c1f52894a3174e78e2fc67abc073f9e15acd70fcab3b0f9d847f80474750"
+        },
+        "let-go-2": {
+          "path": "narration/am_michael/let-go-2.mp3",
+          "seconds": 6.09,
+          "bytes": 37100,
+          "sha256": "798c624d8b896490da5058ac7ce824f874c91b7b33b11729391aad08a8977d23"
+        },
+        "let-go-3": {
+          "path": "narration/am_michael/let-go-3.mp3",
+          "seconds": 7.01,
+          "bytes": 42716,
+          "sha256": "3fac4bf8d43869643293f42ed6dfe7ad8b2fd2f92cca0b1da39c1c59adeadf06"
+        },
+        "let-go-4": {
+          "path": "narration/am_michael/let-go-4.mp3",
+          "seconds": 6.36,
+          "bytes": 38684,
+          "sha256": "e5b6404232e8f509fd8c075b830ea300a9e16c2ab09482132e6c79f35b32ba0c"
+        },
+        "let-go-5": {
+          "path": "narration/am_michael/let-go-5.mp3",
+          "seconds": 4.75,
+          "bytes": 29036,
+          "sha256": "6fc3167b64ac1a6731e1d9e0b2163dec8db7cf404ba7ae358096abd6a65c9566"
+        },
+        "let-go-6": {
+          "path": "narration/am_michael/let-go-6.mp3",
+          "seconds": 4.88,
+          "bytes": 29900,
+          "sha256": "a9511effcf735eed3091b75cf00a0c93856cb8fcaed0bbdeea5aa5e964f18562"
+        },
+        "emotional-flush-0": {
+          "path": "narration/am_michael/emotional-flush-0.mp3",
+          "seconds": 5.54,
+          "bytes": 33788,
+          "sha256": "98598180ab0b5c98dfd5f29a5b493ba8c1cf0446978c3bd19b1fc20f1883a8f6"
+        },
+        "emotional-flush-1": {
+          "path": "narration/am_michael/emotional-flush-1.mp3",
+          "seconds": 6.56,
+          "bytes": 39980,
+          "sha256": "c0a8c1737c36000dab49b2f0db6fdcd89f5c869ddb8df2eb92ebff8feab54289"
+        },
+        "emotional-flush-2": {
+          "path": "narration/am_michael/emotional-flush-2.mp3",
+          "seconds": 8.39,
+          "bytes": 50924,
+          "sha256": "92c9b353d8f136655112d3ae5e1cb09e8326c65276304af1eaf88d63aba60da3"
+        },
+        "emotional-flush-3": {
+          "path": "narration/am_michael/emotional-flush-3.mp3",
+          "seconds": 5.46,
+          "bytes": 33356,
+          "sha256": "1bca39499551e51fd5380ad8894ea4b64d1d02d343fc3d3383142334bade6ac6"
+        },
+        "emotional-flush-4": {
+          "path": "narration/am_michael/emotional-flush-4.mp3",
+          "seconds": 6.41,
+          "bytes": 39116,
+          "sha256": "5ad8bbca607220da2dafcd945aebe050759bfa958d5f51bcff22a31a5fd8ca71"
+        },
+        "emotional-flush-5": {
+          "path": "narration/am_michael/emotional-flush-5.mp3",
+          "seconds": 6.56,
+          "bytes": 39980,
+          "sha256": "cf355f5045c05f0aa93a3a1f6edcd4462e9d85d2632088b78ca43932a2f702db"
+        },
+        "emotional-flush-6": {
+          "path": "narration/am_michael/emotional-flush-6.mp3",
+          "seconds": 6.6,
+          "bytes": 40124,
+          "sha256": "8e163182fd2d1980218ced18a9083b6fc0365ec139f9783bd77113d99997cbfa"
+        },
+        "emotional-flush-7": {
+          "path": "narration/am_michael/emotional-flush-7.mp3",
+          "seconds": 4.52,
+          "bytes": 27740,
+          "sha256": "ddcf49ad9ae8dc9e74a83cce9df1560fc90cd3315d8ed35f7ffb29bdfce46305"
+        },
+        "return-to-earth-0": {
+          "path": "narration/am_michael/return-to-earth-0.mp3",
+          "seconds": 6.58,
+          "bytes": 40124,
+          "sha256": "3fa172aeea25db7535b72e8aaea53fd59facefba5dc4f66ba26c90c4a1d8def6"
+        },
+        "return-to-earth-1": {
+          "path": "narration/am_michael/return-to-earth-1.mp3",
+          "seconds": 5.31,
+          "bytes": 32492,
+          "sha256": "4cb8097006e193a3e5197616a135a93c81a87e7bef5b4ca68757c409d5a75d34"
+        },
+        "return-to-earth-2": {
+          "path": "narration/am_michael/return-to-earth-2.mp3",
+          "seconds": 6.73,
+          "bytes": 40988,
+          "sha256": "7fe827d1ba885a40b3394b86c945857ef760a556d4e8bc2f99bc0d2772322c56"
+        },
+        "return-to-earth-3": {
+          "path": "narration/am_michael/return-to-earth-3.mp3",
+          "seconds": 6.08,
+          "bytes": 37100,
+          "sha256": "4ba089e0825944b3ecebb1afea783b5aea4dfe600d25d18a0340107e0fc78eee"
+        },
+        "return-to-earth-4": {
+          "path": "narration/am_michael/return-to-earth-4.mp3",
+          "seconds": 6.37,
+          "bytes": 38828,
+          "sha256": "0c4ebc6bc13cbf0fc66586e83a59bad2635b6be3370ae82990843b658b5d36e5"
+        },
+        "return-to-earth-5": {
+          "path": "narration/am_michael/return-to-earth-5.mp3",
+          "seconds": 5.4,
+          "bytes": 32924,
+          "sha256": "80320a121d003c94288a33566e89d7793e4a71f623fab3ec74d77c4f34be3831"
+        },
+        "return-to-earth-6": {
+          "path": "narration/am_michael/return-to-earth-6.mp3",
+          "seconds": 5.52,
+          "bytes": 33644,
+          "sha256": "dc80a0081b5d24f5998a8c79a023c28bda86a2a2ec85d4441ed7006633b6fd4e"
+        },
+        "return-to-earth-7": {
+          "path": "narration/am_michael/return-to-earth-7.mp3",
+          "seconds": 5.69,
+          "bytes": 34796,
+          "sha256": "977fe57e4829011d87e3ebb512fcbccdb3127dcaf7619e741cb9bf3de2d89ac3"
+        },
+        "inner-poop-peace-0": {
+          "path": "narration/am_michael/inner-poop-peace-0.mp3",
+          "seconds": 8.15,
+          "bytes": 49484,
+          "sha256": "3922ad8e0b5a76c2c18a193bee0eb0c8bf573e74470c1c4b236190b7a47d8586"
+        },
+        "inner-poop-peace-1": {
+          "path": "narration/am_michael/inner-poop-peace-1.mp3",
+          "seconds": 5.45,
+          "bytes": 33356,
+          "sha256": "9d4e486b5e622c475cd1a5d3bc9ed31d2be0fae448fbbdd2baaf860a682bfc2d"
+        },
+        "inner-poop-peace-2": {
+          "path": "narration/am_michael/inner-poop-peace-2.mp3",
+          "seconds": 5.97,
+          "bytes": 36380,
+          "sha256": "e9664afe1dc1a245fca58f91a6b6802494fa354caaf5d11cec2f052fe9e129a7"
+        },
+        "inner-poop-peace-3": {
+          "path": "narration/am_michael/inner-poop-peace-3.mp3",
+          "seconds": 7.51,
+          "bytes": 45596,
+          "sha256": "8b0c9fc98f069d11636d2d69f53030263d3619ad69895646f8437ad008b15be1"
+        },
+        "inner-poop-peace-4": {
+          "path": "narration/am_michael/inner-poop-peace-4.mp3",
+          "seconds": 6.79,
+          "bytes": 41276,
+          "sha256": "d9eab5cec6a827604cae355e77ac7bacf1d3b737ad87e30affa6bb87cfa46751"
+        },
+        "inner-poop-peace-5": {
+          "path": "narration/am_michael/inner-poop-peace-5.mp3",
+          "seconds": 5.82,
+          "bytes": 35516,
+          "sha256": "df25dd7b931879937c91803b038ce902a0a49a9e36801216acb4eb08c4ff0b2c"
+        },
+        "inner-poop-peace-6": {
+          "path": "narration/am_michael/inner-poop-peace-6.mp3",
+          "seconds": 6.01,
+          "bytes": 36668,
+          "sha256": "5d326d47a913094c8a2b8a832da7e01cbe16e1ccb72c6f496b9e407d793f4706"
+        },
+        "inner-poop-peace-7": {
+          "path": "narration/am_michael/inner-poop-peace-7.mp3",
+          "seconds": 5.58,
+          "bytes": 34076,
+          "sha256": "4fb31e93124179098261ac8aeee421800f08ed32a6283d0890b579cf22ff928a"
+        },
+        "inner-poop-peace-8": {
+          "path": "narration/am_michael/inner-poop-peace-8.mp3",
+          "seconds": 6.68,
+          "bytes": 40700,
+          "sha256": "704aae7baa77e9aaf2b962ca55a13bc6ed64473ea2646685f9f46dc310639105"
+        },
+        "inner-poop-peace-9": {
+          "path": "narration/am_michael/inner-poop-peace-9.mp3",
+          "seconds": 6.23,
+          "bytes": 37964,
+          "sha256": "3af484f21530bd4823653ed1c56472ad83f9498cc488dab2655a79195e562039"
+        },
+        "inner-poop-peace-10": {
+          "path": "narration/am_michael/inner-poop-peace-10.mp3",
+          "seconds": 5.47,
+          "bytes": 33356,
+          "sha256": "5c295fbcddb478439c46c9d3a095f35230da65be10e3b046d739e94f18ac6358"
+        },
+        "sacred-release-0": {
+          "path": "narration/am_michael/sacred-release-0.mp3",
+          "seconds": 5.59,
+          "bytes": 34076,
+          "sha256": "e02708ac94452de2c6b65974181d92c0c846328f92db7ad4129f4d46088930d3"
+        },
+        "sacred-release-1": {
+          "path": "narration/am_michael/sacred-release-1.mp3",
+          "seconds": 8.41,
+          "bytes": 51068,
+          "sha256": "95367f2bea574598738483665aadd1e808629144087f00017e54725f905350cf"
+        },
+        "sacred-release-2": {
+          "path": "narration/am_michael/sacred-release-2.mp3",
+          "seconds": 6.61,
+          "bytes": 40268,
+          "sha256": "a780847d788d69ef1a60930c97d72916a813afe931d284615d4db52f10949854"
+        },
+        "sacred-release-3": {
+          "path": "narration/am_michael/sacred-release-3.mp3",
+          "seconds": 5.91,
+          "bytes": 36092,
+          "sha256": "371755cccecfe361834249c7a83bde31baf22b08900684dd4f924f809c2d9936"
+        },
+        "sacred-release-4": {
+          "path": "narration/am_michael/sacred-release-4.mp3",
+          "seconds": 6.67,
+          "bytes": 40556,
+          "sha256": "8dddec11e9364c1189285333eddb0e5dc81ddf5299d208e5d5556a39b7522fbf"
+        },
+        "sacred-release-5": {
+          "path": "narration/am_michael/sacred-release-5.mp3",
+          "seconds": 5.26,
+          "bytes": 32204,
+          "sha256": "eb4f69723ec68b5f9a92f828c08fd97941ef5f96b7ff9986c5f370895a3fd191"
+        },
+        "quiet-0": {
+          "path": "narration/am_michael/quiet-0.mp3",
+          "seconds": 4.33,
+          "bytes": 26588,
+          "sha256": "d227cc181ed79721d27cf81b3d79b639c7fc124ec347bf08250b834aee8f189f"
+        },
+        "quiet-1": {
+          "path": "narration/am_michael/quiet-1.mp3",
+          "seconds": 5.63,
+          "bytes": 34364,
+          "sha256": "749cea9237b050541c0dedddb57e40fa7f2ae0b2cd32ab2f7fa5051a614e464b"
+        },
+        "quiet-2": {
+          "path": "narration/am_michael/quiet-2.mp3",
+          "seconds": 6.37,
+          "bytes": 38828,
+          "sha256": "4379174132594d407478f2a990ccdb4093e2f3f67bc10c4142b745a9558d365a"
+        },
+        "quiet-3": {
+          "path": "narration/am_michael/quiet-3.mp3",
+          "seconds": 5.99,
+          "bytes": 36524,
+          "sha256": "7f29f7dd9f13e35612838689f2b2919cf42b3d15097684ae29ca190533e71268"
+        },
+        "quiet-4": {
+          "path": "narration/am_michael/quiet-4.mp3",
+          "seconds": 6.43,
+          "bytes": 39116,
+          "sha256": "50f371c6706dc7d60828e5b642bdfbc960311dd397f6d42668bc1eb563eb3ad3"
+        },
+        "quiet-5": {
+          "path": "narration/am_michael/quiet-5.mp3",
+          "seconds": 5.71,
+          "bytes": 34796,
+          "sha256": "450ff6d0427e42ccb425893d1f773000f6c9a46b6ce23d15fc97c5a3d46ee357"
+        },
+        "quiet-6": {
+          "path": "narration/am_michael/quiet-6.mp3",
+          "seconds": 4.69,
+          "bytes": 28748,
+          "sha256": "93438c6354387dea2bfcc837e3685a0acfee21afa350d8aafdf5624a14c01237"
+        },
+        "quiet-7": {
+          "path": "narration/am_michael/quiet-7.mp3",
+          "seconds": 5.67,
+          "bytes": 34652,
+          "sha256": "dff3800ab027d509f91851cc8d2a9b58f21de82dd76f88d762509f29bd073d78"
+        },
+        "nothing-0": {
+          "path": "narration/am_michael/nothing-0.mp3",
+          "seconds": 5.95,
+          "bytes": 36236,
+          "sha256": "b9cd00142d385b9781e78d633f0a1e2238cd91d48dd49d4a0d57b56a329c6363"
+        },
+        "nothing-1": {
+          "path": "narration/am_michael/nothing-1.mp3",
+          "seconds": 6.08,
+          "bytes": 37100,
+          "sha256": "db6dd35987b3d4a596664cca7dc1a71ac22d3fdd68554b673ccf1effdbe4da4a"
+        },
+        "nothing-2": {
+          "path": "narration/am_michael/nothing-2.mp3",
+          "seconds": 6.2,
+          "bytes": 37820,
+          "sha256": "20660e60d25fc80a06366d7f12c68407339add60899f3959059567c3a8628866"
+        },
+        "nothing-3": {
+          "path": "narration/am_michael/nothing-3.mp3",
+          "seconds": 4.63,
+          "bytes": 28316,
+          "sha256": "96c59e46391abb03072af9c5d140d8a1af8aed9c05eaefc84e26ccde8ff860f8"
+        },
+        "nothing-4": {
+          "path": "narration/am_michael/nothing-4.mp3",
+          "seconds": 5.53,
+          "bytes": 33788,
+          "sha256": "33b54af1e6e8bf68f111f6c986e5cc5a5d7ea54f43fbc0ed7602daab4d4a03a1"
+        },
+        "nothing-5": {
+          "path": "narration/am_michael/nothing-5.mp3",
+          "seconds": 6.01,
+          "bytes": 36668,
+          "sha256": "7d8fdfc6f707251712b2643f4523939605ea25f166875ee638f25f75ea887faf"
+        },
+        "nothing-6": {
+          "path": "narration/am_michael/nothing-6.mp3",
+          "seconds": 5.13,
+          "bytes": 31340,
+          "sha256": "90478470b47d11a39164ef83b2a7b59bebdf493d3e44c93701a798f71ce511c8"
+        },
+        "nothing-7": {
+          "path": "narration/am_michael/nothing-7.mp3",
+          "seconds": 5.41,
+          "bytes": 33068,
+          "sha256": "f44db3e30e70a0f39556e3a1c80b38fa7aa6b9a811f30d57ea2b3d036b025c2d"
+        },
+        "nothing-8": {
+          "path": "narration/am_michael/nothing-8.mp3",
+          "seconds": 5.74,
+          "bytes": 35084,
+          "sha256": "c3824785a0da19e8ba5e6a5cd49c2f629410e9513b4ca53d55bbd858e8ee5b0d"
+        },
+        "midnight-0": {
+          "path": "narration/am_michael/midnight-0.mp3",
+          "seconds": 6.31,
+          "bytes": 38396,
+          "sha256": "2a5e38ffa4c23fbdceb3355f4d851f9c593c7b2a5540b889d718452dbd5b6508"
+        },
+        "midnight-1": {
+          "path": "narration/am_michael/midnight-1.mp3",
+          "seconds": 6.76,
+          "bytes": 41132,
+          "sha256": "e844ea47c004b8f5f05184a45fc6bfd3fd5ac240c36bf762c99ded31e7f5134d"
+        },
+        "midnight-2": {
+          "path": "narration/am_michael/midnight-2.mp3",
+          "seconds": 7.06,
+          "bytes": 43004,
+          "sha256": "f2d691491b8c4c0fb619f6bc7a34f5213187c3d97ddb8b50cde5e4befde9455a"
+        },
+        "midnight-3": {
+          "path": "narration/am_michael/midnight-3.mp3",
+          "seconds": 7.2,
+          "bytes": 43724,
+          "sha256": "5cee10313b4f8549396c833034f3cbd49c8a3c19d50429ef7198b0f2da3bd1e8"
+        },
+        "midnight-4": {
+          "path": "narration/am_michael/midnight-4.mp3",
+          "seconds": 7.12,
+          "bytes": 43292,
+          "sha256": "a26d7d4d4c6e73028cd34e9c4bbc198725132ca728830e769c419f2707b58f72"
+        },
+        "midnight-5": {
+          "path": "narration/am_michael/midnight-5.mp3",
+          "seconds": 5.69,
+          "bytes": 34796,
+          "sha256": "c17166fb7dc0976f1a26fa5a8d7454457e02a0f6629080054be5a915336eaff6"
+        },
+        "midnight-6": {
+          "path": "narration/am_michael/midnight-6.mp3",
+          "seconds": 6.27,
+          "bytes": 38252,
+          "sha256": "8df5f3cb54eca68abb8399649756a8e5b6c873dd6f627e0754ee61532644adee"
+        },
+        "midnight-7": {
+          "path": "narration/am_michael/midnight-7.mp3",
+          "seconds": 6.7,
+          "bytes": 40844,
+          "sha256": "d407200b809ac34726c558c0964aa98942079d7891da84e3801177621bce8ac2"
+        },
+        "midnight-8": {
+          "path": "narration/am_michael/midnight-8.mp3",
+          "seconds": 5.3,
+          "bytes": 32348,
+          "sha256": "bb4592a5aa6f5af04b442628bd6ab04e0f0f3e103b12beffd4fd090ebc74905d"
+        },
+        "midnight-9": {
+          "path": "narration/am_michael/midnight-9.mp3",
+          "seconds": 6,
+          "bytes": 36524,
+          "sha256": "0281f2068e923a9c9a41513b57b2b016b188381e98dc482dae685c703466fbb6"
+        },
+        "quick-mindfulness-0": {
+          "path": "narration/am_michael/quick-mindfulness-0.mp3",
+          "seconds": 4.67,
+          "bytes": 28604,
+          "sha256": "3f14cc050f2984b817936a97df5c9429096f139bb0e1cd8fd0623f4460d93734"
+        },
+        "quick-mindfulness-1": {
+          "path": "narration/am_michael/quick-mindfulness-1.mp3",
+          "seconds": 2.55,
+          "bytes": 15932,
+          "sha256": "ee30730b13db9ff470cb2a4dc20657ada9706a2384262791d5267e1f2b951f7f"
+        },
+        "quick-mindfulness-2": {
+          "path": "narration/am_michael/quick-mindfulness-2.mp3",
+          "seconds": 5.26,
+          "bytes": 32204,
+          "sha256": "6a949f45363b8ad83e85801168825eab8a84b4fe21c5da286f4a3694920aea78"
+        },
+        "quick-mindfulness-3": {
+          "path": "narration/am_michael/quick-mindfulness-3.mp3",
+          "seconds": 2.55,
+          "bytes": 15932,
+          "sha256": "6ad5201e7cb8072a695a5dc41b5bd4d4056ff223d26c08b358b25c7e37a7f337"
+        },
+        "quick-relaxation-0": {
+          "path": "narration/am_michael/quick-relaxation-0.mp3",
+          "seconds": 3.77,
+          "bytes": 23276,
+          "sha256": "57c2014ac630e8f4e80feab36076fd7a09a244da7e56c8aecd3ee5a9c1f7ef54"
+        },
+        "quick-relaxation-1": {
+          "path": "narration/am_michael/quick-relaxation-1.mp3",
+          "seconds": 5.97,
+          "bytes": 36380,
+          "sha256": "2998c99f3db87895fa529239ab0b510beec39f4467bc49a9ffe85b508628ec39"
+        },
+        "quick-relaxation-2": {
+          "path": "narration/am_michael/quick-relaxation-2.mp3",
+          "seconds": 6.05,
+          "bytes": 36956,
+          "sha256": "4b75f217479ec0adb2284beedc140372771a12170ee9ff3fe991950fdeda074e"
+        },
+        "quick-relaxation-3": {
+          "path": "narration/am_michael/quick-relaxation-3.mp3",
+          "seconds": 5.93,
+          "bytes": 36236,
+          "sha256": "8c20b6aca87b1a24ee79a04a89d1456e79923678221d0e052991d593807af7a2"
+        },
+        "quick-relaxation-4": {
+          "path": "narration/am_michael/quick-relaxation-4.mp3",
+          "seconds": 4.93,
+          "bytes": 30188,
+          "sha256": "f003827f21e1088d4c22eed0d22c2f2795c86950026a20567ee46d37905130f6"
+        },
+        "quick-relaxation-5": {
+          "path": "narration/am_michael/quick-relaxation-5.mp3",
+          "seconds": 5.35,
+          "bytes": 32636,
+          "sha256": "90acbfa732ce5f2e8331281dca29ab2ace03e87f96d2049e87057d59f643913d"
+        },
+        "ground-0": {
+          "path": "narration/am_michael/ground-0.mp3",
+          "seconds": 5.37,
+          "bytes": 32780,
+          "sha256": "4848f14fa3755da6f28d2ebac418bfe03c92881e2ccd8c71d909cb1d2ed03c38"
+        },
+        "ground-1": {
+          "path": "narration/am_michael/ground-1.mp3",
+          "seconds": 5.31,
+          "bytes": 32492,
+          "sha256": "0cae17b96c6f0b80d473417582be23d5042cc691ecd0c3deca4de73de9f87179"
+        },
+        "ground-2": {
+          "path": "narration/am_michael/ground-2.mp3",
+          "seconds": 4.18,
+          "bytes": 25724,
+          "sha256": "2c2576773537098299526d889be898a441edcf31ee9b185161c24ef2118e2fb2"
+        },
+        "ground-3": {
+          "path": "narration/am_michael/ground-3.mp3",
+          "seconds": 3.92,
+          "bytes": 24140,
+          "sha256": "3643afeb0d62ee0dd6f8b7db0a89d9cb2ba50d522684036807233242395e54fa"
+        },
+        "ground-4": {
+          "path": "narration/am_michael/ground-4.mp3",
+          "seconds": 5.34,
+          "bytes": 32636,
+          "sha256": "897e7626902cf02ebf0ba680c744de23507e49ec6da96d209a4d2e8812421985"
+        },
+        "scan-0": {
+          "path": "narration/am_michael/scan-0.mp3",
+          "seconds": 5.02,
+          "bytes": 30764,
+          "sha256": "7575466f48bf9ffd93145800e02d75df8b02e7b900098665449695194de5dfb4"
+        },
+        "scan-1": {
+          "path": "narration/am_michael/scan-1.mp3",
+          "seconds": 4.47,
+          "bytes": 27452,
+          "sha256": "ed8e0189ecffac93a667b930406400375e84d9b2ab8f0dd4bfaa11d1388e1701"
+        },
+        "scan-2": {
+          "path": "narration/am_michael/scan-2.mp3",
+          "seconds": 4.25,
+          "bytes": 26156,
+          "sha256": "d6f3f7aa27ab7a5902fd46bf7d0acbf12c58a68e1bf7b97b8ba30c78077aabeb"
+        },
+        "scan-3": {
+          "path": "narration/am_michael/scan-3.mp3",
+          "seconds": 4.83,
+          "bytes": 29612,
+          "sha256": "b56645daccb683c9d502519d60bd751a8e06a3bd9a2033ea92b670c4aa95e15d"
+        },
+        "scan-4": {
+          "path": "narration/am_michael/scan-4.mp3",
+          "seconds": 4.19,
+          "bytes": 25724,
+          "sha256": "04b1143b0ef7393f54d327e36cda4da2b35cd1538bf9eea0812115e50a7e161b"
+        },
+        "scan-5": {
+          "path": "narration/am_michael/scan-5.mp3",
+          "seconds": 5.31,
+          "bytes": 32492,
+          "sha256": "5d736913d6cf29f9f6b442f9377aed33570ca97aa110d6fa94365e6642f9a624"
+        },
+        "scan-6": {
+          "path": "narration/am_michael/scan-6.mp3",
+          "seconds": 5.63,
+          "bytes": 34364,
+          "sha256": "3418aa0037c627ef45cba0e7223af102caedbdf4f2540428f5d1251c6cb6f5ce"
+        }
+      }
+    },
+    "ef_dora": {
+      "language": "es",
+      "choice": "female",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M/blob/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/ef_dora.pt",
+      "sha256": "d9d69b0f8a2b87a345f269d89639f89dfbd1a6c9da0c498ae36dd34afcf35530",
+      "speed": 0.82,
+      "license": "Apache-2.0 (repository declaration)",
+      "files": {
+        "in": {
+          "path": "narration/ef_dora/in.mp3",
+          "seconds": 0.92,
+          "bytes": 6140,
+          "sha256": "56c52a13bc6d25d6766c8dcd214b3e33f0fb018ca84a4709bb66b802a038164e"
+        },
+        "out": {
+          "path": "narration/ef_dora/out.mp3",
+          "seconds": 0.99,
+          "bytes": 6572,
+          "sha256": "7e50d546bb44241ece8a71016ebd073b38892528a654e3c613c23c5c523f6ece"
+        },
+        "hold": {
+          "path": "narration/ef_dora/hold.mp3",
+          "seconds": 2.29,
+          "bytes": 14348,
+          "sha256": "8f44c217e0ad40549a175b6fa763ed9bd50a804f1a4d560835ddbf11bdf46ab2"
+        },
+        "free": {
+          "path": "narration/ef_dora/free.mp3",
+          "seconds": 2.12,
+          "bytes": 13340,
+          "sha256": "933257e6b42cc91bd4b11dacb8049b448c06e22bbd5af7642110040fb4f427b5"
+        },
+        "done": {
+          "path": "narration/ef_dora/done.mp3",
+          "seconds": 1.99,
+          "bytes": 12476,
+          "sha256": "09353f1a61ef7f492a5cb02d17e47c7dd7dc4d081cdb0c2f7d93041130a8b166"
+        },
+        "let-go-0": {
+          "path": "narration/ef_dora/let-go-0.mp3",
+          "seconds": 5.48,
+          "bytes": 33500,
+          "sha256": "ca4cce597cf80e27ef0a285e40bc0f31fbb0e48b865dcbfe8bba1c75deddca64"
+        },
+        "let-go-1": {
+          "path": "narration/ef_dora/let-go-1.mp3",
+          "seconds": 4.3,
+          "bytes": 26444,
+          "sha256": "7329704a59d7061b47842ddba0f821863dd6f89e5f6d3cff545b157960561ee1"
+        },
+        "let-go-2": {
+          "path": "narration/ef_dora/let-go-2.mp3",
+          "seconds": 5.43,
+          "bytes": 33212,
+          "sha256": "c917badffe133af9f527d1adcd0c01dbbf2c4c0a020f15db0e9785e12df5700c"
+        },
+        "let-go-3": {
+          "path": "narration/ef_dora/let-go-3.mp3",
+          "seconds": 6.07,
+          "bytes": 36956,
+          "sha256": "5f79c8e127513f1e256db675eeba61cd16b329ec82575436ec365da1d8325e52"
+        },
+        "let-go-4": {
+          "path": "narration/ef_dora/let-go-4.mp3",
+          "seconds": 6.03,
+          "bytes": 36812,
+          "sha256": "dfa4deaefd4e77cfdc56ec7fb74bfa7f67cc9390c31d66ad3be22b80bddc7064"
+        },
+        "let-go-5": {
+          "path": "narration/ef_dora/let-go-5.mp3",
+          "seconds": 4.59,
+          "bytes": 28172,
+          "sha256": "978c2d396643b40fdf743de299b8a8021dd8b1fc7a47a41d35ca9f3cf35bae29"
+        },
+        "let-go-6": {
+          "path": "narration/ef_dora/let-go-6.mp3",
+          "seconds": 5.54,
+          "bytes": 33788,
+          "sha256": "2020e16a0a54c9697e054fa9c45b3605e504790d0a4d2a02a582e9fa5fac5ac8"
+        },
+        "emotional-flush-0": {
+          "path": "narration/ef_dora/emotional-flush-0.mp3",
+          "seconds": 5.41,
+          "bytes": 33068,
+          "sha256": "cda9f023c292d4f0c80e620d06ed03ffd86dff22512433cb89647b371b689c96"
+        },
+        "emotional-flush-1": {
+          "path": "narration/ef_dora/emotional-flush-1.mp3",
+          "seconds": 5.01,
+          "bytes": 30620,
+          "sha256": "6572e4e9d61f4734d972d0f0c6a4343df95f1c1abd6d3dd3e347a30d07050220"
+        },
+        "emotional-flush-2": {
+          "path": "narration/ef_dora/emotional-flush-2.mp3",
+          "seconds": 7.15,
+          "bytes": 43436,
+          "sha256": "b4ff21dc60a0b6d31ba2baee45813140fc840227a0c7269a773c9f7c8acaa32c"
+        },
+        "emotional-flush-3": {
+          "path": "narration/ef_dora/emotional-flush-3.mp3",
+          "seconds": 5.23,
+          "bytes": 31916,
+          "sha256": "ac0ddd4f1f048a62b681e6de8a0d7d627b475b5a1f4ea549560c2b8083c9d851"
+        },
+        "emotional-flush-4": {
+          "path": "narration/ef_dora/emotional-flush-4.mp3",
+          "seconds": 6.9,
+          "bytes": 41996,
+          "sha256": "772e1e24763e36c3c04df523ec4534b27215ffbcd15134e9c0e265624c68a1d6"
+        },
+        "emotional-flush-5": {
+          "path": "narration/ef_dora/emotional-flush-5.mp3",
+          "seconds": 5.3,
+          "bytes": 32348,
+          "sha256": "d8c67b540e8fe2da4f961778f49152bf177b913278bc2d2983b60735e631edb3"
+        },
+        "emotional-flush-6": {
+          "path": "narration/ef_dora/emotional-flush-6.mp3",
+          "seconds": 6.41,
+          "bytes": 39116,
+          "sha256": "3515599c4fe62241cf28d253e5b459294ae67602b217e449c792cac44b9dc1cb"
+        },
+        "emotional-flush-7": {
+          "path": "narration/ef_dora/emotional-flush-7.mp3",
+          "seconds": 5.2,
+          "bytes": 31772,
+          "sha256": "0b6a7227356fffe73e96ab80717adc769fad2c30799659b1f385a43ccea3a96a"
+        },
+        "return-to-earth-0": {
+          "path": "narration/ef_dora/return-to-earth-0.mp3",
+          "seconds": 7.24,
+          "bytes": 44012,
+          "sha256": "2cb20cf9af1e1559f4e3d5ccb714704ddc8e3f6e926070dad6558dbce02da66d"
+        },
+        "return-to-earth-1": {
+          "path": "narration/ef_dora/return-to-earth-1.mp3",
+          "seconds": 4.6,
+          "bytes": 28172,
+          "sha256": "99b698cba578fb80896f21a36edc9446bf54e62f3feb27ba46e20b5f67bf7065"
+        },
+        "return-to-earth-2": {
+          "path": "narration/ef_dora/return-to-earth-2.mp3",
+          "seconds": 5.14,
+          "bytes": 31484,
+          "sha256": "8d9d0f612f27182b73cda6f17371c44cfb79b4ce2f2007563738e3d5e7f0e136"
+        },
+        "return-to-earth-3": {
+          "path": "narration/ef_dora/return-to-earth-3.mp3",
+          "seconds": 4.81,
+          "bytes": 29468,
+          "sha256": "f122668a3b3998aeba2c517995f5db41e51ea87b72cdd6688b59320656e1a323"
+        },
+        "return-to-earth-4": {
+          "path": "narration/ef_dora/return-to-earth-4.mp3",
+          "seconds": 6.21,
+          "bytes": 37820,
+          "sha256": "e7a14f114b06d97dceaca86151b672e854501fd43dcb85174965812a20580bdb"
+        },
+        "return-to-earth-5": {
+          "path": "narration/ef_dora/return-to-earth-5.mp3",
+          "seconds": 4.45,
+          "bytes": 27308,
+          "sha256": "0b99acfc02ba5d583ff306775be9e3391118b089a3aaf4610b1ca094abf23e61"
+        },
+        "return-to-earth-6": {
+          "path": "narration/ef_dora/return-to-earth-6.mp3",
+          "seconds": 6.05,
+          "bytes": 36956,
+          "sha256": "a46798eaccd67fd8624c6a8611a40f8c21f5decef06b0da5e0138127fc5513ab"
+        },
+        "return-to-earth-7": {
+          "path": "narration/ef_dora/return-to-earth-7.mp3",
+          "seconds": 6.03,
+          "bytes": 36812,
+          "sha256": "eda289a730e98d57d741f92efb1a57e02bb48db58dc22ab544fd8bc04b69d475"
+        },
+        "inner-poop-peace-0": {
+          "path": "narration/ef_dora/inner-poop-peace-0.mp3",
+          "seconds": 6.7,
+          "bytes": 40844,
+          "sha256": "3e475e48c3462634b94caf6ea600937291c7e3a74c8a5e6b050328f9fd9c3b42"
+        },
+        "inner-poop-peace-1": {
+          "path": "narration/ef_dora/inner-poop-peace-1.mp3",
+          "seconds": 5.48,
+          "bytes": 33500,
+          "sha256": "411bf2e25cd1d67ae46b42aeb12200f3ab9f80127b8dd90c5af4242873f4d3f3"
+        },
+        "inner-poop-peace-2": {
+          "path": "narration/ef_dora/inner-poop-peace-2.mp3",
+          "seconds": 6.31,
+          "bytes": 38396,
+          "sha256": "1f6417560aa459a4c53c9595f1623c472b9456bc75e0738c1efd36de24ffb31a"
+        },
+        "inner-poop-peace-3": {
+          "path": "narration/ef_dora/inner-poop-peace-3.mp3",
+          "seconds": 7.43,
+          "bytes": 45164,
+          "sha256": "468e6ab684c6592c4684f7e826c1b227f23c057fe71e332b50fa0b4fa3176f7e"
+        },
+        "inner-poop-peace-4": {
+          "path": "narration/ef_dora/inner-poop-peace-4.mp3",
+          "seconds": 7.16,
+          "bytes": 43580,
+          "sha256": "bf714ba822a579a7cf0531e54d9857824104eb73d3adf1dead97204c184fbfab"
+        },
+        "inner-poop-peace-5": {
+          "path": "narration/ef_dora/inner-poop-peace-5.mp3",
+          "seconds": 6.18,
+          "bytes": 37676,
+          "sha256": "0ea9ceacc70925e5cbf04114ec53a3a58fba290522ea663df17dfedd37910005"
+        },
+        "inner-poop-peace-6": {
+          "path": "narration/ef_dora/inner-poop-peace-6.mp3",
+          "seconds": 5.1,
+          "bytes": 31196,
+          "sha256": "50e57cd608690a2ed9544b12f94392b0aacf0e6eea427be55f28f0245c2122f2"
+        },
+        "inner-poop-peace-7": {
+          "path": "narration/ef_dora/inner-poop-peace-7.mp3",
+          "seconds": 5.77,
+          "bytes": 35228,
+          "sha256": "3b4016c193f357be2d4a82d410ca48f8bfdb8adc41d75e56bce138ad9c51f06c"
+        },
+        "inner-poop-peace-8": {
+          "path": "narration/ef_dora/inner-poop-peace-8.mp3",
+          "seconds": 5.55,
+          "bytes": 33932,
+          "sha256": "4c825826baf7deb71e7cbe87215024d9e1b73a4b25d61976c42383bb0e2ca87c"
+        },
+        "inner-poop-peace-9": {
+          "path": "narration/ef_dora/inner-poop-peace-9.mp3",
+          "seconds": 6.53,
+          "bytes": 39836,
+          "sha256": "a25eca6716464d5fb8c31b7b6c5dc9e9d68edc74656c072041e4a3a4667d279b"
+        },
+        "inner-poop-peace-10": {
+          "path": "narration/ef_dora/inner-poop-peace-10.mp3",
+          "seconds": 5.49,
+          "bytes": 33500,
+          "sha256": "9f787868e5d517dd876e5340d5aace7addff89bca0c817a4f54cda4ba142a91d"
+        },
+        "sacred-release-0": {
+          "path": "narration/ef_dora/sacred-release-0.mp3",
+          "seconds": 6.13,
+          "bytes": 37388,
+          "sha256": "2e0ca152788a640d3a03aacc7ee01d73d4fd7911e7aef1660ded787b78dbae8d"
+        },
+        "sacred-release-1": {
+          "path": "narration/ef_dora/sacred-release-1.mp3",
+          "seconds": 6.55,
+          "bytes": 39836,
+          "sha256": "c9e97600f3930ccfd8e9ca3f099a335f580eb6b7f1f88a8fa8f819961126b5bb"
+        },
+        "sacred-release-2": {
+          "path": "narration/ef_dora/sacred-release-2.mp3",
+          "seconds": 6.28,
+          "bytes": 38252,
+          "sha256": "466a0af2cedf601fe62531470f3a03a3017569aebcd7e82339c5f7e0cb6d1815"
+        },
+        "sacred-release-3": {
+          "path": "narration/ef_dora/sacred-release-3.mp3",
+          "seconds": 5.38,
+          "bytes": 32924,
+          "sha256": "2febd37fa93dbcdf28c164fb7b0a3d5e5321cb8a9e4cf06053a70b0a72752f5b"
+        },
+        "sacred-release-4": {
+          "path": "narration/ef_dora/sacred-release-4.mp3",
+          "seconds": 5.58,
+          "bytes": 34076,
+          "sha256": "1c3904fd7d12e9c8050c73189b01014e785edffee1a9713f61afc500be0f0240"
+        },
+        "sacred-release-5": {
+          "path": "narration/ef_dora/sacred-release-5.mp3",
+          "seconds": 4.43,
+          "bytes": 27164,
+          "sha256": "72baa729e1194d9e8278cba9c93558b83141b357cdaf904ad9c0f6c21b65c988"
+        },
+        "quiet-0": {
+          "path": "narration/ef_dora/quiet-0.mp3",
+          "seconds": 5.15,
+          "bytes": 31484,
+          "sha256": "2af06fa43cb34c64ff648b45a26f41847d706a0cce43b81d8d7c55a44773f01d"
+        },
+        "quiet-1": {
+          "path": "narration/ef_dora/quiet-1.mp3",
+          "seconds": 4.77,
+          "bytes": 29180,
+          "sha256": "e695912f2ee2da5751ec76ee1e485355d2f8982bfc5913dd3b75368a15ccee86"
+        },
+        "quiet-2": {
+          "path": "narration/ef_dora/quiet-2.mp3",
+          "seconds": 6.28,
+          "bytes": 38252,
+          "sha256": "8b6059f84248069869a28a1ccabd6217e2a02a568b01332ab31a8e70945af28d"
+        },
+        "quiet-3": {
+          "path": "narration/ef_dora/quiet-3.mp3",
+          "seconds": 6.08,
+          "bytes": 37100,
+          "sha256": "691f18797969aaef1741ea623da14deb78aac48d93cacee436b3c3f6def4bbaf"
+        },
+        "quiet-4": {
+          "path": "narration/ef_dora/quiet-4.mp3",
+          "seconds": 6.01,
+          "bytes": 36668,
+          "sha256": "e0c7c0425a5cbbdf6840f440c13ed3f4b4cdb867c989281a2846b74f1af9f35f"
+        },
+        "quiet-5": {
+          "path": "narration/ef_dora/quiet-5.mp3",
+          "seconds": 5.46,
+          "bytes": 33356,
+          "sha256": "eab09680253d64b6c0ce6836fc891b756443392f4cbe824f45b6fbb66191b011"
+        },
+        "quiet-6": {
+          "path": "narration/ef_dora/quiet-6.mp3",
+          "seconds": 5.03,
+          "bytes": 30764,
+          "sha256": "b6df231be7d2bc31067fb8e2d559b91aa7bf81dfeb0d88632a7827dd5f026cc0"
+        },
+        "quiet-7": {
+          "path": "narration/ef_dora/quiet-7.mp3",
+          "seconds": 5.31,
+          "bytes": 32492,
+          "sha256": "b730f35265b71916b1eb73ee809d74593e4564e1cb7a6fd923f8bdcfc8cbc11f"
+        },
+        "nothing-0": {
+          "path": "narration/ef_dora/nothing-0.mp3",
+          "seconds": 6.03,
+          "bytes": 36812,
+          "sha256": "027d0b5beeeaa1a47128c4a284b9f4ed8a6e5c39ff1b1f2a7eca81e12f5e4a15"
+        },
+        "nothing-1": {
+          "path": "narration/ef_dora/nothing-1.mp3",
+          "seconds": 5.69,
+          "bytes": 34796,
+          "sha256": "cc003021488e66b2c6afd6fcf9818639c64ca8823662de9fcbb5c75d0ab877a1"
+        },
+        "nothing-2": {
+          "path": "narration/ef_dora/nothing-2.mp3",
+          "seconds": 6.02,
+          "bytes": 36668,
+          "sha256": "728fc5e621236649c120de18df424b9df77950ad03d0809f1a020fc195ad56c0"
+        },
+        "nothing-3": {
+          "path": "narration/ef_dora/nothing-3.mp3",
+          "seconds": 4.43,
+          "bytes": 27164,
+          "sha256": "ff6f516395057a804cce9bb2b1c0c563dd16ee4f7cf78ff4495b02f8d5871c25"
+        },
+        "nothing-4": {
+          "path": "narration/ef_dora/nothing-4.mp3",
+          "seconds": 4.8,
+          "bytes": 29324,
+          "sha256": "81383c710aed22403a88404b5fcdbb6e8d5c47921cccc8e727d792678ce6a718"
+        },
+        "nothing-5": {
+          "path": "narration/ef_dora/nothing-5.mp3",
+          "seconds": 6.45,
+          "bytes": 39260,
+          "sha256": "7a18e9073b15afa5f528b4429377d3fc1584207f05f1ab741e58a2527eeeb83c"
+        },
+        "nothing-6": {
+          "path": "narration/ef_dora/nothing-6.mp3",
+          "seconds": 4.51,
+          "bytes": 27596,
+          "sha256": "98b2d827cd1b6f8d18cf933e4c87aa4b11d6388fc0dd146b8653098705721768"
+        },
+        "nothing-7": {
+          "path": "narration/ef_dora/nothing-7.mp3",
+          "seconds": 5.56,
+          "bytes": 33932,
+          "sha256": "ddbf72752d2e452ed341a4a62c0061676d2fdace5c886c104b03188a14f79713"
+        },
+        "nothing-8": {
+          "path": "narration/ef_dora/nothing-8.mp3",
+          "seconds": 6.48,
+          "bytes": 39404,
+          "sha256": "251cd962f611a5e241d1258a3ed2faa8139317d6590602ad747b21d3abb63f96"
+        },
+        "midnight-0": {
+          "path": "narration/ef_dora/midnight-0.mp3",
+          "seconds": 4.83,
+          "bytes": 29612,
+          "sha256": "06889e37ccfa2ec921ef1e9a7038b66780ee7f7fd2e72e164f3c22d3cfdcd9dd"
+        },
+        "midnight-1": {
+          "path": "narration/ef_dora/midnight-1.mp3",
+          "seconds": 5.68,
+          "bytes": 34652,
+          "sha256": "72ae7ed908d2e3a983551885245d01d35630bc8dd9a2e6d0ecc7cc2e5b4dca14"
+        },
+        "midnight-2": {
+          "path": "narration/ef_dora/midnight-2.mp3",
+          "seconds": 7.58,
+          "bytes": 46028,
+          "sha256": "36ad678350350793e42b484becad9d8a2d504ff89c9f40655de0298dac8043a5"
+        },
+        "midnight-3": {
+          "path": "narration/ef_dora/midnight-3.mp3",
+          "seconds": 6.19,
+          "bytes": 37676,
+          "sha256": "9e54b1aaee64f015c69ae2766beec96643a2d1d09ed270d5694a771699e21856"
+        },
+        "midnight-4": {
+          "path": "narration/ef_dora/midnight-4.mp3",
+          "seconds": 5.9,
+          "bytes": 35948,
+          "sha256": "f593ceeda8cd0728b09e56c0b273b24f4dab870df17971f244b232982273cb63"
+        },
+        "midnight-5": {
+          "path": "narration/ef_dora/midnight-5.mp3",
+          "seconds": 5.54,
+          "bytes": 33788,
+          "sha256": "3b15795fd21b9a8e94d47913e7e2d62d3ec76151ed91fbb962a102b7ed213f25"
+        },
+        "midnight-6": {
+          "path": "narration/ef_dora/midnight-6.mp3",
+          "seconds": 5.48,
+          "bytes": 33500,
+          "sha256": "53456aded7a8a41d2102f21a4aa9ac55df245f6f58ac4d1d957d33b08dbdda9d"
+        },
+        "midnight-7": {
+          "path": "narration/ef_dora/midnight-7.mp3",
+          "seconds": 5.48,
+          "bytes": 33500,
+          "sha256": "396c77cb9bb95575eb4646af3509c2edb04669b513e9906242baa1264319e14a"
+        },
+        "midnight-8": {
+          "path": "narration/ef_dora/midnight-8.mp3",
+          "seconds": 3.91,
+          "bytes": 23996,
+          "sha256": "69c82f1f2e0c655581a4972d004039adcdf434dd0a70e6e594019b150e62c605"
+        },
+        "midnight-9": {
+          "path": "narration/ef_dora/midnight-9.mp3",
+          "seconds": 5.15,
+          "bytes": 31484,
+          "sha256": "7b1914430d89e961688316cf3d2c8bbfac96582c5d3db9614ab96eb3230ae7ec"
+        },
+        "quick-mindfulness-0": {
+          "path": "narration/ef_dora/quick-mindfulness-0.mp3",
+          "seconds": 4.85,
+          "bytes": 29756,
+          "sha256": "baa76f4953c8352383e05900b1ab23e68332ad53b4375f2e05bfd7724c06af77"
+        },
+        "quick-mindfulness-1": {
+          "path": "narration/ef_dora/quick-mindfulness-1.mp3",
+          "seconds": 2.88,
+          "bytes": 17804,
+          "sha256": "463d8ab492b51b388463289fd5203d4b06d3cac0f6565a2a71f70f00b35706ff"
+        },
+        "quick-mindfulness-2": {
+          "path": "narration/ef_dora/quick-mindfulness-2.mp3",
+          "seconds": 5.53,
+          "bytes": 33788,
+          "sha256": "1038ba31af7018c24f6ae347f004e7c46713db1afe83835b65390f9537ad39f3"
+        },
+        "quick-mindfulness-3": {
+          "path": "narration/ef_dora/quick-mindfulness-3.mp3",
+          "seconds": 2.9,
+          "bytes": 17948,
+          "sha256": "3e1fa6526c2a30a0805bc31c8dba098e84c352cd5088275dea334548f6abfdad"
+        },
+        "quick-relaxation-0": {
+          "path": "narration/ef_dora/quick-relaxation-0.mp3",
+          "seconds": 3.3,
+          "bytes": 20396,
+          "sha256": "ec02331dab5c8f69da3aee2b470f0683243076fd0c85a9f6b7dcd5576b42624e"
+        },
+        "quick-relaxation-1": {
+          "path": "narration/ef_dora/quick-relaxation-1.mp3",
+          "seconds": 5.77,
+          "bytes": 35228,
+          "sha256": "05098b94c9328fa99bde2a1a76c6fe19bc2ae73a396f84325e4d7ee9c6456d01"
+        },
+        "quick-relaxation-2": {
+          "path": "narration/ef_dora/quick-relaxation-2.mp3",
+          "seconds": 5.3,
+          "bytes": 32348,
+          "sha256": "9660b505260386f14cd52095efb90c26417f73c63fd8ce5e0e617e07bde70e1f"
+        },
+        "quick-relaxation-3": {
+          "path": "narration/ef_dora/quick-relaxation-3.mp3",
+          "seconds": 5.03,
+          "bytes": 30764,
+          "sha256": "c5beab384934c0e29fe09a9015d5f68a8c75b52833a9349e70cfd6c3a158178c"
+        },
+        "quick-relaxation-4": {
+          "path": "narration/ef_dora/quick-relaxation-4.mp3",
+          "seconds": 4.98,
+          "bytes": 30476,
+          "sha256": "77195109e729872e002e141b88b398d4aedfe7a3e2898cf207c6bb0630772bda"
+        },
+        "quick-relaxation-5": {
+          "path": "narration/ef_dora/quick-relaxation-5.mp3",
+          "seconds": 6.15,
+          "bytes": 37532,
+          "sha256": "9f6976872ceb555b40fbbb58cac3bcdda7236bfdc3e0cb8f6886b21d43bd5414"
+        },
+        "ground-0": {
+          "path": "narration/ef_dora/ground-0.mp3",
+          "seconds": 5.48,
+          "bytes": 33500,
+          "sha256": "9664e20f295f7465976526c444731844df1372723fda795c5af95a97b55f9b62"
+        },
+        "ground-1": {
+          "path": "narration/ef_dora/ground-1.mp3",
+          "seconds": 4.61,
+          "bytes": 28316,
+          "sha256": "c2fec92afe12077b6bb1271a349063245de445bb5dccfb43c40a3ffbe89d62e8"
+        },
+        "ground-2": {
+          "path": "narration/ef_dora/ground-2.mp3",
+          "seconds": 3.63,
+          "bytes": 22412,
+          "sha256": "075ac68db9a4ce7c46bdf557076568137b825c967ffb8b7a7c8264dd83f5b8b3"
+        },
+        "ground-3": {
+          "path": "narration/ef_dora/ground-3.mp3",
+          "seconds": 4.18,
+          "bytes": 25724,
+          "sha256": "a58bad1cca89e22b200021f8d8b73474305d4bca83cac452b5d66b47dd82ec6b"
+        },
+        "ground-4": {
+          "path": "narration/ef_dora/ground-4.mp3",
+          "seconds": 4.93,
+          "bytes": 30188,
+          "sha256": "b91fd108acf3fc84e0e582103dfbcde63849a15bc54f873e3c5fd1cdc0173c46"
+        },
+        "scan-0": {
+          "path": "narration/ef_dora/scan-0.mp3",
+          "seconds": 5.3,
+          "bytes": 32348,
+          "sha256": "5f9470170138baf330cb0e30726b0908be012aa94c5225b012efddd991e80d1a"
+        },
+        "scan-1": {
+          "path": "narration/ef_dora/scan-1.mp3",
+          "seconds": 4.36,
+          "bytes": 26732,
+          "sha256": "0b0e326e1d398d877d485603cc6f34fa280e6ec7f7ba02e8e942da1e4b1068fc"
+        },
+        "scan-2": {
+          "path": "narration/ef_dora/scan-2.mp3",
+          "seconds": 4.5,
+          "bytes": 27596,
+          "sha256": "05379302c35430a32e20ab5b36028858bba92ce6e3952a3ff9fef5da65a70f4e"
+        },
+        "scan-3": {
+          "path": "narration/ef_dora/scan-3.mp3",
+          "seconds": 3.75,
+          "bytes": 23132,
+          "sha256": "845c83cc845a83a9c031cb4060b00516fc9e6b471e0a8a7cf0ebfdd76eed6e95"
+        },
+        "scan-4": {
+          "path": "narration/ef_dora/scan-4.mp3",
+          "seconds": 3.66,
+          "bytes": 22556,
+          "sha256": "999de18ca4e31b8c9a93a1469f298221c1478290e9c6d89918b0f753dce760c3"
+        },
+        "scan-5": {
+          "path": "narration/ef_dora/scan-5.mp3",
+          "seconds": 4.18,
+          "bytes": 25724,
+          "sha256": "11fd2461fee383740cd1a29d3261838cd94da22721b0392b945a1fcdcf5fc201"
+        },
+        "scan-6": {
+          "path": "narration/ef_dora/scan-6.mp3",
+          "seconds": 5.56,
+          "bytes": 33932,
+          "sha256": "560829b435e6f1a3f28ea8f6ba64bf09f7cb72de8ab67ba0ba00a61d97ee4147"
+        }
+      }
+    },
+    "em_alex": {
+      "language": "es",
+      "choice": "male",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M/blob/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/em_alex.pt",
+      "sha256": "5eac53f767c3f31a081918ba531969aea850bed18fe56419b804d642c6973431",
+      "speed": 0.82,
+      "license": "Apache-2.0 (repository declaration)",
+      "files": {
+        "in": {
+          "path": "narration/em_alex/in.mp3",
+          "seconds": 0.99,
+          "bytes": 6572,
+          "sha256": "ad612eb7a2824e9f1c53c12091c90d1be94ca995c2890884cd9a281cd4bdfaf5"
+        },
+        "out": {
+          "path": "narration/em_alex/out.mp3",
+          "seconds": 1.06,
+          "bytes": 7004,
+          "sha256": "530665b783b47cdd41dfeab2b6b87d5ff76fe8a84465d0ad1c5dfede24f80b07"
+        },
+        "hold": {
+          "path": "narration/em_alex/hold.mp3",
+          "seconds": 2.33,
+          "bytes": 14636,
+          "sha256": "012f185d027fa72cd69eb89e607b83215df7218aab664cdb2152f264801105d6"
+        },
+        "free": {
+          "path": "narration/em_alex/free.mp3",
+          "seconds": 2.24,
+          "bytes": 14060,
+          "sha256": "a31782c48990ef5181c7ab05c35410727e9bc66b4d8633b515b11746ccfe134c"
+        },
+        "done": {
+          "path": "narration/em_alex/done.mp3",
+          "seconds": 2.12,
+          "bytes": 13340,
+          "sha256": "9a61d7198c9c49e5c023284b7a71c11e16ed8991d416ca1322240ee434dbd120"
+        },
+        "let-go-0": {
+          "path": "narration/em_alex/let-go-0.mp3",
+          "seconds": 5.6,
+          "bytes": 34220,
+          "sha256": "b1c09cf0d01c5071bf851fc7cf0e9c8e8b450caa1b532e9d9e2b639bad5646bc"
+        },
+        "let-go-1": {
+          "path": "narration/em_alex/let-go-1.mp3",
+          "seconds": 4.35,
+          "bytes": 26732,
+          "sha256": "f9c9bf6a98a3618c0ed688f43da52af0280e2a6053ce54d24fc2f46ec464d2f9"
+        },
+        "let-go-2": {
+          "path": "narration/em_alex/let-go-2.mp3",
+          "seconds": 5.4,
+          "bytes": 32924,
+          "sha256": "b16e05ad706d3b5a7066f815f42cb79f58b908c055f38d95a2e03621fbadc19c"
+        },
+        "let-go-3": {
+          "path": "narration/em_alex/let-go-3.mp3",
+          "seconds": 6.14,
+          "bytes": 37388,
+          "sha256": "26e7a79ff81bfead97278de71ec09a0cd00629ba68d30e9260f0db4bfbb61cde"
+        },
+        "let-go-4": {
+          "path": "narration/em_alex/let-go-4.mp3",
+          "seconds": 6.08,
+          "bytes": 37100,
+          "sha256": "490b146fca8d0cbaf51c539d3237cb13f3f934c3d62ffed38720d24f6eba460e"
+        },
+        "let-go-5": {
+          "path": "narration/em_alex/let-go-5.mp3",
+          "seconds": 4.7,
+          "bytes": 28748,
+          "sha256": "9e8924a6d064c27edb5c8c53acfbff856cf910b31b8715d96e5795121f3da6e7"
+        },
+        "let-go-6": {
+          "path": "narration/em_alex/let-go-6.mp3",
+          "seconds": 5.57,
+          "bytes": 34076,
+          "sha256": "729dcca897a2eeb2ed74f8be6f55363ce309d6167046dca1fcff618477ca2b60"
+        },
+        "emotional-flush-0": {
+          "path": "narration/em_alex/emotional-flush-0.mp3",
+          "seconds": 5.51,
+          "bytes": 33644,
+          "sha256": "be3795b8073709a58e63563a26eed02c30d1216770b6ed87871b1ec0f2656c5f"
+        },
+        "emotional-flush-1": {
+          "path": "narration/em_alex/emotional-flush-1.mp3",
+          "seconds": 5.16,
+          "bytes": 31484,
+          "sha256": "80b46d65f287b600533aef2b6f72109737f08d746ade9573e86d53b7dd1c96a8"
+        },
+        "emotional-flush-2": {
+          "path": "narration/em_alex/emotional-flush-2.mp3",
+          "seconds": 7.29,
+          "bytes": 44300,
+          "sha256": "5a151c524b1054a9a9a37b3475427538accbc17d7c3f5c54ee98f4fe93360c6f"
+        },
+        "emotional-flush-3": {
+          "path": "narration/em_alex/emotional-flush-3.mp3",
+          "seconds": 5.45,
+          "bytes": 33356,
+          "sha256": "e483888f6e3d4c17f94a58cd1353a0bac155bf916a3f1616145c01c594a3f20a"
+        },
+        "emotional-flush-4": {
+          "path": "narration/em_alex/emotional-flush-4.mp3",
+          "seconds": 7.09,
+          "bytes": 43148,
+          "sha256": "23a720032f216f597b1bcbf040536b4fcb4d6bc7b0771556cf1f202d3d63650f"
+        },
+        "emotional-flush-5": {
+          "path": "narration/em_alex/emotional-flush-5.mp3",
+          "seconds": 5.42,
+          "bytes": 33068,
+          "sha256": "04dfbbbfb108a866c498733e1cac9605efe15c48fed92fd2278d06ec3a1564df"
+        },
+        "emotional-flush-6": {
+          "path": "narration/em_alex/emotional-flush-6.mp3",
+          "seconds": 6.61,
+          "bytes": 40268,
+          "sha256": "93ac7fe708de179f3fba994834989359bac131996458459b08cd935370d4dc13"
+        },
+        "emotional-flush-7": {
+          "path": "narration/em_alex/emotional-flush-7.mp3",
+          "seconds": 5.31,
+          "bytes": 32492,
+          "sha256": "28461b40671827e8edd5c898105cc03bf105242846d56422fc77b4adf156e8e6"
+        },
+        "return-to-earth-0": {
+          "path": "narration/em_alex/return-to-earth-0.mp3",
+          "seconds": 7.32,
+          "bytes": 44444,
+          "sha256": "60d83dd43aea315c0844acbd3f359f83814b502b66f0615cb0177bf67163d784"
+        },
+        "return-to-earth-1": {
+          "path": "narration/em_alex/return-to-earth-1.mp3",
+          "seconds": 4.74,
+          "bytes": 29036,
+          "sha256": "ee903b7c386433fff4163338892ba39d7d618cb6152e567189cc3fab4c2b3d99"
+        },
+        "return-to-earth-2": {
+          "path": "narration/em_alex/return-to-earth-2.mp3",
+          "seconds": 5.31,
+          "bytes": 32492,
+          "sha256": "f20c93bdcd0bd4c0c74bc513c5ec0bc9b123ed1bae943f5470652fc07a19f3a7"
+        },
+        "return-to-earth-3": {
+          "path": "narration/em_alex/return-to-earth-3.mp3",
+          "seconds": 4.98,
+          "bytes": 30476,
+          "sha256": "d3e54416f768592d7cc24cfaa871eb9d02af2378e93c9c9a857cf9da00e8e58d"
+        },
+        "return-to-earth-4": {
+          "path": "narration/em_alex/return-to-earth-4.mp3",
+          "seconds": 6.27,
+          "bytes": 38252,
+          "sha256": "9f710c99f7515d143ce92665cdfb5c26c4699681760ce0c2f012a987c9707711"
+        },
+        "return-to-earth-5": {
+          "path": "narration/em_alex/return-to-earth-5.mp3",
+          "seconds": 4.57,
+          "bytes": 28028,
+          "sha256": "608d07c44662684a6bd080c4042343dc5288a6919367f14350d863d492e298c4"
+        },
+        "return-to-earth-6": {
+          "path": "narration/em_alex/return-to-earth-6.mp3",
+          "seconds": 6.23,
+          "bytes": 37964,
+          "sha256": "6203a0d985b36a2dcefffa8581407f1cd8217b5c1c155ccdfb4742aa43ed3d8c"
+        },
+        "return-to-earth-7": {
+          "path": "narration/em_alex/return-to-earth-7.mp3",
+          "seconds": 6.23,
+          "bytes": 37964,
+          "sha256": "fc9042f8fe06934b3d27f119a9340c3eb1703d038ff5ab38509ca6fc656b903d"
+        },
+        "inner-poop-peace-0": {
+          "path": "narration/em_alex/inner-poop-peace-0.mp3",
+          "seconds": 6.86,
+          "bytes": 41708,
+          "sha256": "2291cc7e08a4c2869c6c18b68794d8ce5e093e1bb9ffe6634e20ebb5df7fa94c"
+        },
+        "inner-poop-peace-1": {
+          "path": "narration/em_alex/inner-poop-peace-1.mp3",
+          "seconds": 5.55,
+          "bytes": 33932,
+          "sha256": "fc7fc19bf4f0c8c54c4e79e1d003d9dce13956fb90e00e41da95b739f51afb56"
+        },
+        "inner-poop-peace-2": {
+          "path": "narration/em_alex/inner-poop-peace-2.mp3",
+          "seconds": 6.26,
+          "bytes": 38108,
+          "sha256": "5d179e4a015bddb00d927ed6f2c7092bb03788de26696f356ea3cb6b96809f1a"
+        },
+        "inner-poop-peace-3": {
+          "path": "narration/em_alex/inner-poop-peace-3.mp3",
+          "seconds": 7.57,
+          "bytes": 46028,
+          "sha256": "f3bca6693af4c541ed190b0c4e42b60435c57e75148c74490d5b33afd48ca2db"
+        },
+        "inner-poop-peace-4": {
+          "path": "narration/em_alex/inner-poop-peace-4.mp3",
+          "seconds": 7.21,
+          "bytes": 43868,
+          "sha256": "9db6770884f041447a66f8baa3014c1019269484704109706e76ffea210c7ad0"
+        },
+        "inner-poop-peace-5": {
+          "path": "narration/em_alex/inner-poop-peace-5.mp3",
+          "seconds": 6.18,
+          "bytes": 37676,
+          "sha256": "368595fbe013be14966b19d399645de09b3b07bb39b830cb957b7a9a9760edec"
+        },
+        "inner-poop-peace-6": {
+          "path": "narration/em_alex/inner-poop-peace-6.mp3",
+          "seconds": 5.14,
+          "bytes": 31484,
+          "sha256": "dbd9ac10780bc19546eea99b6f932ce3bbb59f40be46d0fbbfc97ad13eab3485"
+        },
+        "inner-poop-peace-7": {
+          "path": "narration/em_alex/inner-poop-peace-7.mp3",
+          "seconds": 5.82,
+          "bytes": 35516,
+          "sha256": "9cf8712d8e54eee8ae857ac6ee42ef9e9c00e169c032a0d3a2a4dacf6dee940f"
+        },
+        "inner-poop-peace-8": {
+          "path": "narration/em_alex/inner-poop-peace-8.mp3",
+          "seconds": 5.73,
+          "bytes": 34940,
+          "sha256": "8efec0a9d72f9be02190790585d774f16895a5f5fc67cd57b85ea8ca23a2b3ec"
+        },
+        "inner-poop-peace-9": {
+          "path": "narration/em_alex/inner-poop-peace-9.mp3",
+          "seconds": 6.51,
+          "bytes": 39692,
+          "sha256": "22e7b26b263df9aa5c9ceaa0d282c69bb9b961c70c5906d669d22e5204d985f9"
+        },
+        "inner-poop-peace-10": {
+          "path": "narration/em_alex/inner-poop-peace-10.mp3",
+          "seconds": 5.58,
+          "bytes": 34076,
+          "sha256": "e29bf07183c2d6223eca045218a89a81c4de4ca1e2ce32d932b1f4446028585f"
+        },
+        "sacred-release-0": {
+          "path": "narration/em_alex/sacred-release-0.mp3",
+          "seconds": 6.18,
+          "bytes": 37676,
+          "sha256": "79f05218c37dfbe0a5afe758516012d44503e982723fa45eb521fbb2fb2c642c"
+        },
+        "sacred-release-1": {
+          "path": "narration/em_alex/sacred-release-1.mp3",
+          "seconds": 6.75,
+          "bytes": 41132,
+          "sha256": "3ca157e24cc412967aac905d1bf38f1e1be814893520167975242307e6d69313"
+        },
+        "sacred-release-2": {
+          "path": "narration/em_alex/sacred-release-2.mp3",
+          "seconds": 6.42,
+          "bytes": 39116,
+          "sha256": "358fd020c3f087a4119efbce39e28c4769179d5331b6806e3ed9540e492a2153"
+        },
+        "sacred-release-3": {
+          "path": "narration/em_alex/sacred-release-3.mp3",
+          "seconds": 5.59,
+          "bytes": 34076,
+          "sha256": "36aca81dd6cc0fc2a810a7a290c907796ff31ba7c755b91d73b530c425d354b6"
+        },
+        "sacred-release-4": {
+          "path": "narration/em_alex/sacred-release-4.mp3",
+          "seconds": 5.71,
+          "bytes": 34796,
+          "sha256": "966e1e3528a6d36eb3d1d87d4da61fd75625161390dd2957f973a3dbb20346aa"
+        },
+        "sacred-release-5": {
+          "path": "narration/em_alex/sacred-release-5.mp3",
+          "seconds": 4.48,
+          "bytes": 27452,
+          "sha256": "48e1b66dcaf6f06f24e65c4ada53b5d918a5c4a2825b8b0911d346a1045e7cdf"
+        },
+        "quiet-0": {
+          "path": "narration/em_alex/quiet-0.mp3",
+          "seconds": 5.19,
+          "bytes": 31772,
+          "sha256": "e0e9e4ed34cd57e947bb787635df40c03043b7029a3e1a4b8f9c6eb3274434db"
+        },
+        "quiet-1": {
+          "path": "narration/em_alex/quiet-1.mp3",
+          "seconds": 4.69,
+          "bytes": 28748,
+          "sha256": "e25d391a24bd97ae5ac6629db4ebfb9557af8cd1e0d22aa3b9e58308dc840fcb"
+        },
+        "quiet-2": {
+          "path": "narration/em_alex/quiet-2.mp3",
+          "seconds": 6.43,
+          "bytes": 39116,
+          "sha256": "5e26fcfbb79294e5b77b5593bd983e8c5ea9f5819bf632d66e2d13b96f9e8366"
+        },
+        "quiet-3": {
+          "path": "narration/em_alex/quiet-3.mp3",
+          "seconds": 6.17,
+          "bytes": 37676,
+          "sha256": "0bf5b9acacb495ebf6413c244601773e83ab4c74ed091d0363d7f0bb1d59d3a5"
+        },
+        "quiet-4": {
+          "path": "narration/em_alex/quiet-4.mp3",
+          "seconds": 6.03,
+          "bytes": 36812,
+          "sha256": "78455292bd0daa8d4b4999dd401adaa5163bea585078b15b69c5e61e33174852"
+        },
+        "quiet-5": {
+          "path": "narration/em_alex/quiet-5.mp3",
+          "seconds": 5.58,
+          "bytes": 34076,
+          "sha256": "c0dc598f9974cabd6ff897f35fb42a6270b0efd0cfa435ca4f399bf8686aa47c"
+        },
+        "quiet-6": {
+          "path": "narration/em_alex/quiet-6.mp3",
+          "seconds": 5.08,
+          "bytes": 31052,
+          "sha256": "7540dc65e9f853b0c6c1ff82348ec388657fa515058da47187a8a3d6fd6ced86"
+        },
+        "quiet-7": {
+          "path": "narration/em_alex/quiet-7.mp3",
+          "seconds": 5.48,
+          "bytes": 33500,
+          "sha256": "14159c8a144c64237e2a08d83b1c3bc30a70cd0d4c584c701842cc1613de1932"
+        },
+        "nothing-0": {
+          "path": "narration/em_alex/nothing-0.mp3",
+          "seconds": 6.27,
+          "bytes": 38252,
+          "sha256": "30c22c1e72247e1d8079741a73495df4edf3cca3ab65b4c35c3b0a09028aca97"
+        },
+        "nothing-1": {
+          "path": "narration/em_alex/nothing-1.mp3",
+          "seconds": 5.72,
+          "bytes": 34940,
+          "sha256": "6d27b4fa98eab74ca87a404871b8d0f095df55abfbb59b16a2f2d0e5fc1afd86"
+        },
+        "nothing-2": {
+          "path": "narration/em_alex/nothing-2.mp3",
+          "seconds": 6.07,
+          "bytes": 36956,
+          "sha256": "a7ea17975565997725b5b562dc5d184efc4098ea0714ce214fb606cfe3286d32"
+        },
+        "nothing-3": {
+          "path": "narration/em_alex/nothing-3.mp3",
+          "seconds": 4.45,
+          "bytes": 27308,
+          "sha256": "2de79fe7cdb0fb6d1f47fc609b3ea1dae838bc908d642fefd4ce09b3b77b44cd"
+        },
+        "nothing-4": {
+          "path": "narration/em_alex/nothing-4.mp3",
+          "seconds": 4.92,
+          "bytes": 30044,
+          "sha256": "e068be9e0dfe3dae7edb2239ace8f425cefc560f103a8f864913dda39aac5db9"
+        },
+        "nothing-5": {
+          "path": "narration/em_alex/nothing-5.mp3",
+          "seconds": 6.5,
+          "bytes": 39548,
+          "sha256": "433f7fea0332f780dcb821f8562130e358e9be24a5fb53a324907798c45b8553"
+        },
+        "nothing-6": {
+          "path": "narration/em_alex/nothing-6.mp3",
+          "seconds": 4.53,
+          "bytes": 27740,
+          "sha256": "dd58b702bf7addcbd49cfa78ec399aa3e56ffaba321f97c5a4e061981cca9be9"
+        },
+        "nothing-7": {
+          "path": "narration/em_alex/nothing-7.mp3",
+          "seconds": 5.71,
+          "bytes": 34796,
+          "sha256": "6ac9a3dd107b2a5889609855dc2a40b9dd0ce5733af453a75919b01770729a4f"
+        },
+        "nothing-8": {
+          "path": "narration/em_alex/nothing-8.mp3",
+          "seconds": 6.68,
+          "bytes": 40700,
+          "sha256": "9d794da777f22ea37dea04a9664021ec352f293a5ef68d82ee3d7b1e03efd56f"
+        },
+        "midnight-0": {
+          "path": "narration/em_alex/midnight-0.mp3",
+          "seconds": 4.8,
+          "bytes": 29324,
+          "sha256": "b25fcb9eb7e4149a319ed2b28d65673e525ac510ec7cccec979e90220ee1937e"
+        },
+        "midnight-1": {
+          "path": "narration/em_alex/midnight-1.mp3",
+          "seconds": 5.75,
+          "bytes": 35084,
+          "sha256": "17002d1f1bf49bb86f1bba44e47596d293116f86e98303864ca25ad8cfbf3c6c"
+        },
+        "midnight-2": {
+          "path": "narration/em_alex/midnight-2.mp3",
+          "seconds": 7.8,
+          "bytes": 47324,
+          "sha256": "cb78142399bf8b47e0630aa3ebfef229aefa7d5b78bb36a7b960c8d8fc638a0a"
+        },
+        "midnight-3": {
+          "path": "narration/em_alex/midnight-3.mp3",
+          "seconds": 6.42,
+          "bytes": 39116,
+          "sha256": "ead67002e5ab8782156ec2c4d2b2c73ddf2e77301cd9f737004dad9feaa4e536"
+        },
+        "midnight-4": {
+          "path": "narration/em_alex/midnight-4.mp3",
+          "seconds": 6.04,
+          "bytes": 36812,
+          "sha256": "2748ca0fc2b735c74ca0459519880734804313c67b1257f3478cbfc25c3dfc24"
+        },
+        "midnight-5": {
+          "path": "narration/em_alex/midnight-5.mp3",
+          "seconds": 5.77,
+          "bytes": 35228,
+          "sha256": "ca84c7e6ec2ad99a6d857d98d177d2fcd4993d91acaca43297d4a9f645cd740d"
+        },
+        "midnight-6": {
+          "path": "narration/em_alex/midnight-6.mp3",
+          "seconds": 5.65,
+          "bytes": 34508,
+          "sha256": "b59eee69d659735b39ce660dea5559d14f6f66844a32660e152ba8ce03af9455"
+        },
+        "midnight-7": {
+          "path": "narration/em_alex/midnight-7.mp3",
+          "seconds": 5.53,
+          "bytes": 33788,
+          "sha256": "c0fe4557996501385cd721bde36f3c6ae6e7c9c1c86263982e61699ee15c8d3b"
+        },
+        "midnight-8": {
+          "path": "narration/em_alex/midnight-8.mp3",
+          "seconds": 4.02,
+          "bytes": 24716,
+          "sha256": "758c5eaabcf177aa2c315705f98a63e28ccf81af0f01c287aede774b76085104"
+        },
+        "midnight-9": {
+          "path": "narration/em_alex/midnight-9.mp3",
+          "seconds": 5.23,
+          "bytes": 31916,
+          "sha256": "037c1f0a58b780a86aa0444c6247775a9124909e54eeb28fa7639bf01d84dac3"
+        },
+        "quick-mindfulness-0": {
+          "path": "narration/em_alex/quick-mindfulness-0.mp3",
+          "seconds": 4.95,
+          "bytes": 30332,
+          "sha256": "5663912b7ccbee208932741d3450b66fd29ce1ebb10f51033ecc1bed15b2e369"
+        },
+        "quick-mindfulness-1": {
+          "path": "narration/em_alex/quick-mindfulness-1.mp3",
+          "seconds": 2.97,
+          "bytes": 18380,
+          "sha256": "47338c0942347eea75755e60ad8dd9fbbb3264a4d21769e5c3f7b3c7f6ff7ba1"
+        },
+        "quick-mindfulness-2": {
+          "path": "narration/em_alex/quick-mindfulness-2.mp3",
+          "seconds": 5.63,
+          "bytes": 34364,
+          "sha256": "4040411ecb64da231aa022ed765a46dda20be5cb29577402f94ef3ce644651cb"
+        },
+        "quick-mindfulness-3": {
+          "path": "narration/em_alex/quick-mindfulness-3.mp3",
+          "seconds": 3.05,
+          "bytes": 18956,
+          "sha256": "b29c2287a2cbf03328c361cf9c2c9a47c141143ce6e3cca9bfa9eecc57aad4c3"
+        },
+        "quick-relaxation-0": {
+          "path": "narration/em_alex/quick-relaxation-0.mp3",
+          "seconds": 3.45,
+          "bytes": 21260,
+          "sha256": "ea30094fc3845fe02eaaecec4178843d88a7ae59d221e6d9f0ccb10258f15e90"
+        },
+        "quick-relaxation-1": {
+          "path": "narration/em_alex/quick-relaxation-1.mp3",
+          "seconds": 5.9,
+          "bytes": 35948,
+          "sha256": "e1bdd00953d9c8c9e986d68f0251b79d39ad634ebcbf5c182d39289b7e190cba"
+        },
+        "quick-relaxation-2": {
+          "path": "narration/em_alex/quick-relaxation-2.mp3",
+          "seconds": 5.4,
+          "bytes": 32924,
+          "sha256": "44fb8bee13b44f3382447a80e935d4c951fa9da0a5344f2477017f82120f6b88"
+        },
+        "quick-relaxation-3": {
+          "path": "narration/em_alex/quick-relaxation-3.mp3",
+          "seconds": 5.1,
+          "bytes": 31196,
+          "sha256": "388d4a4b44b82bbf411b8dce685d49e9e65f04ac12c9975a5feab66817d72761"
+        },
+        "quick-relaxation-4": {
+          "path": "narration/em_alex/quick-relaxation-4.mp3",
+          "seconds": 5.06,
+          "bytes": 30908,
+          "sha256": "860cd16f3d741fea08148faeb4470ec2e78b68f711d0c67ea3d9507cc72309b8"
+        },
+        "quick-relaxation-5": {
+          "path": "narration/em_alex/quick-relaxation-5.mp3",
+          "seconds": 6.22,
+          "bytes": 37964,
+          "sha256": "d2ae80c25ef7c2fc4cf3f3abd2bd7cf67d903c3b4ba02c56e7e912ae7254738f"
+        },
+        "ground-0": {
+          "path": "narration/em_alex/ground-0.mp3",
+          "seconds": 5.7,
+          "bytes": 34796,
+          "sha256": "feda24e735b11d49bfb41f22d652fbe1ccd80d30b17ad2a61d75403c76c51619"
+        },
+        "ground-1": {
+          "path": "narration/em_alex/ground-1.mp3",
+          "seconds": 4.71,
+          "bytes": 28892,
+          "sha256": "e74b4206975f804c308f4e0e3757fb0ae11a16c90edd5f69ddf99459c62929c5"
+        },
+        "ground-2": {
+          "path": "narration/em_alex/ground-2.mp3",
+          "seconds": 3.7,
+          "bytes": 22844,
+          "sha256": "08dc7625743ba48da9778143c696a37396916513ad5f86c2477a3797780b057f"
+        },
+        "ground-3": {
+          "path": "narration/em_alex/ground-3.mp3",
+          "seconds": 4.16,
+          "bytes": 25580,
+          "sha256": "290ecac4cc4c5408029176e53c8c56d75d264a22574e5ec7faa7e26924601ff5"
+        },
+        "ground-4": {
+          "path": "narration/em_alex/ground-4.mp3",
+          "seconds": 5,
+          "bytes": 30620,
+          "sha256": "cea76ec9b1e59203c0b2a2f790b26d8e261d2b20811524fbb848755d1cc4c8eb"
+        },
+        "scan-0": {
+          "path": "narration/em_alex/scan-0.mp3",
+          "seconds": 5.47,
+          "bytes": 33356,
+          "sha256": "294ba8c95f920f196bfa9ec322e15991bdae636d0a621adcc2b2c896eb438281"
+        },
+        "scan-1": {
+          "path": "narration/em_alex/scan-1.mp3",
+          "seconds": 4.48,
+          "bytes": 27452,
+          "sha256": "edb928f1652b7574f7fc73fd872ff9a340aa91bfe6fb760e399f9061e44eecc9"
+        },
+        "scan-2": {
+          "path": "narration/em_alex/scan-2.mp3",
+          "seconds": 4.65,
+          "bytes": 28460,
+          "sha256": "76c9d15b171bf4e1a9500dd42d9d470a5e692dd8f09fece0fe85db6e7d65c085"
+        },
+        "scan-3": {
+          "path": "narration/em_alex/scan-3.mp3",
+          "seconds": 3.88,
+          "bytes": 23852,
+          "sha256": "82fb8ac5e8052699822b4ac94567bee9fc1b0308d2fce82a807865d61eea943e"
+        },
+        "scan-4": {
+          "path": "narration/em_alex/scan-4.mp3",
+          "seconds": 3.78,
+          "bytes": 23276,
+          "sha256": "51d55d3713a4bbb55d07f9910b7aecba9d0a29955eeaaef7fd451259e2f120c5"
+        },
+        "scan-5": {
+          "path": "narration/em_alex/scan-5.mp3",
+          "seconds": 4.22,
+          "bytes": 25868,
+          "sha256": "2e6d0fd03593d3ef30a7e2b9c0a378a5bef8f433b8a27f4ec175a3ee369362db"
+        },
+        "scan-6": {
+          "path": "narration/em_alex/scan-6.mp3",
+          "seconds": 5.56,
+          "bytes": 33932,
+          "sha256": "4b2c764b9474285243e71e4a4c15b14c924fe5526680e3d8ff4a7204c235cd51"
+        }
+      }
+    }
+  },
+  "layout": "Paths relative to app root. Scripts are [English, Spanish]. Timeline events are [second, script key]. Each speaker maps script keys to individual files.",
+  "scripts": {
+    "in": [
+      "Breathe in.",
+      "Inhala."
+    ],
+    "out": [
+      "Breathe out.",
+      "Exhala."
+    ],
+    "hold": [
+      "Pause if comfortable.",
+      "Pausa si te resulta cómodo."
+    ],
+    "free": [
+      "Return to your own rhythm.",
+      "Vuelve a tu propio ritmo."
+    ],
+    "done": [
+      "Your practice is complete.",
+      "La práctica ha terminado."
+    ],
+    "let-go-0": [
+      "Find a comfortable seat away from the bathroom. There’s nothing you need to get right.",
+      "Busca un asiento cómodo fuera del baño. No tienes que hacer nada a la perfección."
+    ],
+    "let-go-1": [
+      "Let your hands rest. Notice where the chair is already doing the work for you.",
+      "Deja descansar las manos. Nota cómo la silla ya te sostiene."
+    ],
+    "let-go-2": [
+      "If the rhythm feels easy, follow the circle. Otherwise, breathe at your own pace.",
+      "Si te resulta cómodo, sigue el círculo. Si lo prefieres, respira a tu ritmo."
+    ],
+    "let-go-3": [
+      "Let your jaw soften if it wants to. Follow one ordinary breath without trying to change it.",
+      "Afloja la mandíbula si te apetece. Sigue una respiración normal, sin intentar cambiarla."
+    ],
+    "let-go-4": [
+      "As air leaves, let your shoulders drop a little. Your ears can manage on their own.",
+      "Al soltar el aire, deja que bajen un poco los hombros. Las orejas se las arreglan solas."
+    ],
+    "let-go-5": [
+      "Set down one thing you don’t need to carry into the next minute.",
+      "Piensa en algo que puedas dejar de lado durante el próximo minuto."
+    ],
+    "let-go-6": [
+      "Look around when you’re ready. Take whatever quiet you found with you.",
+      "Mira a tu alrededor cuando quieras. Llévate contigo la calma que hayas encontrado."
+    ],
+    "emotional-flush-0": [
+      "Take a comfortable seat. You can keep your eyes open and stop at any point.",
+      "Siéntate cómodamente. Puedes mantener los ojos abiertos y parar cuando quieras."
+    ],
+    "emotional-flush-1": [
+      "Notice one place where your body feels supported. Leave your breath at its own pace.",
+      "Nota un punto donde tu cuerpo se sienta sostenido. Respira a tu ritmo."
+    ],
+    "emotional-flush-2": [
+      "If a feeling is present, try giving it a simple name: worry, irritation, sadness, or something else.",
+      "Si notas una emoción, prueba a ponerle un nombre sencillo: preocupación, irritación, tristeza u otro."
+    ],
+    "emotional-flush-3": [
+      "See if you can notice the feeling without deciding what to do about it yet.",
+      "Observa si puedes notar esa emoción sin decidir todavía qué hacer con ella."
+    ],
+    "emotional-flush-4": [
+      "Notice any thought that comes with it. Can the thought and the feeling both be here for a while?",
+      "Observa si aparece algún pensamiento. ¿Puedes dejar que convivan un rato el pensamiento y la emoción?"
+    ],
+    "emotional-flush-5": [
+      "If your attention gets swept up, come back to a sound nearby or the pressure of your feet.",
+      "Si te distraes, vuelve a un sonido cercano o al contacto de los pies con el suelo."
+    ],
+    "emotional-flush-6": [
+      "Ask yourself what one small kindness would help right now. You can leave the question open.",
+      "Pregúntate qué pequeño gesto de amabilidad te ayudaría ahora. Puedes dejar la pregunta abierta."
+    ],
+    "emotional-flush-7": [
+      "When you’re ready, look around and choose what you’d like to do next.",
+      "Cuando estés listo, mira a tu alrededor y decide qué te apetece hacer después."
+    ],
+    "return-to-earth-0": [
+      "Let your gaze settle somewhere in the room. Keep your eyes open if that feels more comfortable.",
+      "Deja descansar la mirada en un punto de la habitación. Mantén los ojos abiertos si te resulta más cómodo."
+    ],
+    "return-to-earth-1": [
+      "Notice two colors or shapes. Give yourself a moment with each one.",
+      "Fíjate en dos colores o formas. Dedica un momento a cada uno."
+    ],
+    "return-to-earth-2": [
+      "Listen for a sound nearby. Then notice whether there is a quieter sound farther away.",
+      "Escucha un sonido cercano. Después, nota si hay otro más suave a lo lejos."
+    ],
+    "return-to-earth-3": [
+      "Notice the weight of your hands or the texture of your clothing. Pick something neutral.",
+      "Nota el peso de las manos o la textura de la ropa. Elige algo neutro."
+    ],
+    "return-to-earth-4": [
+      "If thoughts come and go, let them pass while you return to one detail you can see or feel.",
+      "Si van y vienen pensamientos, déjalos pasar y vuelve a un detalle que puedas ver o sentir."
+    ],
+    "return-to-earth-5": [
+      "Find a boundary, perhaps where your sleeve ends and the air meets your skin.",
+      "Busca un límite, como el borde de la manga donde el aire roza la piel."
+    ],
+    "return-to-earth-6": [
+      "Notice the room as a whole again. You can choose a spot to rest your eyes.",
+      "Vuelve a notar la habitación en conjunto. Puedes elegir un punto donde descansar la mirada."
+    ],
+    "return-to-earth-7": [
+      "Take your time returning to what you were doing. The earth can wait another breath.",
+      "Tómate tu tiempo para volver a lo que hacías. La Tierra puede esperar otra respiración."
+    ],
+    "inner-poop-peace-0": [
+      "Settle into a position with support. During this practice you can skip any area that feels uncomfortable.",
+      "Ponte en una postura con apoyo. Durante esta práctica puedes saltarte cualquier zona que te incomode."
+    ],
+    "inner-poop-peace-1": [
+      "Notice your feet and lower legs. Let them rest as they are for a while.",
+      "Nota los pies y la parte baja de las piernas. Déjalos descansar tal como están."
+    ],
+    "inner-poop-peace-2": [
+      "Bring your attention to the thighs and hips. Feel where the seat or floor supports you.",
+      "Lleva la atención a los muslos y las caderas. Siente dónde te sostiene la silla o el suelo."
+    ],
+    "inner-poop-peace-3": [
+      "Notice your back against whatever supports it. You only need to find a position that feels easy enough.",
+      "Nota la espalda apoyada. Solo necesitas encontrar una posición que te resulte suficientemente cómoda."
+    ],
+    "inner-poop-peace-4": [
+      "Let your arms feel a little heavier if that’s comfortable. Notice the palms and fingertips.",
+      "Si te resulta cómodo, deja que los brazos pesen un poco más. Nota las palmas y las puntas de los dedos."
+    ],
+    "inner-poop-peace-5": [
+      "See if the shoulders can settle by themselves. There is no need to pull them down.",
+      "Observa si los hombros pueden relajarse por sí solos. No hace falta bajarlos a la fuerza."
+    ],
+    "inner-poop-peace-6": [
+      "Notice the space around the mouth and eyes. Give your face a moment off duty.",
+      "Nota el espacio alrededor de la boca y los ojos. Dale un descanso a la cara."
+    ],
+    "inner-poop-peace-7": [
+      "Let your forehead smooth out. If any tension remains, it can rest here too.",
+      "Deja que se alise la frente. Si queda algo de tensión, también puede descansar aquí."
+    ],
+    "inner-poop-peace-8": [
+      "Let your attention spread to the whole body. Choose one place that feels steady or neutral.",
+      "Amplía la atención a todo el cuerpo. Elige un lugar que se sienta estable o neutro."
+    ],
+    "inner-poop-peace-9": [
+      "Listen for the room around you. If you like, move your fingers or toes gently.",
+      "Escucha los sonidos que te rodean. Si quieres, mueve suavemente los dedos de las manos o los pies."
+    ],
+    "inner-poop-peace-10": [
+      "Finish when you are ready. Carry that easier pace into the next small thing.",
+      "Termina cuando estés listo. Lleva ese ritmo más tranquilo a lo siguiente que hagas."
+    ],
+    "sacred-release-0": [
+      "Find a position that lets you breathe easily. Breathe as you normally would.",
+      "Busca una posición en la que respires con facilidad. Respira como lo haces normalmente."
+    ],
+    "sacred-release-1": [
+      "Notice where you can feel one breath most clearly. It might be the air at your nose or the movement of your chest.",
+      "Nota dónde sientes mejor una respiración. Puede ser el aire en la nariz o el movimiento del pecho."
+    ],
+    "sacred-release-2": [
+      "Let each out-breath finish in its own time. There’s no need to match the picture or sound.",
+      "Deja que cada espiración termine a su ritmo. No hace falta seguir la imagen ni el sonido."
+    ],
+    "sacred-release-3": [
+      "When your attention wanders, let the next ordinary breath give it somewhere to land.",
+      "Cuando te distraigas, deja que la siguiente respiración normal te sirva de apoyo."
+    ],
+    "sacred-release-4": [
+      "If focusing on breath feels uncomfortable, listen to the room or feel your feet instead.",
+      "Si centrarte en la respiración te incomoda, escucha la habitación o siente los pies."
+    ],
+    "sacred-release-5": [
+      "Let your attention broaden again. Take a moment before you move on.",
+      "Vuelve a ampliar tu atención. Tómate un momento antes de seguir."
+    ],
+    "quiet-0": [
+      "Make yourself comfortable. A busy mind is welcome here.",
+      "Ponte a gusto. Si tienes la cabeza llena de ideas, también hay sitio para ellas."
+    ],
+    "quiet-1": [
+      "Choose a place to return to, perhaps the touch of your palms on your legs.",
+      "Elige un punto al que volver, como el contacto de las palmas con las piernas."
+    ],
+    "quiet-2": [
+      "Wait for a thought to appear. It might be a picture, a sentence or a scrap of music.",
+      "Espera a que surja un pensamiento. Puede ser una imagen, una frase o un trocito de música."
+    ],
+    "quiet-3": [
+      "Try a light label, like “planning” or “remembering”. Then feel your hands again.",
+      "Prueba a ponerle un nombre sencillo, como «planes» o «recuerdos». Vuelve a sentir las manos."
+    ],
+    "quiet-4": [
+      "If you find yourself halfway through a story, that moment of noticing is the practice.",
+      "Si te descubres en mitad de una historia, ese instante en que te das cuenta es la práctica."
+    ],
+    "quiet-5": [
+      "Let the labels go. Watch what happens to a thought when you leave it unfinished.",
+      "Suelta los nombres. Observa qué le pasa a un pensamiento cuando lo dejas a medias."
+    ],
+    "quiet-6": [
+      "Spend a little time with your hands again. Thoughts can come along.",
+      "Vuelve a dedicar un rato a las manos. Los pensamientos pueden acompañarte."
+    ],
+    "quiet-7": [
+      "Notice the space around you. Let the next thing you do have your full attention.",
+      "Nota el espacio que te rodea. Dedica toda tu atención a lo siguiente que hagas."
+    ],
+    "nothing-0": [
+      "Ten minutes with nothing on the agenda. Even your inner manager can take a seat.",
+      "Diez minutos sin nada en la agenda. Hasta esa voz que te pide hacer más puede descansar."
+    ],
+    "nothing-1": [
+      "Arrange a little support for your head or arms if you like. Let your eyes rest.",
+      "Si quieres, busca un apoyo para la cabeza o los brazos. Deja descansar la mirada."
+    ],
+    "nothing-2": [
+      "Allow a sound or sensation to reach you on its own. There is no need to go looking.",
+      "Deja que te llegue algún sonido o sensación por sí solo. No hace falta buscar nada."
+    ],
+    "nothing-3": [
+      "Rest here. You can put down the effort of trying to relax, too.",
+      "Descansa aquí. También puedes dejar de esforzarte por relajarte."
+    ],
+    "nothing-4": [
+      "If you notice yourself checking the time, let the clock do that job for you.",
+      "Si te descubres pendiente del tiempo, deja que el reloj se encargue de eso."
+    ],
+    "nothing-5": [
+      "For a while, give everything equal space. A sound, a thought, a quiet gap.",
+      "Durante un rato, dale el mismo espacio a todo. Un sonido, una idea, un instante de silencio."
+    ],
+    "nothing-6": [
+      "Nothing needs to stay the same. Change position if it would feel good.",
+      "Nada tiene que quedarse como está. Cambia de postura si te apetece."
+    ],
+    "nothing-7": [
+      "Notice what has your attention now. Let it be enough for a few more moments.",
+      "Fíjate en lo que llama tu atención ahora. Quédate con eso unos instantes más."
+    ],
+    "nothing-8": [
+      "Feel the surface beneath you. Look around slowly and ease back into your day.",
+      "Siente la superficie que te sostiene. Mira despacio a tu alrededor y retoma el día poco a poco."
+    ],
+    "midnight-0": [
+      "The throne room is closing for the night. Find a restful place away from the bathroom.",
+      "La sala del trono cierra por hoy. Busca un lugar tranquilo fuera del baño."
+    ],
+    "midnight-1": [
+      "Set the screen brightness and sound low if you like. Let your body settle into its support.",
+      "Si quieres, baja el brillo y el volumen. Acomódate y siente cómo descansa el cuerpo."
+    ],
+    "midnight-2": [
+      "Think of a small sign that the day is ending. A lamp going out, a door closing softly.",
+      "Imagina un pequeño gesto que marque el final del día. Una luz que se apaga, una puerta que se cierra suavemente."
+    ],
+    "midnight-3": [
+      "Choose one ordinary part of today that is finished. Perhaps the last dish is back on the shelf.",
+      "Piensa en algo cotidiano que ya terminaste hoy. Quizá el último plato ya esté en su sitio."
+    ],
+    "midnight-4": [
+      "If a task is still calling for you, imagine writing it down and folding the paper for tomorrow.",
+      "Si alguna tarea sigue rondándote, imagina que la anotas y doblas el papel para mañana."
+    ],
+    "midnight-5": [
+      "Let the paper rest somewhere safe. Allow your hands to open and rest as well.",
+      "Deja el papel en un lugar seguro. Deja que las manos también se abran y descansen."
+    ],
+    "midnight-6": [
+      "Notice the softest point of contact with your bed or chair. Stay there for a while.",
+      "Busca el punto de contacto más suave con la cama o la silla. Quédate ahí un rato."
+    ],
+    "midnight-7": [
+      "Let the sounds of the evening come and go. You can stop following the words whenever you like.",
+      "Deja que los sonidos de la noche vayan y vengan. Puedes dejar de leer cuando quieras."
+    ],
+    "midnight-8": [
+      "There is no deadline for falling asleep. For now, you can simply rest.",
+      "No hay prisa por dormir. Por ahora basta con descansar."
+    ],
+    "midnight-9": [
+      "The practice is ending. Stay comfortable and let the rest of the night unfold.",
+      "La práctica llega a su fin. Sigue a gusto y deja que la noche siga su curso."
+    ],
+    "quick-mindfulness-0": [
+      "Notice what you can hear. Let your breathing find its own pace.",
+      "Escucha lo que te rodea. Deja que la respiración encuentre su ritmo."
+    ],
+    "quick-mindfulness-1": [
+      "Where do you first notice air coming in?",
+      "¿Dónde notas primero la entrada del aire?"
+    ],
+    "quick-mindfulness-2": [
+      "Follow an ordinary breath all the way out. Each one can be different.",
+      "Sigue una respiración normal hasta que salga el aire. Cada una puede ser distinta."
+    ],
+    "quick-mindfulness-3": [
+      "Let the sounds around you back in.",
+      "Vuelve a escuchar los sonidos de tu entorno."
+    ],
+    "quick-relaxation-0": [
+      "Let your shoulders settle. Rest against your chair.",
+      "Deja caer los hombros. Apóyate en el respaldo."
+    ],
+    "quick-relaxation-1": [
+      "Let your toes spread a little, then let them rest inside your shoes or on the floor.",
+      "Separa un poco los dedos de los pies y déjalos descansar en el calzado o en el suelo."
+    ],
+    "quick-relaxation-2": [
+      "Soften the muscles around your knees. Let the chair take the weight of your thighs.",
+      "Afloja los músculos de las rodillas. Deja que la silla sostenga los muslos."
+    ],
+    "quick-relaxation-3": [
+      "Uncurl your fingers slowly. Let the forearms rest and notice the difference.",
+      "Abre las manos despacio. Apoya los antebrazos y nota la diferencia."
+    ],
+    "quick-relaxation-4": [
+      "Give the back of your neck some space. Let your shoulders settle again.",
+      "Dale un poco de espacio a la nuca. Deja que vuelvan a bajar los hombros."
+    ],
+    "quick-relaxation-5": [
+      "Let your teeth part slightly. Soften your brow and return to the room.",
+      "Separa un poco los dientes. Relaja el entrecejo y vuelve a prestar atención a tu entorno."
+    ],
+    "ground-0": [
+      "Find five things you can see, or five shapes you can trace by touch.",
+      "Busca cinco cosas que puedas ver o cinco formas que puedas recorrer con los dedos."
+    ],
+    "ground-1": [
+      "Find four textures by touch, or recall four familiar surfaces.",
+      "Toca cuatro texturas o recuerda cuatro superficies conocidas."
+    ],
+    "ground-2": [
+      "Notice three sounds or vibrations, near or far.",
+      "Nota tres sonidos o vibraciones, cerca o lejos."
+    ],
+    "ground-3": [
+      "Notice two scents or imagine two favorite places.",
+      "Percibe dos aromas o imagina dos lugares que te gusten."
+    ],
+    "ground-4": [
+      "Notice one taste or a point of support. Take a moment to settle here.",
+      "Nota un sabor o un punto de apoyo. Tómate un momento para estar aquí."
+    ],
+    "scan-0": [
+      "Settle into your seat. Skip any area you prefer to leave alone.",
+      "Acomódate en el asiento. Puedes saltarte cualquier zona que prefieras evitar."
+    ],
+    "scan-1": [
+      "Notice temperature or movement around your forehead and cheeks.",
+      "Nota la temperatura o el movimiento en la frente y las mejillas."
+    ],
+    "scan-2": [
+      "Trace the line from your neck to each shoulder with your attention.",
+      "Recorre con la atención el camino desde el cuello hasta cada hombro."
+    ],
+    "scan-3": [
+      "Follow your arms down to the fingers. What do the fingertips touch?",
+      "Recorre los brazos hasta los dedos. ¿Qué tocan las yemas?"
+    ],
+    "scan-4": [
+      "Notice your back, from the shoulder blades down to the seat.",
+      "Siente la espalda desde los omóplatos hasta el asiento."
+    ],
+    "scan-5": [
+      "Move down through your legs. Notice the fabric or air against your skin.",
+      "Baja por las piernas. Nota la tela o el aire sobre la piel."
+    ],
+    "scan-6": [
+      "Feel both feet, then the whole body at once. Look around when you are ready.",
+      "Siente ambos pies y luego todo el cuerpo a la vez. Mira a tu alrededor cuando quieras."
+    ]
+  },
+  "timelines": [
+    {
+      "id": "let-go",
+      "seconds": 120,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "let-go-0"
+        ],
+        [
+          20,
+          "let-go-1"
+        ],
+        [
+          30,
+          "let-go-2"
+        ],
+        [
+          48,
+          "let-go-3"
+        ],
+        [
+          64,
+          "let-go-4"
+        ],
+        [
+          80,
+          "let-go-5"
+        ],
+        [
+          90,
+          "in"
+        ],
+        [
+          94,
+          "out"
+        ],
+        [
+          105,
+          "let-go-6"
+        ],
+        [
+          117,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "emotional-flush",
+      "seconds": 300,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "emotional-flush-0"
+        ],
+        [
+          35,
+          "emotional-flush-1"
+        ],
+        [
+          75,
+          "emotional-flush-2"
+        ],
+        [
+          120,
+          "emotional-flush-3"
+        ],
+        [
+          148,
+          "emotional-flush-4"
+        ],
+        [
+          175,
+          "emotional-flush-5"
+        ],
+        [
+          225,
+          "emotional-flush-6"
+        ],
+        [
+          275,
+          "emotional-flush-7"
+        ],
+        [
+          297,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "return-to-earth",
+      "seconds": 300,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "return-to-earth-0"
+        ],
+        [
+          32,
+          "return-to-earth-1"
+        ],
+        [
+          78,
+          "return-to-earth-2"
+        ],
+        [
+          130,
+          "return-to-earth-3"
+        ],
+        [
+          177,
+          "return-to-earth-4"
+        ],
+        [
+          200,
+          "return-to-earth-5"
+        ],
+        [
+          223,
+          "return-to-earth-6"
+        ],
+        [
+          272,
+          "return-to-earth-7"
+        ],
+        [
+          297,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "inner-poop-peace",
+      "seconds": 600,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "inner-poop-peace-0"
+        ],
+        [
+          55,
+          "inner-poop-peace-1"
+        ],
+        [
+          120,
+          "inner-poop-peace-2"
+        ],
+        [
+          188,
+          "inner-poop-peace-3"
+        ],
+        [
+          253,
+          "inner-poop-peace-4"
+        ],
+        [
+          320,
+          "inner-poop-peace-5"
+        ],
+        [
+          385,
+          "inner-poop-peace-6"
+        ],
+        [
+          420,
+          "inner-poop-peace-7"
+        ],
+        [
+          450,
+          "inner-poop-peace-8"
+        ],
+        [
+          535,
+          "inner-poop-peace-9"
+        ],
+        [
+          575,
+          "inner-poop-peace-10"
+        ],
+        [
+          597,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "sacred-release",
+      "seconds": 180,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "sacred-release-0"
+        ],
+        [
+          17,
+          "sacred-release-1"
+        ],
+        [
+          40,
+          "sacred-release-2"
+        ],
+        [
+          60,
+          "in"
+        ],
+        [
+          64,
+          "out"
+        ],
+        [
+          75,
+          "sacred-release-3"
+        ],
+        [
+          90,
+          "in"
+        ],
+        [
+          94,
+          "out"
+        ],
+        [
+          100,
+          "in"
+        ],
+        [
+          104,
+          "out"
+        ],
+        [
+          118,
+          "sacred-release-4"
+        ],
+        [
+          130,
+          "in"
+        ],
+        [
+          134,
+          "out"
+        ],
+        [
+          140,
+          "in"
+        ],
+        [
+          144,
+          "out"
+        ],
+        [
+          150,
+          "sacred-release-5"
+        ],
+        [
+          177,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "quiet",
+      "seconds": 300,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "quiet-0"
+        ],
+        [
+          28,
+          "quiet-1"
+        ],
+        [
+          60,
+          "quiet-2"
+        ],
+        [
+          98,
+          "quiet-3"
+        ],
+        [
+          138,
+          "quiet-4"
+        ],
+        [
+          180,
+          "quiet-5"
+        ],
+        [
+          230,
+          "quiet-6"
+        ],
+        [
+          277,
+          "quiet-7"
+        ],
+        [
+          297,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "nothing",
+      "seconds": 600,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "nothing-0"
+        ],
+        [
+          38,
+          "nothing-1"
+        ],
+        [
+          88,
+          "nothing-2"
+        ],
+        [
+          154,
+          "nothing-3"
+        ],
+        [
+          242,
+          "nothing-4"
+        ],
+        [
+          315,
+          "nothing-5"
+        ],
+        [
+          424,
+          "nothing-6"
+        ],
+        [
+          510,
+          "nothing-7"
+        ],
+        [
+          562,
+          "nothing-8"
+        ],
+        [
+          597,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "midnight",
+      "seconds": 600,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "midnight-0"
+        ],
+        [
+          36,
+          "midnight-1"
+        ],
+        [
+          85,
+          "midnight-2"
+        ],
+        [
+          144,
+          "midnight-3"
+        ],
+        [
+          210,
+          "midnight-4"
+        ],
+        [
+          282,
+          "midnight-5"
+        ],
+        [
+          348,
+          "midnight-6"
+        ],
+        [
+          425,
+          "midnight-7"
+        ],
+        [
+          514,
+          "midnight-8"
+        ],
+        [
+          575,
+          "midnight-9"
+        ],
+        [
+          597,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "quick-breathing",
+      "seconds": 60,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "in"
+        ],
+        [
+          4,
+          "out"
+        ],
+        [
+          10,
+          "in"
+        ],
+        [
+          14,
+          "out"
+        ],
+        [
+          20,
+          "in"
+        ],
+        [
+          24,
+          "out"
+        ],
+        [
+          30,
+          "in"
+        ],
+        [
+          34,
+          "out"
+        ],
+        [
+          40,
+          "in"
+        ],
+        [
+          44,
+          "out"
+        ],
+        [
+          50,
+          "in"
+        ],
+        [
+          54,
+          "out"
+        ],
+        [
+          57,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "quick-breathing",
+      "seconds": 180,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "in"
+        ],
+        [
+          4,
+          "out"
+        ],
+        [
+          10,
+          "in"
+        ],
+        [
+          14,
+          "out"
+        ],
+        [
+          20,
+          "in"
+        ],
+        [
+          24,
+          "out"
+        ],
+        [
+          30,
+          "in"
+        ],
+        [
+          34,
+          "out"
+        ],
+        [
+          40,
+          "in"
+        ],
+        [
+          44,
+          "out"
+        ],
+        [
+          50,
+          "in"
+        ],
+        [
+          54,
+          "out"
+        ],
+        [
+          60,
+          "in"
+        ],
+        [
+          64,
+          "out"
+        ],
+        [
+          70,
+          "in"
+        ],
+        [
+          74,
+          "out"
+        ],
+        [
+          80,
+          "in"
+        ],
+        [
+          84,
+          "out"
+        ],
+        [
+          90,
+          "in"
+        ],
+        [
+          94,
+          "out"
+        ],
+        [
+          100,
+          "in"
+        ],
+        [
+          104,
+          "out"
+        ],
+        [
+          110,
+          "in"
+        ],
+        [
+          114,
+          "out"
+        ],
+        [
+          120,
+          "in"
+        ],
+        [
+          124,
+          "out"
+        ],
+        [
+          130,
+          "in"
+        ],
+        [
+          134,
+          "out"
+        ],
+        [
+          140,
+          "in"
+        ],
+        [
+          144,
+          "out"
+        ],
+        [
+          150,
+          "in"
+        ],
+        [
+          154,
+          "out"
+        ],
+        [
+          160,
+          "in"
+        ],
+        [
+          164,
+          "out"
+        ],
+        [
+          170,
+          "in"
+        ],
+        [
+          174,
+          "out"
+        ],
+        [
+          177,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "quick-breathing",
+      "seconds": 300,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "in"
+        ],
+        [
+          4,
+          "out"
+        ],
+        [
+          10,
+          "in"
+        ],
+        [
+          14,
+          "out"
+        ],
+        [
+          20,
+          "in"
+        ],
+        [
+          24,
+          "out"
+        ],
+        [
+          30,
+          "in"
+        ],
+        [
+          34,
+          "out"
+        ],
+        [
+          40,
+          "in"
+        ],
+        [
+          44,
+          "out"
+        ],
+        [
+          50,
+          "in"
+        ],
+        [
+          54,
+          "out"
+        ],
+        [
+          60,
+          "in"
+        ],
+        [
+          64,
+          "out"
+        ],
+        [
+          70,
+          "in"
+        ],
+        [
+          74,
+          "out"
+        ],
+        [
+          80,
+          "in"
+        ],
+        [
+          84,
+          "out"
+        ],
+        [
+          90,
+          "in"
+        ],
+        [
+          94,
+          "out"
+        ],
+        [
+          100,
+          "in"
+        ],
+        [
+          104,
+          "out"
+        ],
+        [
+          110,
+          "in"
+        ],
+        [
+          114,
+          "out"
+        ],
+        [
+          120,
+          "in"
+        ],
+        [
+          124,
+          "out"
+        ],
+        [
+          130,
+          "in"
+        ],
+        [
+          134,
+          "out"
+        ],
+        [
+          140,
+          "in"
+        ],
+        [
+          144,
+          "out"
+        ],
+        [
+          150,
+          "in"
+        ],
+        [
+          154,
+          "out"
+        ],
+        [
+          160,
+          "in"
+        ],
+        [
+          164,
+          "out"
+        ],
+        [
+          170,
+          "in"
+        ],
+        [
+          174,
+          "out"
+        ],
+        [
+          180,
+          "in"
+        ],
+        [
+          184,
+          "out"
+        ],
+        [
+          190,
+          "in"
+        ],
+        [
+          194,
+          "out"
+        ],
+        [
+          200,
+          "in"
+        ],
+        [
+          204,
+          "out"
+        ],
+        [
+          210,
+          "in"
+        ],
+        [
+          214,
+          "out"
+        ],
+        [
+          220,
+          "in"
+        ],
+        [
+          224,
+          "out"
+        ],
+        [
+          230,
+          "in"
+        ],
+        [
+          234,
+          "out"
+        ],
+        [
+          240,
+          "in"
+        ],
+        [
+          244,
+          "out"
+        ],
+        [
+          250,
+          "in"
+        ],
+        [
+          254,
+          "out"
+        ],
+        [
+          260,
+          "in"
+        ],
+        [
+          264,
+          "out"
+        ],
+        [
+          270,
+          "in"
+        ],
+        [
+          274,
+          "out"
+        ],
+        [
+          280,
+          "in"
+        ],
+        [
+          284,
+          "out"
+        ],
+        [
+          290,
+          "in"
+        ],
+        [
+          294,
+          "out"
+        ],
+        [
+          297,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "box",
+      "seconds": 60,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "in"
+        ],
+        [
+          4,
+          "out"
+        ],
+        [
+          8,
+          "in"
+        ],
+        [
+          12,
+          "out"
+        ],
+        [
+          16,
+          "in"
+        ],
+        [
+          20,
+          "out"
+        ],
+        [
+          24,
+          "in"
+        ],
+        [
+          28,
+          "out"
+        ],
+        [
+          32,
+          "in"
+        ],
+        [
+          36,
+          "out"
+        ],
+        [
+          40,
+          "in"
+        ],
+        [
+          44,
+          "out"
+        ],
+        [
+          48,
+          "in"
+        ],
+        [
+          52,
+          "out"
+        ],
+        [
+          56,
+          "free"
+        ]
+      ]
+    },
+    {
+      "id": "box",
+      "seconds": 60,
+      "holds": true,
+      "events": [
+        [
+          0,
+          "in"
+        ],
+        [
+          4,
+          "hold"
+        ],
+        [
+          8,
+          "out"
+        ],
+        [
+          12,
+          "hold"
+        ],
+        [
+          16,
+          "in"
+        ],
+        [
+          20,
+          "hold"
+        ],
+        [
+          24,
+          "out"
+        ],
+        [
+          28,
+          "hold"
+        ],
+        [
+          32,
+          "in"
+        ],
+        [
+          36,
+          "hold"
+        ],
+        [
+          40,
+          "out"
+        ],
+        [
+          44,
+          "hold"
+        ],
+        [
+          48,
+          "free"
+        ],
+        [
+          57,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "box",
+      "seconds": 180,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "in"
+        ],
+        [
+          4,
+          "out"
+        ],
+        [
+          8,
+          "in"
+        ],
+        [
+          12,
+          "out"
+        ],
+        [
+          16,
+          "in"
+        ],
+        [
+          20,
+          "out"
+        ],
+        [
+          24,
+          "in"
+        ],
+        [
+          28,
+          "out"
+        ],
+        [
+          32,
+          "in"
+        ],
+        [
+          36,
+          "out"
+        ],
+        [
+          40,
+          "in"
+        ],
+        [
+          44,
+          "out"
+        ],
+        [
+          48,
+          "in"
+        ],
+        [
+          52,
+          "out"
+        ],
+        [
+          56,
+          "in"
+        ],
+        [
+          60,
+          "out"
+        ],
+        [
+          64,
+          "in"
+        ],
+        [
+          68,
+          "out"
+        ],
+        [
+          72,
+          "in"
+        ],
+        [
+          76,
+          "out"
+        ],
+        [
+          80,
+          "in"
+        ],
+        [
+          84,
+          "out"
+        ],
+        [
+          88,
+          "in"
+        ],
+        [
+          92,
+          "out"
+        ],
+        [
+          96,
+          "in"
+        ],
+        [
+          100,
+          "out"
+        ],
+        [
+          104,
+          "in"
+        ],
+        [
+          108,
+          "out"
+        ],
+        [
+          112,
+          "in"
+        ],
+        [
+          116,
+          "out"
+        ],
+        [
+          120,
+          "in"
+        ],
+        [
+          124,
+          "out"
+        ],
+        [
+          128,
+          "in"
+        ],
+        [
+          132,
+          "out"
+        ],
+        [
+          136,
+          "in"
+        ],
+        [
+          140,
+          "out"
+        ],
+        [
+          144,
+          "in"
+        ],
+        [
+          148,
+          "out"
+        ],
+        [
+          152,
+          "in"
+        ],
+        [
+          156,
+          "out"
+        ],
+        [
+          160,
+          "in"
+        ],
+        [
+          164,
+          "out"
+        ],
+        [
+          168,
+          "in"
+        ],
+        [
+          172,
+          "out"
+        ],
+        [
+          176,
+          "free"
+        ]
+      ]
+    },
+    {
+      "id": "box",
+      "seconds": 180,
+      "holds": true,
+      "events": [
+        [
+          0,
+          "in"
+        ],
+        [
+          4,
+          "hold"
+        ],
+        [
+          8,
+          "out"
+        ],
+        [
+          12,
+          "hold"
+        ],
+        [
+          16,
+          "in"
+        ],
+        [
+          20,
+          "hold"
+        ],
+        [
+          24,
+          "out"
+        ],
+        [
+          28,
+          "hold"
+        ],
+        [
+          32,
+          "in"
+        ],
+        [
+          36,
+          "hold"
+        ],
+        [
+          40,
+          "out"
+        ],
+        [
+          44,
+          "hold"
+        ],
+        [
+          48,
+          "in"
+        ],
+        [
+          52,
+          "hold"
+        ],
+        [
+          56,
+          "out"
+        ],
+        [
+          60,
+          "hold"
+        ],
+        [
+          64,
+          "in"
+        ],
+        [
+          68,
+          "hold"
+        ],
+        [
+          72,
+          "out"
+        ],
+        [
+          76,
+          "hold"
+        ],
+        [
+          80,
+          "in"
+        ],
+        [
+          84,
+          "hold"
+        ],
+        [
+          88,
+          "out"
+        ],
+        [
+          92,
+          "hold"
+        ],
+        [
+          96,
+          "in"
+        ],
+        [
+          100,
+          "hold"
+        ],
+        [
+          104,
+          "out"
+        ],
+        [
+          108,
+          "hold"
+        ],
+        [
+          112,
+          "in"
+        ],
+        [
+          116,
+          "hold"
+        ],
+        [
+          120,
+          "out"
+        ],
+        [
+          124,
+          "hold"
+        ],
+        [
+          128,
+          "in"
+        ],
+        [
+          132,
+          "hold"
+        ],
+        [
+          136,
+          "out"
+        ],
+        [
+          140,
+          "hold"
+        ],
+        [
+          144,
+          "in"
+        ],
+        [
+          148,
+          "hold"
+        ],
+        [
+          152,
+          "out"
+        ],
+        [
+          156,
+          "hold"
+        ],
+        [
+          160,
+          "in"
+        ],
+        [
+          164,
+          "hold"
+        ],
+        [
+          168,
+          "out"
+        ],
+        [
+          172,
+          "hold"
+        ],
+        [
+          176,
+          "free"
+        ]
+      ]
+    },
+    {
+      "id": "box",
+      "seconds": 300,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "in"
+        ],
+        [
+          4,
+          "out"
+        ],
+        [
+          8,
+          "in"
+        ],
+        [
+          12,
+          "out"
+        ],
+        [
+          16,
+          "in"
+        ],
+        [
+          20,
+          "out"
+        ],
+        [
+          24,
+          "in"
+        ],
+        [
+          28,
+          "out"
+        ],
+        [
+          32,
+          "in"
+        ],
+        [
+          36,
+          "out"
+        ],
+        [
+          40,
+          "in"
+        ],
+        [
+          44,
+          "out"
+        ],
+        [
+          48,
+          "in"
+        ],
+        [
+          52,
+          "out"
+        ],
+        [
+          56,
+          "in"
+        ],
+        [
+          60,
+          "out"
+        ],
+        [
+          64,
+          "in"
+        ],
+        [
+          68,
+          "out"
+        ],
+        [
+          72,
+          "in"
+        ],
+        [
+          76,
+          "out"
+        ],
+        [
+          80,
+          "in"
+        ],
+        [
+          84,
+          "out"
+        ],
+        [
+          88,
+          "in"
+        ],
+        [
+          92,
+          "out"
+        ],
+        [
+          96,
+          "in"
+        ],
+        [
+          100,
+          "out"
+        ],
+        [
+          104,
+          "in"
+        ],
+        [
+          108,
+          "out"
+        ],
+        [
+          112,
+          "in"
+        ],
+        [
+          116,
+          "out"
+        ],
+        [
+          120,
+          "in"
+        ],
+        [
+          124,
+          "out"
+        ],
+        [
+          128,
+          "in"
+        ],
+        [
+          132,
+          "out"
+        ],
+        [
+          136,
+          "in"
+        ],
+        [
+          140,
+          "out"
+        ],
+        [
+          144,
+          "in"
+        ],
+        [
+          148,
+          "out"
+        ],
+        [
+          152,
+          "in"
+        ],
+        [
+          156,
+          "out"
+        ],
+        [
+          160,
+          "in"
+        ],
+        [
+          164,
+          "out"
+        ],
+        [
+          168,
+          "in"
+        ],
+        [
+          172,
+          "out"
+        ],
+        [
+          176,
+          "in"
+        ],
+        [
+          180,
+          "out"
+        ],
+        [
+          184,
+          "in"
+        ],
+        [
+          188,
+          "out"
+        ],
+        [
+          192,
+          "in"
+        ],
+        [
+          196,
+          "out"
+        ],
+        [
+          200,
+          "in"
+        ],
+        [
+          204,
+          "out"
+        ],
+        [
+          208,
+          "in"
+        ],
+        [
+          212,
+          "out"
+        ],
+        [
+          216,
+          "in"
+        ],
+        [
+          220,
+          "out"
+        ],
+        [
+          224,
+          "in"
+        ],
+        [
+          228,
+          "out"
+        ],
+        [
+          232,
+          "in"
+        ],
+        [
+          236,
+          "out"
+        ],
+        [
+          240,
+          "in"
+        ],
+        [
+          244,
+          "out"
+        ],
+        [
+          248,
+          "in"
+        ],
+        [
+          252,
+          "out"
+        ],
+        [
+          256,
+          "in"
+        ],
+        [
+          260,
+          "out"
+        ],
+        [
+          264,
+          "in"
+        ],
+        [
+          268,
+          "out"
+        ],
+        [
+          272,
+          "in"
+        ],
+        [
+          276,
+          "out"
+        ],
+        [
+          280,
+          "in"
+        ],
+        [
+          284,
+          "out"
+        ],
+        [
+          288,
+          "in"
+        ],
+        [
+          292,
+          "out"
+        ],
+        [
+          296,
+          "free"
+        ]
+      ]
+    },
+    {
+      "id": "box",
+      "seconds": 300,
+      "holds": true,
+      "events": [
+        [
+          0,
+          "in"
+        ],
+        [
+          4,
+          "hold"
+        ],
+        [
+          8,
+          "out"
+        ],
+        [
+          12,
+          "hold"
+        ],
+        [
+          16,
+          "in"
+        ],
+        [
+          20,
+          "hold"
+        ],
+        [
+          24,
+          "out"
+        ],
+        [
+          28,
+          "hold"
+        ],
+        [
+          32,
+          "in"
+        ],
+        [
+          36,
+          "hold"
+        ],
+        [
+          40,
+          "out"
+        ],
+        [
+          44,
+          "hold"
+        ],
+        [
+          48,
+          "in"
+        ],
+        [
+          52,
+          "hold"
+        ],
+        [
+          56,
+          "out"
+        ],
+        [
+          60,
+          "hold"
+        ],
+        [
+          64,
+          "in"
+        ],
+        [
+          68,
+          "hold"
+        ],
+        [
+          72,
+          "out"
+        ],
+        [
+          76,
+          "hold"
+        ],
+        [
+          80,
+          "in"
+        ],
+        [
+          84,
+          "hold"
+        ],
+        [
+          88,
+          "out"
+        ],
+        [
+          92,
+          "hold"
+        ],
+        [
+          96,
+          "in"
+        ],
+        [
+          100,
+          "hold"
+        ],
+        [
+          104,
+          "out"
+        ],
+        [
+          108,
+          "hold"
+        ],
+        [
+          112,
+          "in"
+        ],
+        [
+          116,
+          "hold"
+        ],
+        [
+          120,
+          "out"
+        ],
+        [
+          124,
+          "hold"
+        ],
+        [
+          128,
+          "in"
+        ],
+        [
+          132,
+          "hold"
+        ],
+        [
+          136,
+          "out"
+        ],
+        [
+          140,
+          "hold"
+        ],
+        [
+          144,
+          "in"
+        ],
+        [
+          148,
+          "hold"
+        ],
+        [
+          152,
+          "out"
+        ],
+        [
+          156,
+          "hold"
+        ],
+        [
+          160,
+          "in"
+        ],
+        [
+          164,
+          "hold"
+        ],
+        [
+          168,
+          "out"
+        ],
+        [
+          172,
+          "hold"
+        ],
+        [
+          176,
+          "in"
+        ],
+        [
+          180,
+          "hold"
+        ],
+        [
+          184,
+          "out"
+        ],
+        [
+          188,
+          "hold"
+        ],
+        [
+          192,
+          "in"
+        ],
+        [
+          196,
+          "hold"
+        ],
+        [
+          200,
+          "out"
+        ],
+        [
+          204,
+          "hold"
+        ],
+        [
+          208,
+          "in"
+        ],
+        [
+          212,
+          "hold"
+        ],
+        [
+          216,
+          "out"
+        ],
+        [
+          220,
+          "hold"
+        ],
+        [
+          224,
+          "in"
+        ],
+        [
+          228,
+          "hold"
+        ],
+        [
+          232,
+          "out"
+        ],
+        [
+          236,
+          "hold"
+        ],
+        [
+          240,
+          "in"
+        ],
+        [
+          244,
+          "hold"
+        ],
+        [
+          248,
+          "out"
+        ],
+        [
+          252,
+          "hold"
+        ],
+        [
+          256,
+          "in"
+        ],
+        [
+          260,
+          "hold"
+        ],
+        [
+          264,
+          "out"
+        ],
+        [
+          268,
+          "hold"
+        ],
+        [
+          272,
+          "in"
+        ],
+        [
+          276,
+          "hold"
+        ],
+        [
+          280,
+          "out"
+        ],
+        [
+          284,
+          "hold"
+        ],
+        [
+          288,
+          "free"
+        ],
+        [
+          297,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "quick-mindfulness",
+      "seconds": 60,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "quick-mindfulness-0"
+        ],
+        [
+          15,
+          "quick-mindfulness-1"
+        ],
+        [
+          30,
+          "quick-mindfulness-2"
+        ],
+        [
+          45,
+          "quick-mindfulness-3"
+        ],
+        [
+          57,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "quick-mindfulness",
+      "seconds": 180,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "quick-mindfulness-0"
+        ],
+        [
+          45,
+          "quick-mindfulness-1"
+        ],
+        [
+          90,
+          "quick-mindfulness-2"
+        ],
+        [
+          135,
+          "quick-mindfulness-3"
+        ],
+        [
+          177,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "quick-mindfulness",
+      "seconds": 300,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "quick-mindfulness-0"
+        ],
+        [
+          75,
+          "quick-mindfulness-1"
+        ],
+        [
+          150,
+          "quick-mindfulness-2"
+        ],
+        [
+          225,
+          "quick-mindfulness-3"
+        ],
+        [
+          297,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "quick-relaxation",
+      "seconds": 180,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "quick-relaxation-0"
+        ],
+        [
+          30,
+          "quick-relaxation-1"
+        ],
+        [
+          60,
+          "quick-relaxation-2"
+        ],
+        [
+          90,
+          "quick-relaxation-3"
+        ],
+        [
+          120,
+          "quick-relaxation-4"
+        ],
+        [
+          150,
+          "quick-relaxation-5"
+        ],
+        [
+          177,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "quick-relaxation",
+      "seconds": 300,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "quick-relaxation-0"
+        ],
+        [
+          50,
+          "quick-relaxation-1"
+        ],
+        [
+          100,
+          "quick-relaxation-2"
+        ],
+        [
+          150,
+          "quick-relaxation-3"
+        ],
+        [
+          200,
+          "quick-relaxation-4"
+        ],
+        [
+          250,
+          "quick-relaxation-5"
+        ],
+        [
+          297,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "ground",
+      "seconds": 180,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "ground-0"
+        ],
+        [
+          36,
+          "ground-1"
+        ],
+        [
+          72,
+          "ground-2"
+        ],
+        [
+          108,
+          "ground-3"
+        ],
+        [
+          144,
+          "ground-4"
+        ],
+        [
+          177,
+          "done"
+        ]
+      ]
+    },
+    {
+      "id": "scan",
+      "seconds": 300,
+      "holds": false,
+      "events": [
+        [
+          0,
+          "scan-0"
+        ],
+        [
+          42,
+          "scan-1"
+        ],
+        [
+          85,
+          "scan-2"
+        ],
+        [
+          128,
+          "scan-3"
+        ],
+        [
+          171,
+          "scan-4"
+        ],
+        [
+          214,
+          "scan-5"
+        ],
+        [
+          257,
+          "scan-6"
+        ],
+        [
+          297,
+          "done"
+        ]
+      ]
+    }
+  ]
+}

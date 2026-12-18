@@ -59,6 +59,18 @@ public class OfflineAppTest {
             evaluate(scenario,"fetch('./audio/inner-peace.mp3').then(r => r.arrayBuffer()).then(b => window.audioReady=b.byteLength>1000); true");
             waitFor(scenario,"window.audioReady === true && typeof Capacitor.nativePromise === 'function'");
             evaluate(scenario, """
+                (async () => {
+                    const decoder = new OfflineAudioContext(1, 24000, 24000);
+                    for (const id of ['af_heart','am_michael','ef_dora','em_alex']) {
+                        const response = await fetch('./narration/' + id + '/in.mp3');
+                        const clip = await decoder.decodeAudioData(await response.arrayBuffer());
+                        if (!response.ok || clip.duration < 0.3 || clip.numberOfChannels !== 1) return;
+                    }
+                    window.voicesReady = true;
+                })(); true
+                """);
+            waitFor(scenario,"window.voicesReady === true");
+            evaluate(scenario, """
                 import('./wisdom-data.js').then(async ({images,quotes}) => {
                     const response = await fetch('./wisdom/images/' + images[0].id + '.webp');
                     const bytes = new Uint8Array(await response.arrayBuffer());
