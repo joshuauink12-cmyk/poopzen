@@ -1,0 +1,50 @@
+[
+  {
+    "id": "divine",
+    "seconds": 1.94,
+    "bytes": 32225,
+    "lufs": -21.4,
+    "truePeakDb": -9.1,
+    "sha256": "b8f215aed5db1460f7de075c9c70dad699e8f506e878937a87e828ed7c16842a"
+  },
+  {
+    "id": "decree",
+    "seconds": 1.62,
+    "bytes": 27210,
+    "lufs": -21.4,
+    "truePeakDb": -8.9,
+    "sha256": "2b90752b4787733fc3e755822afd159fb73470f51abd38a619bb71dcedb12ae4"
+  },
+  {
+    "id": "bell",
+    "seconds": 1.88,
+    "bytes": 30972,
+    "lufs": -21.4,
+    "truePeakDb": -4.5,
+    "sha256": "08bdcbd8f482d631c4d73d6dc163ef1b6d58a2051bd374e3a3d1b78b404db3d2"
+  },
+  {
+    "id": "discovery",
+    "seconds": 1.73,
+    "bytes": 28882,
+    "lufs": -21.4,
+    "truePeakDb": -10.2,
+    "sha256": "2b17f541141d5f570a9182e180b58b5a0a2a47d4940d481b025e1bfda90dd2fb"
+  },
+  {
+    "id": "cosmic",
+    "seconds": 2,
+    "bytes": 33061,
+    "lufs": -21.4,
+    "truePeakDb": -10.1,
+    "sha256": "ac82e221a878b7dcfa4b048ae9e29c0f5e709a30d5d2b2baa07d38346a49140c"
+  },
+  {
+    "id": "drop",
+    "seconds": 1.48,
+    "bytes": 24702,
+    "lufs": -21.4,
+    "truePeakDb": -7.7,
+    "sha256": "655993f5e988a2b2f7b470d0678b48227c01400852595809e92a088134a731ef"
+  }
+]

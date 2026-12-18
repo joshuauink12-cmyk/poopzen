@@ -15,3 +15,6 @@ The 100 bilingual trophies are distributed 35 / 25 / 20 / 15 / 5 from Common to 
 No shared implementation or asset generation is pending. Verify branch heads with git ls-remote before starting any further work. Keep main, signing identity, production deployment and Google Play untouched without new authorization. The owner catalog, screenshots and review files are in the delivery bundle outside the deployed application.
 
 Next run the connected tests on a clean test phone, then test upgrades on a separate backed-up profile. Follow ANDROID.md on android-development for screen timeout, background interruptions, audio, file exchange, sharing and reminder checks. Confirm the Play version-code history before publishing. Release approval is separate.
+
+## Divine Revelation
+Baselines verified at fa415c0 and af6d7d4. On development, captured the previous experience and created twenty paired messages and six entirely synthesized cues. No third-party samples or attribution obligations. Source scripts/ceremony.py, documentation and measured assets in revelation/. All six measured −21.4 LUFS, highest true peak −4.5 dBTP. Do not regenerate. Next wire UI, sound, cards, tests and native haptics, then verify both targets and push only development and android-development.
