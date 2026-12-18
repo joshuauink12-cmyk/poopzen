@@ -18,7 +18,7 @@ before(async () => {
     const path = resolve(root,name);
     try {
       const speech = /^narration\/(af_heart|am_michael|ef_dora|em_alex)\/[a-z0-9-]+\.mp3$/.test(name);
-      if ((!speech && ![root,resolve(root,'audio'),resolve(root,'wisdom'),resolve(root,'wisdom/images')].includes(dirname(path))) || !types[extname(name)]) throw Error('unknown asset');
+      if ((!speech && ![root,resolve(root,'audio'),resolve(root,'revelation'),resolve(root,'wisdom'),resolve(root,'wisdom/images')].includes(dirname(path))) || !types[extname(name)]) throw Error('unknown asset');
       const body = await readFile(path);
       for (const {key,value} of headers) res.setHeader(key,value);
       res.setHeader('content-type',types[extname(name)]);
@@ -101,7 +101,7 @@ test('timer, touch and keyboard mood regression, recoverable draft, required Bri
     assert.equal(await form.getByLabel('Notes').inputValue(),'<b>literal note</b>');
     assert.equal(await form.getByLabel('Seconds',{exact:true}).inputValue(),'50');
     await form.evaluate(element => {element.requestSubmit();element.requestSubmit();});
-    await page.locator('#recap-dialog summary').click();
+    await page.locator('#recap-dialog .wisdom-debrief summary').click();
     await page.getByRole('heading',{name:'The throne has spoken.'}).waitFor();
     await page.locator('#recap-dialog').getByRole('button',{name:'Continue',exact:true}).tap();
     await nav('Journal').tap();

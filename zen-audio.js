@@ -1,3 +1,4 @@
+import {choose,sounds} from './ceremony.js';
 import {track as award} from './hall-store.js';
 import {language,t} from './i18n.js';
 import {createNarrator,voices} from './narration.js';
@@ -11,7 +12,7 @@ const collections = {
 const tracks = Object.assign({},...Object.values(collections));
 const storageKey = 'poopzen.audio.v1';
 const defaults = {voice:'off',voiceVolume:80,track:'inner-peace',globalTrack:'inner-peace',globalVolume:15,musicVolume:25,effectVolume:45,
-  effects:false,startEffect:true,completeEffect:true,breathingEffect:true,saveEffect:true,fart:false,muted:false,quickSoundtrack:true,guidedSoundtrack:true};
+  rewardTone:false,rewardTouch:false,effects:false,startEffect:true,completeEffect:true,breathingEffect:true,saveEffect:true,fart:false,muted:false,quickSoundtrack:true,guidedSoundtrack:true};
 const fadeSeconds = .28;
 const buffers = new Map();
 let audio;
@@ -121,6 +122,7 @@ function context() {
   effectBus.connect(audio.destination);
   audio.addEventListener('statechange', () => {
     if (audio.state === 'interrupted' || audio.state === 'suspended') {
+      cancelReward();
       if (owner === 'meditation') {
         document.dispatchEvent(new Event('zen-interrupted'));
       }
@@ -144,7 +146,8 @@ async function wake() {
 }
 
 export function prepareAudio(kind) {
-  const enabled = kind === 'save' ? preferences.saveEffect || preferences.fart :
+  const enabled = kind === 'reward' ? preferences.rewardTone || preferences.saveEffect || preferences.fart :
+    kind === 'save' ? preferences.saveEffect || preferences.fart :
     preferences.startEffect || preferences.breathingEffect || preferences.completeEffect;
   if (!(kind === 'meditation' && voiceEnabled()) &&
       (!preferences.effects || preferences.muted || !preferences.effectVolume || !enabled)) return;
@@ -263,11 +266,55 @@ export function cancelZenCues() {
   zenSources.clear();
 }
 
+let rewardGeneration=0, rewardSource, quietUntil=0;
+export function cancelReward(){
+  rewardGeneration++;
+  if(!rewardSource) return;
+  const {node,gain}=rewardSource;
+  rewardSource=null;
+  ramp(gain.gain,0,audio.currentTime,.018);
+  quietUntil=audio.currentTime+.019;
+  node.stop(quietUntil);
+}
+for(const event of ['pagehide','hashchange','poopzen-native-pause']) window.addEventListener(event,cancelReward);
+document.addEventListener('visibilitychange',()=>{if(document.hidden) cancelReward();});
+
+export async function revealFeedback(dialog){
+  cancelReward();
+  if(document.hidden || (owner==='meditation'&&!meditationPaused)) return;
+  cancelZenCues();
+  const native=window.Capacitor;
+  if(preferences.rewardTouch && native?.getPlatform?.()==='android' && native.nativePromise){
+    try{Promise.resolve(native.nativePromise('RewardTouch','tick',{})).catch(()=>{});}catch{/* optional */}
+  }
+  if(!preferences.rewardTone) return playCue('save',true);
+  if(!preferences.effects||preferences.muted||!preferences.effectVolume||!audio) return;
+  const token=rewardGeneration, since=performance.now();
+  const live=()=>token===rewardGeneration&&dialog.open&&!document.hidden&&performance.now()-since<900;
+  try{
+    if(audio.state!=='running') await activation;
+    if(!live()||audio.state!=='running') return;
+    const response=await fetch('revelation/'+choose(sounds)+'.mp3');
+    if(!response.ok||!live()) return;
+    const buffer=await audio.decodeAudioData(await response.arrayBuffer());
+    if(!live()||audio.state!=='running'||preferences.muted||!preferences.effects) return;
+    const node=audio.createBufferSource(), gain=audio.createGain();
+    node.buffer=buffer;
+    node.connect(gain).connect(effectBus);
+    node.onended=()=>{
+      if(rewardSource?.node===node) rewardSource=null;
+      node.disconnect();gain.disconnect();
+    };
+    node.start(audio.currentTime+.085);
+    rewardSource={node,gain};
+  }catch{/* A missing optional cue never blocks the card. */}
+}
+
 export function playHallCue(available) {
   if(!soundEnabled('save') || preferences.muted || !preferences.effectVolume) return;
   if(!audio && !navigator.userActivation?.hasBeenActive) return;
   prepareAudio('save');
-  playCue('save',false,available);
+  playCue('save',false,()=>available()&&!rewardSource);
 }
 
 export async function playCue(name,withFart = false,hallReady = null) {
@@ -283,7 +330,7 @@ export async function playCue(name,withFart = false,hallReady = null) {
     if (audio.state !== 'running' || !current()) return;
     const decoded = await Promise.all(hints.map(effect => getBuffer(effect,audio)));
     if (!preferences.effects || preferences.muted || !current()) return;
-    let start = audio.currentTime;
+    let start = hallReady ? Math.max(audio.currentTime,quietUntil) : audio.currentTime;
     decoded.forEach((buffer,index) => {
       const enabled = hints[index] === 'fart' ? preferences.fart : soundEnabled(name);
       if (!enabled) return;
@@ -390,6 +437,14 @@ const slider = (field,id,label) =>
 
 const toggle = (field,label) =>
   `<label class="poop-check"><input type="checkbox" data-audio="${field}" ${preferences[field] ? 'checked' : ''}>${t(label)}</label>`;
+
+export function rewardSettings(){
+  const android=window.Capacitor?.getPlatform?.()==='android';
+  return `<section class="card settings-card"><h2>${t('Reward experience')}</h2>
+    ${toggle('rewardTone','Ceremonial sound')}
+    <p class="hint">${t('With meditation and journal sounds enabled in Zen Corner, a short fanfare replaces the save and comic effects for new rewards.')}</p>
+    ${android?toggle('rewardTouch','Gentle haptic feedback'):''}</section>`;
+}
 
 export function voiceView() {
   const choices = {off:'No narration',female:'Female voice',male:'Male voice'};
@@ -627,7 +682,7 @@ document.addEventListener('change', event => {
     preferences[field] = event.target.checked;
     if(field==='fart'&&preferences.fart) award('fart');
     if (!event.target.checked && ['effects','breathingEffect'].includes(field)) cancelZenCues();
-    if (event.target.checked) prepareAudio(owner === 'meditation' ? 'meditation' : 'save');
+    if (event.target.checked && !['rewardTone','rewardTouch'].includes(field)) prepareAudio(owner === 'meditation' ? 'meditation' : 'save');
   }
   save();
 });

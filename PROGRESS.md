@@ -18,3 +18,5 @@ Next run the connected tests on a clean test phone, then test upgrades on a sepa
 
 ## Divine Revelation
 Baselines verified at fa415c0 and af6d7d4. On development, captured the previous experience and created twenty paired messages and six entirely synthesized cues. No third-party samples or attribution obligations. Source scripts/ceremony.py, documentation and measured assets in revelation/. All six measured −21.4 LUFS, highest true peak −4.5 dBTP. Do not regenerate. Next wire UI, sound, cards, tests and native haptics, then verify both targets and push only development and android-development.
+
+Web integration wired. Five non-destructive frames, 1.11-second CSS reveal, original score opt-in, compact visible byline and linked license, Hall counters and 1080-wide portrait exports. First screenshots captured via /workspace/reveal-shots.cjs. Narrow Spanish check found duplicate byline in hidden source link, now links by title with distinct source label. Next add automated coverage, exercise fixtures and production suites, regenerate final screenshots, and add Android RewardTouch native bridge. Preserve prior audio and continue from these files.

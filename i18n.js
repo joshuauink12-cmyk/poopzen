@@ -1,4 +1,10 @@
 const es = {
+  "Source":"Fuente","Artwork credits":"Créditos de la obra","Full image and quote credits":"Créditos de todas las imágenes y citas",
+  "Artwork":"Obras","Quotes":"Citas","Reward experience":"Presentación de la recompensa",
+  "Ceremonial sound":"Sonido ceremonial","Gentle haptic feedback":"Respuesta háptica suave",
+  "With meditation and journal sounds enabled in Zen Corner, a short fanfare replaces the save and comic effects for new rewards.":"Con los sonidos de meditación y diario activos en Zen Corner, una breve fanfarria sustituye los efectos de guardado y de broma en las nuevas recompensas.",
+  "Preparing artwork…":"Preparando la obra…","Quote":"Cita","Image":"Imagen",
+  "Artwork and quotation selected independently.":"Obra y cita seleccionadas por separado.",
   "This replaces the journal, meditation history and Hall of Shit with the backup.":"Esto sustituye el diario, el historial de meditación y Hall of Shit por los de la copia.",
   "Duration":"Duración",
   "Spoken guidance":"Guía de voz","Synthetic voice":"Voz sintética",
