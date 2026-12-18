@@ -18,7 +18,7 @@ before(async () => {
     const path = resolve(root,name);
     try {
       const speech = /^narration\/(af_heart|am_michael|ef_dora|em_alex)\/[a-z0-9-]+\.mp3$/.test(name);
-      if ((!speech && ![root,resolve(root,'audio'),resolve(root,'wisdom'),resolve(root,'wisdom/images')].includes(dirname(path))) || !types[extname(name)]) throw Error('unknown asset');
+      if ((!speech && ![root,resolve(root,'audio'),resolve(root,'revelation'),resolve(root,'wisdom'),resolve(root,'wisdom/images')].includes(dirname(path))) || !types[extname(name)]) throw Error('unknown asset');
       const body = await readFile(path);
       for (const {key,value} of headers) res.setHeader(key,value);
       res.setHeader('content-type',types[extname(name)]);
@@ -101,7 +101,7 @@ test('timer, touch and keyboard mood regression, recoverable draft, required Bri
     assert.equal(await form.getByLabel('Notes').inputValue(),'<b>literal note</b>');
     assert.equal(await form.getByLabel('Seconds',{exact:true}).inputValue(),'50');
     await form.evaluate(element => {element.requestSubmit();element.requestSubmit();});
-    await page.locator('#recap-dialog summary').click();
+    await page.locator('#recap-dialog .wisdom-debrief summary').click();
     await page.getByRole('heading',{name:'The throne has spoken.'}).waitFor();
     await page.locator('#recap-dialog').getByRole('button',{name:'Continue',exact:true}).tap();
     await nav('Journal').tap();
@@ -1755,5 +1755,169 @@ test('Hall sound needs opt-in and enabled effects, with no tracking loss when al
     assert.ok((await readHall(page)).unlocked.insights);
     assert.equal(await page.locator('#hall-notice').innerText(),'');
     assert.equal(await page.evaluate(()=>clips.length),1);
+  });
+});
+
+async function openRevelation(page){
+  await page.click('header [data-action=add]');
+  await page.check('#entry-form input[name=type][value="0"]');
+  await page.click('#entry-form [type=submit]');
+  await page.waitForSelector('#recap-dialog[open]');
+}
+test('Revelation is already saved on modal open, silent by default and dismissible in each phase',async()=>{
+  await scenario(async({page})=>{
+    const clips=[];
+    page.on('request',req=>{if(req.url().includes('/revelation/')) clips.push(req.url());});
+    await page.evaluate(k=>{
+      window.saved=[];
+      const show=HTMLDialogElement.prototype.showModal;
+      HTMLDialogElement.prototype.showModal=function(){
+        if(this.id==='recap-dialog') saved.push(JSON.parse(localStorage.getItem(k)).length);
+        return show.call(this);
+      };
+    },key);
+    for(const [i,ms] of [0,320,680,910].entries()){
+      await openRevelation(page);
+      assert.equal(await page.evaluate(()=>document.activeElement?.dataset.action),'close');
+      await page.evaluate(ms=>{
+        const anim=document.getElementById('recap-dialog').getAnimations({subtree:true});
+        if(!anim.length) throw Error('Missing reveal');
+        for(const a of anim){a.pause();a.currentTime=ms;}
+      },ms);
+      if(i%2) await page.keyboard.press('Escape');
+      else await page.locator('#recap-dialog [data-action=close]').click();
+      await page.waitForSelector('#recap-dialog[open]',{state:'detached'});
+      if(i===2) await page.click('#gut-dialog [data-action=close]');
+    }
+    assert.deepEqual(await page.evaluate(()=>saved),[1,2,3,4]);
+    assert.deepEqual(clips,[]);
+  });
+});
+
+test('Revelation respects reduced motion, carries accurate credits and shows Hall discovery totals',async()=>{
+  await scenario(async({page})=>{
+    await page.evaluate(()=>localStorage.setItem('poopzen.wisdom-decks.v1',JSON.stringify({images:{queue:['91281949']},quotes:{queue:['q-025']}})));
+    await openRevelation(page);
+    await page.waitForSelector('#wisdom-image:not([hidden])');
+    const card=page.locator('#recap-dialog');
+    assert.equal(await card.evaluate(node=>node.getAnimations({subtree:true}).length),0);
+    assert.match(await card.locator('#finds').innerText(),/1\/200.*1\/500/);
+    assert.match(await card.locator('#wisdom-author').innerText(),/Darwin/);
+    assert.match(await card.locator('#art-byline').innerText(),/Felic/);
+    assert.ok(await card.locator('#wisdom-license').isVisible());
+    await page.click('#art-credit');
+    assert.ok(await card.locator('#wisdom-image-credit').isVisible());
+    assert.match(await card.locator('#wisdom-changes').innerText(),/WebP/);
+    assert.ok((await readHall(page)).unlocked.credits);
+    await page.evaluate(()=>document.documentElement.style.fontSize='24px');
+    assert.ok(await card.evaluate(d=>d.scrollWidth<=d.clientWidth&&d.querySelector('[data-action=close]').getBoundingClientRect().bottom<=innerHeight));
+    await page.keyboard.press('Escape');
+  },{reducedMotion:'reduce',viewport:{width:320,height:568}});
+});
+
+test('Revelation audio opt-in survives reload, leaves the Hall waiting and cancels on dismissal',async()=>{
+  await scenario(async({page,nav})=>{
+    await observeSpeech(page);
+    await nav('Zen Corner').click();
+    await page.locator('.zen-audio-settings summary').click();
+    await page.locator('[data-audio=effects]').check();
+    await nav('Settings').click();
+    await page.locator('[data-audio=rewardTone]').check();
+    await page.locator('[data-hall-pref=sound]').check();
+    await page.reload();
+    assert.ok(await page.locator('[data-audio=rewardTone]').isChecked());
+    assert.equal(await page.locator('[data-audio=rewardTouch]').count(),0);
+    const files=[];
+    page.on('request',req=>{if(req.url().endsWith('.mp3')) files.push(req.url());});
+    assert.equal(await page.evaluate(()=>clips.length),0);
+    await openRevelation(page);
+    await page.waitForFunction(()=>clips.length===1);
+    assert.equal(files.length,1);
+    assert.ok(files[0].includes('/revelation/'));
+    assert.equal(await page.locator('#hall-notice').innerText(),'');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(()=>clips[0].stopped);
+    await page.waitForSelector('#hall-notice strong');
+    await page.waitForFunction(()=>clips.length===2);
+    assert.ok(files[1].endsWith('/save.mp3'));
+    await openRevelation(page);
+    await page.waitForFunction(()=>clips.length===3);
+    await page.evaluate(()=>location.hash='journal');
+    await page.waitForFunction(()=>clips[2].stopped&&!document.querySelector('#recap-dialog').open);
+  });
+});
+
+test('Revelation ignores corrupted and late cues and sends one opt-in Android touch per save',async()=>{
+  await scenario(async({page})=>{
+    await observeSpeech(page);
+    await page.addInitScript(()=>{
+      window.ticks=0;
+      window.Capacitor={getPlatform:()=>'android',nativePromise:async(name,method)=>{
+        if(name==='RewardTouch'&&method==='tick') ticks++;
+        return {};
+      }};
+    });
+    await page.evaluate(()=>localStorage.setItem('poopzen.audio.v1',JSON.stringify({effects:true,rewardTone:true})));
+    await page.goto(base+'#settings');
+    await page.reload();
+    let release;
+    const pending=new Promise(resolve=>release=resolve);
+    let count=0;
+    await page.route('**/revelation/*.mp3',async route=>{
+      if(++count===1) await route.fulfill({body:'broken',contentType:'audio/mpeg'});
+      else {await pending;await route.continue();}
+    });
+    await openRevelation(page);
+    await page.waitForSelector('#wisdom-image:not([hidden])');
+    assert.equal(await page.evaluate(()=>ticks),0);
+    await page.keyboard.press('Escape');
+    await page.check('[data-audio=rewardTouch]');
+    await page.reload();
+    assert.ok(await page.isChecked('[data-audio=rewardTouch]'));
+    const req=page.waitForRequest('**/revelation/*.mp3');
+    await openRevelation(page);
+    await req;
+    assert.equal(await page.evaluate(()=>ticks),1);
+    await page.keyboard.press('Escape');
+    const response=page.waitForResponse('**/revelation/*.mp3');
+    release();
+    await response;
+    await page.waitForTimeout(150);
+    assert.equal(await page.evaluate(()=>clips.length),0);
+    assert.equal(count,2);
+  });
+});
+
+test('Revelation long bilingual artwork and quote exports stay within the Android PNG bounds',async()=>{
+  for(const lang of ['en','es']) await scenario(async({page})=>{
+    await page.addInitScript(lang=>{
+      localStorage.setItem('poopzen.language.v1',lang);
+      localStorage.setItem('poopzen.wisdom-decks.v1',JSON.stringify({images:{queue:['81795894']},quotes:{queue:['q-025']}}));
+      const paint=CanvasRenderingContext2D.prototype.fillText;
+      window.ink=[];
+      CanvasRenderingContext2D.prototype.fillText=function(text,x,y,...rest){
+        ink.push({text,x,y,width:this.measureText(text).width,height:this.canvas.height});
+        return paint.call(this,text,x,y,...rest);
+      };
+      Object.defineProperty(navigator,'canShare',{value:()=>false,configurable:true});
+    },lang);
+    await page.reload();
+    await openRevelation(page);
+    await page.waitForSelector('#wisdom-image:not([hidden])');
+    const [download]=await Promise.all([page.waitForEvent('download'),page.click('#wisdom-share')]);
+    const png=await readFile(await download.path());
+    assert.equal(png.readUInt32BE(16),1080);
+    assert.ok(png.length<6000000&&png.readUInt32BE(20)<=2400);
+    const lines=await page.evaluate(()=>ink);
+    assert.ok(lines.length>10);
+    for(const {text,x,y,width,height} of lines){
+      assert.ok(x-width/2>=40&&x+width/2<=1040&&y<height-40,text);
+    }
+    const letters=lines.map(r=>r.text).join('').replaceAll(' ','');
+    const image=require('../wisdom/images.json').find(i=>i.id==='81795894');
+    for(const value of [image.author,image.source,image.title,'Charles Darwin',require('../wisdom/quotes.json')[24][lang]]){
+      assert.ok(letters.includes(value.replaceAll(' ','')),value);
+    }
+    assert.ok(!letters.includes('/500'));
   });
 });

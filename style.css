@@ -176,27 +176,69 @@ dialog{border:1px solid var(--line);border-radius:22px;width:min(510px,calc(100%
 [aria-labelledby="geography-title"] .breakdown strong{white-space:nowrap}
 
 
-#recap-dialog[open]{display:flex;flex-direction:column;width:min(640px,calc(100% - 24px));padding:0;gap:0}
-.wisdom-content{min-height:0;overflow:auto;padding:20px 24px 12px}
-.wisdom-content h2{color:var(--muted);font-size:.8rem;letter-spacing:.13em;text-transform:uppercase;margin:0 0 15px}
-.wisdom-figure{margin:0}
-.wisdom-picture{display:grid;place-items:center;min-height:100px;border-radius:8px;overflow:hidden;background:var(--light)}
-.wisdom-picture img{display:block;width:100%;height:clamp(125px,36dvh,330px);object-fit:contain}
+#recap-dialog{
+  --bronze:#805d29;--paper:#fbf8ee;--mat:#eae6d9;--rail:#b39459;
+  background:var(--paper);border:1px solid var(--rail);border-radius:18px;
+  max-height:calc(100dvh - 24px);box-shadow:0 24px 86px #061c1780;color:var(--ink)
+}
+[data-theme=dark] #recap-dialog{--paper:#172a22;--mat:#243c31;--bronze:#e0bd7d;--rail:#af945e}
+#recap-dialog[open]{display:flex;flex-direction:column;width:min(594px,calc(100% - 24px));padding:0;gap:0}
+#recap-dialog::backdrop{background:#071d18b8;backdrop-filter:blur(3px)}
+.wisdom-content{min-height:0;overflow:auto;overscroll-behavior:contain;padding:22px clamp(16px,5vw,36px) 6px}
+.revelation-heading{text-align:center;margin:0 0 18px}
+#wisdom-title{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--bronze);font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;margin:0}
+#wisdom-title:before,#wisdom-title:after{content:'';height:1px;background:var(--rail);width:32px;flex-shrink:1}
+#proclamation{font:italic 1.07rem/1.35 Georgia,serif;margin:8px 0 0}
+.wisdom-figure{margin:0;text-align:center}
+.exhibit{margin:auto;position:relative;width:fit-content;max-width:100%;padding:10px;border:4px double var(--rail);background:var(--mat)}
+.wisdom-picture{display:grid;place-items:center;overflow:hidden}
+.wisdom-picture img{display:block;width:auto;height:auto;max-width:100%;max-height:clamp(124px,34dvh,306px);object-fit:contain}
 .wisdom-picture [hidden]{display:none}
-.wisdom-figure figcaption{font-size:.72rem;color:var(--muted);margin:7px 0 0;overflow-wrap:anywhere}
-.wisdom-blockquote{margin:17px 0 14px;padding:0;border:0}
-.wisdom-blockquote p{font:clamp(1.42rem,4.7vw,2.1rem)/1.22 Georgia,serif;margin:0;overflow-wrap:anywhere}
-.wisdom-blockquote p::before{content:open-quote}
-.wisdom-blockquote p::after{content:close-quote}
-.wisdom-blockquote footer{font-size:.85rem;color:var(--muted);margin-top:7px;padding:0;text-align:left}
-.wisdom-debrief{font-size:.82rem;color:var(--muted)}
-.wisdom-debrief h3{margin:10px 0 4px;font-size:1rem}
-.wisdom-debrief p{margin:4px 0}
-.wisdom-actions{flex:none;padding:9px 24px 15px;border-top:1px solid var(--line)}
-.wisdom-actions .dialog-actions{margin-top:0;flex-wrap:wrap}
+#wisdom-placeholder{display:grid;place-items:center;min-height:130px;padding:12px;background:var(--paper);margin:0}
+#wisdom-placeholder[hidden]{display:none}
+[data-frame=arch] .exhibit,[data-frame=arch] .wisdom-picture{border-radius:50% 50% 2px 2px / 18px 18px 2px 2px}
+[data-frame=arch] .exhibit{padding:21px 8px 8px;border:1px solid var(--rail);box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px var(--rail)}
+[data-frame=arch] .wisdom-picture{border-radius:0}
+[data-frame=folio] .exhibit{border:0;border-block:1px solid var(--rail);padding:8px 0;background:none}
+[data-frame=nocturne] .exhibit{background:#0b241e;box-shadow:inset 0 0 0 5px #0b241e,inset 0 0 0 6px #b3975c;padding:14px;border:1px solid var(--rail)}
+[data-frame=cabinet] .exhibit{border:1px solid var(--rail);padding:12px}
+[data-frame=cabinet] .exhibit:before,[data-frame=cabinet] .exhibit:after{content:'';position:absolute;inset:4px;background:linear-gradient(var(--bronze),var(--bronze)) left top/20px 2px,linear-gradient(var(--bronze),var(--bronze)) left top/2px 20px,linear-gradient(var(--bronze),var(--bronze)) right top/20px 2px,linear-gradient(var(--bronze),var(--bronze)) right top/2px 20px;background-repeat:no-repeat;pointer-events:none}
+[data-frame=cabinet] .exhibit:after{transform:rotate(180deg)}
+.wisdom-figure figcaption{font-size:.79rem;line-height:1.45;color:var(--muted);margin:9px auto 0;overflow-wrap:anywhere}
+.wisdom-blockquote{margin:18px auto 10px;padding:0;border:0;text-align:center;max-width:32rem}
+#wisdom-quote{font:clamp(1.48rem,5.1vw,2.1rem)/1.21 Georgia,serif;margin:0;overflow-wrap:anywhere;text-wrap:balance}
+#wisdom-quote.long-quote{font-size:clamp(1.2rem,4.2vw,1.58rem);line-height:1.34}
+#wisdom-quote:before{content:open-quote}
+#wisdom-quote:after{content:close-quote}
+.wisdom-blockquote footer{font-size:.89rem;color:var(--muted);margin:8px 0 0;padding:0;text-align:center}
+.illuminator{display:flex;justify-content:center;color:var(--bronze);margin:12px 0 6px}
+.finds{font-size:.79rem;letter-spacing:.02em;color:var(--muted);text-align:center;margin:0 0 10px}
+.art-info,.wisdom-debrief{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);overflow-wrap:anywhere}
+.art-info summary,.wisdom-debrief summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600;color:var(--green)}
+.art-info a:not([hidden]){display:block;min-height:44px;padding-block:10px;text-decoration:underline;text-underline-offset:.2em}
+.art-info[open],.wisdom-debrief[open]{padding-bottom:12px}
+.wisdom-debrief h3{margin:8px 0 4px;font-size:1rem}
+.wisdom-debrief p,.art-info p{margin:5px 0}
+.wisdom-actions{flex:none;padding:12px 24px 16px;border-top:1px solid var(--line)}
+.wisdom-actions .dialog-actions{margin-top:0;flex-wrap:wrap;align-items:stretch;background:transparent;padding:0}
+.wisdom-actions button{flex:1 1 9rem}
 #wisdom-status{color:var(--muted);font-size:.8rem;margin:0 0 5px}
 #wisdom-status:empty{display:none}
-@media (max-width:480px){.wisdom-content{padding:15px 15px 10px}.wisdom-actions{padding:8px 15px 12px}}
+@media (max-width:480px){.wisdom-content{padding:15px 15px 4px}.wisdom-actions{padding:9px 14px 12px}.revelation-heading{margin-bottom:12px}.wisdom-actions button{flex:1 1 40%;min-width:0;overflow-wrap:anywhere}}
+@media(max-height:460px){.wisdom-actions{max-height:45dvh;overflow:auto}.wisdom-actions button{flex:1 1 35%;min-width:0;overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:no-preference){
+ #recap-dialog[open]::backdrop{animation:dim-hall .33s ease-out}
+ #recap-dialog[open] .revelation-heading{animation:inscribe .28s ease-out both}
+ #recap-dialog[open] .wisdom-figure{animation:unveil .56s .17s cubic-bezier(.16,.76,.35,1) both}
+ #recap-dialog[open] #wisdom-image:not([hidden]){animation:inscribe .26s ease-out both}
+ #recap-dialog[open] #wisdom-quote{animation:inscribe .43s .53s ease-out both}
+ #recap-dialog[open] .wisdom-blockquote footer,#recap-dialog[open] .illuminator{animation:inscribe .32s .79s ease-out both}
+ #recap-dialog[open] :focus-within.wisdom-figure,#recap-dialog[open] .wisdom-blockquote footer:focus-within{animation:none}
+}
+@keyframes dim-hall{from{background:#071d1870}}
+@keyframes inscribe{from{opacity:0;transform:translateY(4px)}}
+@keyframes unveil{from{opacity:0;transform:scale(.976)}}
+
 
 /* Keep validation and actions together while the long entry form scrolls. */
 #entry-dialog{scroll-padding-block:12px 8rem;overscroll-behavior:contain}
@@ -213,7 +255,7 @@ dialog{border:1px solid var(--line);border-radius:22px;width:min(510px,calc(100%
 .wisdom-figure figcaption{font-size:.8125rem;line-height:1.55}
 .wisdom-figure a,.wisdom-blockquote a,.wisdom-credits a{text-decoration:underline;text-underline-offset:.18em}
 #wisdom-license{font-weight:700;white-space:nowrap}
-.wisdom-blockquote{padding-inline-start:1rem;border-inline-start:3px solid var(--green)}
+
 .wisdom-debrief summary{cursor:pointer;min-height:44px;padding-block:10px;font-size:.9375rem}
 .wisdom-actions .dialog-actions{position:static}
 .wisdom-actions button{white-space:normal}
@@ -221,7 +263,7 @@ dialog{border:1px solid var(--line);border-radius:22px;width:min(510px,calc(100%
 .breakdown strong{flex-shrink:0;font-variant-numeric:tabular-nums}
 @media(max-width:480px){
   .mood-options{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .wisdom-picture img{height:clamp(110px,29dvh,230px)}
+  .wisdom-picture img{max-height:clamp(110px,29dvh,230px)}
   .wisdom-actions .dialog-actions{gap:8px;padding:0}
   .wisdom-actions button{padding-inline:10px}
 }

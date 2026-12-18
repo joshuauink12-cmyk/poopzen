@@ -8,7 +8,7 @@ import {locations} from './locations.js';
 import {bristolOptions} from './bristol.js';
 import {dashboard, insights, journal, journalResults, settings, dateFormat, recommendation, durationText, moods, faces} from './views.js';
 import {zenView, zenAction, updateZen, pauseZenForBackground} from './zen.js';
-import {endPreview, globalAudioView, pauseAmbientForBackground, playCue, prepareAudio, syncControls} from './zen-audio.js';
+import {rewardSettings,endPreview, globalAudioView, pauseAmbientForBackground, playCue, prepareAudio, syncControls} from './zen-audio.js';
 import {meditationRecords, mergeMeditations, validateMeditations} from './meditation.js';
 
 const key = 'poopzen.entries.v1';
@@ -157,7 +157,7 @@ function render() {
     journal: () => journal(entries,filters,icon),
     insights: () => insights(entries,range,geographyRange),
     zen: zenView,
-    settings: () => settings(document.documentElement.dataset.theme === 'dark',gutEnabled(),isAndroid ? reminderEnabled : null)+hallSettings()
+    settings: () => settings(document.documentElement.dataset.theme === 'dark',gutEnabled(),isAndroid ? reminderEnabled : null)+rewardSettings()+hallSettings()
   };
   const error = storageError ? `<p class="card" role="alert">${t('PoopZen could not read your saved entries. Check whether browser storage is available.')}</p>` : '';
   $('#page').innerHTML = error + views[page]();
@@ -338,7 +338,7 @@ entryForm.addEventListener('submit', event => {
   const unchangedDate = originalDate && localDateTime(new Date(originalDate)) === form.get('date');
   const submit = entryForm.querySelector('[type=submit]');
   if (submit.disabled) return;
-  prepareAudio('save');
+  prepareAudio(poop && !edit ? 'reward' : 'save');
   submit.disabled = true;
   withWrite(() => {
     if (!entryDialog.open || revision !== editorRevision) return;
@@ -360,17 +360,19 @@ entryForm.addEventListener('submit', event => {
       session = null;
       try { localStorage.removeItem(sessionKey); } catch { /* Saved ID prevents restoring a stale timer. */ }
     }
-    track('entry',{row:{...entry,timed:Boolean(active)},edit:Boolean(edit)});
     entryDialog.close();
-    render();
-    playCue('save',poop && !edit);
+    track('entry',{row:{...entry,timed:Boolean(active)},edit:Boolean(edit)});
+    if(!poop || edit) playCue('save');
     if (poop && !edit) {
       const [title,copy] = recommendation(entry);
       $('#recap-title').textContent = title;
       $('#recap-copy').textContent = copy;
       pendingGutAlert = checkGutAlert(id);
       openWisdom();
+      // Render only once the modal owns focus so Hall notices stay queued.
+      render();
     } else {
+      render();
       $('#main').focus();
       notify(t(edit ? 'Entry updated.' : 'Entry saved.'));
     }

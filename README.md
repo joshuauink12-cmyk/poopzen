@@ -102,3 +102,8 @@ Notices are in-app only. Settings lets you hide them or opt into a quiet version
 JSON backups include the Hall. CSV stays unchanged. Merge combines IDs and keeps the earliest known dates and local notice choices. For anonymous counters it takes the greater snapshot or the total proven by merged records, whichever is higher. Separate unlogged activities on different devices cannot be distinguished from duplicate backups. Replace restores the supplied collection and preferences. Older backups without the Hall preserve it and add any retrospective evidence. Unknown trophy IDs are ignored. Deleting entries or meditation history keeps unlocked trophies. Clearing all site or app data removes the Hall too.
 
 Active practices request screen wakefulness where supported. Pausing, stopping, leaving or finishing releases it. You can still lock the screen. Browser support and power policies vary.
+
+### Words of Shitdom · The Divine Revelation
+A new bowel entry opens one independently shuffled image and quotation. You can continue immediately. Expand **Artwork credits** for the source or **Session debrief** for your check-in. Sharing is optional. The artwork and quotation are paired randomly and do not imply endorsement. Discovery counts come from the Hall.
+
+For an optional musical flourish, turn on **Meditation and journal sounds** under **Zen Corner → Advanced audio settings**, then **Ceremonial sound** under **Settings → Reward experience**. The flourish replaces the normal save and comic sounds on these cards. Android also offers a separate light haptic tick where the device allows it. Both choices start off.

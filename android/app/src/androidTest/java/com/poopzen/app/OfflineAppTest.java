@@ -71,6 +71,20 @@ public class OfflineAppTest {
                 """);
             waitFor(scenario,"window.voicesReady === true");
             evaluate(scenario, """
+                (async () => {
+                    const decoder = new OfflineAudioContext(2, 44100, 44100);
+                    const {sounds} = await import('./ceremony.js');
+                    if (sounds.length !== 6) return;
+                    for (const id of sounds) {
+                        const file = await fetch('./revelation/' + id + '.mp3');
+                        const cue = await decoder.decodeAudioData(await file.arrayBuffer());
+                        if (!file.ok || cue.duration < 1 || cue.duration > 2.1) return;
+                    }
+                    window.ceremonyReady = true;
+                })(); true
+                """);
+            waitFor(scenario,"window.ceremonyReady === true");
+            evaluate(scenario, """
                 import('./wisdom-data.js').then(async ({images,quotes}) => {
                     const response = await fetch('./wisdom/images/' + images[0].id + '.webp');
                     const bytes = new Uint8Array(await response.arrayBuffer());
